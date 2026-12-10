@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>გეომეტრიული ამოცანები — პრეზენტაცია</title>
+<style>
+:root{
+  --bg:#f6f3ec; --card:#fffdf8; --ink:#1c2333; --muted:#6b7280; --line:#dcd5c4;
+  --teal:#0f766e; --amber:#d97706; --blue:#2563eb; --green:#15803d; --rose:#be123c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#10141d;overflow:hidden;color:var(--ink);
+  font-family:'Sylfaen','Noto Sans Georgian','BPG Nino Mtavruli','DejaVu Sans',system-ui,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:var(--bg);overflow:hidden;user-select:none}
+i{font-family:'Cambria Math','Times New Roman',Georgia,serif;font-style:italic;font-size:1.06em}
+sub{font-size:.7em;line-height:0}
+b{font-weight:800}
+.hi{color:var(--amber);font-weight:800}
+
+/* ---------- slides ---------- */
+.slide{position:absolute;inset:0;display:none}
+.slide.active{display:block;animation:sin .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes sin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.9)}60%{transform:scale(1.04)}100%{opacity:1;transform:none}}
+
+.body{position:absolute;left:44px;right:44px;top:20px;bottom:60px;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;align-items:center;gap:14px;height:40px;flex:none}
+.badge{background:var(--teal);color:#fff;border-radius:999px;padding:3px 18px;font-weight:800;font-size:21px}
+.topic{font-size:23px;color:var(--muted);font-weight:700}
+.problem{flex:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 22px;font-size:21.5px;line-height:1.5;box-shadow:0 2px 0 rgba(0,0,0,.03)}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:1fr 560px;gap:26px}
+.steps{display:flex;flex-direction:column;gap:9px;min-height:0}
+.step{display:none;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:8px 14px;font-size:20px;line-height:1.42}
+.step.show{display:flex;animation:rise .5s ease both}
+.step.cur{border-left-color:var(--teal);background:#eef9f6}
+.step .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.ans{display:none;background:#fff3d6;border:2px solid var(--amber);border-radius:14px;padding:9px 18px;font-size:24px;font-weight:800;line-height:1.35}
+.ans.show{display:block;animation:pop .55s ease both}
+.ans::before{content:'✓  ';color:var(--amber)}
+.dense .problem{font-size:20px;padding:11px 20px;line-height:1.45}
+.dense .step{font-size:18.5px;padding:6px 12px;line-height:1.38;gap:10px}
+.dense .step .n{width:25px;height:25px;font-size:14px}
+.dense .ans{font-size:22px;padding:7px 16px}
+.dense .steps{gap:7px}
+.figcard{background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:0;overflow:hidden}
+.figcard svg{width:100%;height:100%;display:block}
+
+/* ---------- figure primitives ---------- */
+.ln{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ln.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s ease}
+.ln.draw.on{stroke-dashoffset:0}
+.ln.dashl{stroke-dasharray:7 6;stroke-width:2.2}
+.ln.arc{stroke:var(--teal);stroke-width:2.4}
+.ln.tk{stroke-width:2.2}
+.ln.hl{stroke-width:5}
+.ln.thin{stroke-width:2}
+.ln.a{stroke:var(--amber)} .ln.b{stroke:var(--blue)} .ln.g{stroke:var(--green)} .ln.r{stroke:var(--rose)}
+.sh{opacity:0;transition:opacity .55s ease}
+.sh.on{opacity:1}
+.fl{stroke:none;fill:rgba(15,118,110,.12)}
+.fl.a{fill:rgba(217,119,6,.18)} .fl.b{fill:rgba(37,99,235,.14)} .fl.g{fill:rgba(21,128,61,.15)}
+.dt{fill:var(--ink)}
+.dt.a{fill:var(--amber)}
+.fly{transform:translate(var(--fx),var(--fy));transition:transform 1.3s cubic-bezier(.4,0,.2,1),opacity .4s}
+.fly.on{transform:none}
+.lbl{font-family:'Cambria Math','Times New Roman',Georgia,serif;font-style:italic;font-size:25px;fill:var(--ink);
+  paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.lbl.num{font-style:normal;font-weight:800;font-size:21px;font-family:'Sylfaen','DejaVu Sans',sans-serif}
+.lbl.cap{font-style:normal;font-weight:800;font-size:22px;font-family:'Sylfaen','Noto Sans Georgian','DejaVu Sans',sans-serif}
+.lbl.a{fill:var(--amber)} .lbl.b{fill:var(--blue)} .lbl.g{fill:var(--green)} .lbl.r{fill:var(--rose)} .lbl.t{fill:var(--teal)}
+.rot{opacity:0;transform:rotate(0deg);transition:opacity .35s ease,transform 1.7s cubic-bezier(.55,0,.25,1)}
+.rot.on{opacity:1;transform:rotate(-90deg)}
+.rotsq{fill:rgba(37,99,235,.13);stroke:var(--blue);stroke-width:2.8;stroke-dasharray:8 6;stroke-linejoin:round}
+.ring{fill:none;stroke:var(--amber);stroke-width:3}
+.ring.on{animation:ringp 1.4s ease-in-out infinite}
+@keyframes ringp{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.35);opacity:.45}}
+.ring{transform-box:fill-box;transform-origin:center}
+
+/* ---------- footer ---------- */
+#bar{position:absolute;left:0;top:0;width:100%;height:5px;background:#e6e0d1;z-index:5}
+#barfill{height:100%;width:0;background:var(--teal);transition:width .5s ease}
+#foot{position:absolute;left:0;right:0;bottom:0;height:54px;display:flex;align-items:center;justify-content:center;gap:12px;z-index:5}
+#foot button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+#foot button:hover{background:#e8f4f1}
+#dots{display:flex;gap:9px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;background:#cfc8b8;cursor:pointer;transition:transform .2s,background .2s}
+.dot.on{background:var(--teal);transform:scale(1.35)}
+#foot #fs{position:absolute;right:136px;width:auto;height:36px;border-radius:999px;padding:0 16px 0 12px;font-size:15px;font-weight:800;font-family:inherit;display:flex;align-items:center;gap:8px;background:var(--teal);color:#fff;border:none}
+#foot #fs:hover{background:#0b5f58}
+#fs svg{width:18px;height:18px;flex:none}
+#hint{position:absolute;left:44px;font-size:15px;color:var(--muted)}
+#count{position:absolute;right:44px;font-size:18px;color:var(--muted);font-weight:800}
+
+/* ---------- title slide ---------- */
+.tl{position:absolute;inset:0;background:linear-gradient(135deg,#f6f3ec 0%,#e7f2ef 100%)}
+.tl .txt{position:absolute;left:80px;top:170px;width:620px}
+.tl .kick{font-size:24px;font-weight:800;color:var(--teal);letter-spacing:.04em}
+.tl h1{font-size:54px;line-height:1.18;margin:14px 0 18px;font-weight:800}
+.tl p{font-size:24px;color:var(--muted);margin:0 0 30px;line-height:1.5}
+.tl .go{display:inline-block;background:var(--teal);color:#fff;font-weight:800;font-size:22px;padding:12px 30px;border-radius:999px;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+.tl svg{position:absolute;right:40px;top:100px;width:520px;height:520px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinr{to{transform:rotate(-360deg)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.orb{transform-origin:260px 260px;animation:spin 9s linear infinite}
+.orb2{transform-origin:260px 260px;animation:spinr 22s linear infinite}
+.sqspin{transform-origin:260px 260px;animation:spin 16s linear infinite}
+
+/* ---------- summary ---------- */
+.sum{padding:0}
+.sum h2{margin:0;font-size:36px}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:6px;opacity:0;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-4px);border-color:var(--teal)}
+.slide.active .card{animation:rise .55s ease both}
+.card .cn{font-weight:800;color:var(--teal);font-size:20px}
+.card .ct{font-size:16px;color:var(--muted);font-weight:700}
+.card .ca{font-size:21px;font-weight:800;line-height:1.4;margin-top:auto}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bar"><div id="barfill"></div></div>
+  <div id="slides"></div>
+  <div id="foot">
+    <button id="fs" title="სრული ეკრანი (F)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" id="fsico"></svg><span id="fstxt">სრული ეკრანი</span></button>
+    <span id="hint">← → ან Space · F — სრული ეკრანი</span>
+    <button id="prev" title="უკან">‹</button>
+    <div id="dots"></div>
+    <button id="next" title="წინ">›</button>
+    <span id="count"></span>
+  </div>
+</div>
+
+<script>
+/* =====================  helpers  ===================== */
+const SVGNS='http://www.w3.org/2000/svg';
+function E(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in (attrs||{}))e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function H(tag,cls,html,parent){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;if(parent)parent.appendChild(e);return e;}
+function M(t){
+  return t.replace(/([A-Za-z]+)_(\d)|([A-Za-z]+)/g,(m,a,b,c)=>a?`<i>${a}</i><sub>${b}</sub>`:`<i>${c}</i>`)
+          .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\{\{(.+?)\}\}/g,'<span class="hi">$1</span>');
+}
+function fillText(e,str){
+  const re=/_(\d)/g;let last=0,m;
+  while((m=re.exec(str))){
+    e.appendChild(document.createTextNode(str.slice(last,m.index)));
+    const t=E('tspan',{'baseline-shift':'sub','font-size':'70%'});t.textContent=m[1];e.appendChild(t);last=re.lastIndex;
+  }
+  e.appendChild(document.createTextNode(str.slice(last)));
+}
+
+class Fig{
+  constructor(svg,sc,ox,oy){
+    this.svg=svg;this.sc=sc;this.ox=ox;this.oy=oy;this.L={};
+    ['fill','line','mark','pt','txt'].forEach(n=>this.L[n]=E('g',{},svg));
+  }
+  X(p){return [this.ox+p[0]*this.sc,this.oy-p[1]*this.sc];}
+  reg(e,o){if(o.s!=null)e.setAttribute('data-s',o.s);if(o.e!=null)e.setAttribute('data-e',o.e);return e;}
+  seg(a,b,o={}){
+    const [x1,y1]=this.X(a),[x2,y2]=this.X(b);
+    const cls='ln '+(o.dash?'dashl sh':'draw')+(o.c?' '+o.c:'')+(o.hl?' hl':'')+(o.thin?' thin':'');
+    const e=E('path',{d:`M${x1} ${y1}L${x2} ${y2}`,class:cls},this.L[o.layer||'line']);
+    if(!o.dash)e.setAttribute('pathLength','1');
+    return this.reg(e,o);
+  }
+  shape(pts,o={}){
+    const d='M'+pts.map(p=>this.X(p).join(' ')).join('L')+'Z';
+    const e=E('path',{d,class:'ln draw'+(o.c?' '+o.c:'')+(o.hl?' hl':''),pathLength:1},this.L[o.layer||'line']);
+    return this.reg(e,o);
+  }
+  fill(pts,o={}){
+    const d='M'+pts.map(p=>this.X(p).join(' ')).join('L')+'Z';
+    const e=E('path',{d,class:'fl sh'+(o.c?' '+o.c:'')},this.L.fill);return this.reg(e,o);
+  }
+  dot(p,o={}){
+    const [x,y]=this.X(p);
+    const e=E('circle',{cx:x,cy:y,r:o.r||4.6,class:'dt sh'+(o.c?' '+o.c:'')+(o.fly?' fly':'')},this.L.pt);
+    if(o.fly){const [fx,fy]=this.X(o.fly);e.style.setProperty('--fx',(fx-x)+'px');e.style.setProperty('--fy',(fy-y)+'px');}
+    return this.reg(e,o);
+  }
+  lab(text,p,dx,dy,o={}){
+    const [x,y]=o.px||this.X(p);
+    const e=E('text',{x:x+(dx||0),y:y+(dy||0),'text-anchor':'middle','dominant-baseline':'central',
+      class:'lbl sh'+(o.num?' num':'')+(o.cap?' cap':'')+(o.c?' '+o.c:'')},this.L.txt);
+    fillText(e,text);
+    if(o.delay)e.style.transitionDelay=o.delay+'s';
+    return this.reg(e,o);
+  }
+  arc(v,p1,p2,r,o={}){
+    const a1=Math.atan2(p1[1]-v[1],p1[0]-v[0]),a2=Math.atan2(p2[1]-v[1],p2[0]-v[0]);
+    let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+    const n=o.n||1;
+    for(let k=0;k<n;k++){
+      const rr=r+k*5,pts=[];
+      for(let i=0;i<=32;i++){const a=a1+d*i/32;pts.push(this.X([v[0]+Math.cos(a)*rr/this.sc,v[1]+Math.sin(a)*rr/this.sc]).join(' '));}
+      const e=E('path',{d:'M'+pts.join('L'),class:'ln draw arc'+(o.c?' '+o.c:''),pathLength:1},this.L.mark);
+      if(o.delay)e.style.transitionDelay=o.delay+'s';
+      this.reg(e,o);
+    }
+    if(o.t!=null){
+      const am=(o.la!=null)?rad(o.la):a1+d/2,rr=r+(n-1)*5+(o.lr==null?18:o.lr);
+      const q=this.X([v[0]+Math.cos(am)*rr/this.sc,v[1]+Math.sin(am)*rr/this.sc]);
+      this.lab(o.t,null,0,0,{...o,px:q,num:1});
+    }
+  }
+  rt(v,p1,p2,size,o={}){
+    const V=this.X(v),A=this.X(p1),B=this.X(p2);
+    const u=(P)=>{const dx=P[0]-V[0],dy=P[1]-V[1],l=Math.hypot(dx,dy);return [dx/l,dy/l];};
+    const u1=u(A),u2=u(B),s=size||12;
+    const p=[[V[0]+u1[0]*s,V[1]+u1[1]*s],[V[0]+(u1[0]+u2[0])*s,V[1]+(u1[1]+u2[1])*s],[V[0]+u2[0]*s,V[1]+u2[1]*s]];
+    const e=E('path',{d:'M'+p.map(q=>q.join(' ')).join('L'),class:'ln draw thin'+(o.c?' '+o.c:''),pathLength:1},this.L.mark);
+    return this.reg(e,o);
+  }
+  tick(a,b,n,o={}){
+    const A=this.X(a),B=this.X(b),mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;
+    const dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy),tx=dx/l,ty=dy/l,nx=-ty,ny=tx;
+    n=n||1;
+    for(let i=0;i<n;i++){
+      const off=(i-(n-1)/2)*6,cx=mx+tx*off,cy=my+ty*off;
+      const e=E('path',{d:`M${cx+nx*7} ${cy+ny*7}L${cx-nx*7} ${cy-ny*7}`,class:'ln tk sh'+(o.c?' '+o.c:'')},this.L.mark);
+      this.reg(e,o);
+    }
+  }
+  chev(p,o={}){
+    const [x,y]=this.X(p);
+    const e=E('path',{d:`M${x-7} ${y-8}L${x} ${y}L${x-7} ${y+8}`,class:'ln tk sh'},this.L.mark);return this.reg(e,o);
+  }
+  dim(a,b,o={}){ // dimension arrow in screen offset
+    const A=this.X(a),B=this.X(b),dy=o.dy||0;
+    const e=E('path',{d:`M${A[0]} ${A[1]+dy}L${B[0]} ${B[1]+dy}M${A[0]+7} ${A[1]+dy-5}L${A[0]} ${A[1]+dy}L${A[0]+7} ${A[1]+dy+5}M${B[0]-7} ${B[1]+dy-5}L${B[0]} ${B[1]+dy}L${B[0]-7} ${B[1]+dy+5}`,
+      class:'ln tk sh'+(o.c?' '+o.c:'')},this.L.mark);return this.reg(e,o);
+  }
+}
+const mid=(a,b,t=.5)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const rad=d=>d*Math.PI/180;
+
+/* =====================  problems  ===================== */
+const P=[];
+
+/* ---- 1. ცენტრული სიმეტრია ---- */
+P.push({
+  topic:'ცენტრული სიმეტრია',
+  text:'ABC სამკუთხედის BC გვერდის შუაწერტილია M. M წერტილის მიმართ A წერტილის სიმეტრიული წერტილია D. იპოვეთ BD მონაკვეთის სიგრძე, თუ AC = 9 სმ, და დაადგინეთ ABDC ოთხკუთხედის სახე.',
+  steps:[
+    'M — BC-ს შუაწერტილია, ამიტომ BM = MC.',
+    'D წერტილი A-ს სიმეტრიულია M-ის მიმართ, ე.ი. M — AD-ს შუაწერტილია: AM = MD.',
+    'ABDC ოთხკუთხედის დიაგონალები (AD და BC) M წერტილში შუაზე იყოფა, ამიტომ ABDC — **პარალელოგრამია**.',
+    'პარალელოგრამის მოპირდაპირე გვერდები ტოლია: BD = AC = 9 სმ.'
+  ],
+  ans:'BD = 9 სმ; ABDC — პარალელოგრამია.',
+  fig(f){
+    const A=[1.8,3.2],B=[0,0],C=[6,0],Mm=[3,0],D=[4.2,-3.2];
+    f.seg(A,B,{s:0});f.seg(B,C,{s:0});f.seg(C,A,{s:0});
+    f.dot(Mm,{s:0});
+    f.lab('A',A,-4,-18,{s:0});f.lab('B',B,-16,2,{s:0});f.lab('C',C,16,2,{s:0});f.lab('M',Mm,12,-16,{s:0});
+    f.lab('9',mid(A,C),16,-14,{s:0,num:1});
+    f.tick(B,Mm,1,{s:1});f.tick(Mm,C,1,{s:1});
+    f.seg(A,D,{s:2,dash:1});
+    f.dot(D,{s:2,fly:A,c:'a',r:5.5});f.lab('D',D,16,16,{s:2,delay:.9});
+    f.tick(A,Mm,2,{s:2});f.tick(Mm,D,2,{s:2});
+    f.fill([A,B,D,C],{s:3,c:'b'});
+    f.seg(B,D,{s:3});f.seg(D,C,{s:3});
+    f.seg(A,C,{s:4,c:'a',hl:1});f.seg(B,D,{s:4,c:'a',hl:1});
+    f.lab('9',mid(B,D),-16,18,{s:4,num:1,c:'a'});
+  },sc:44,ox:108,oy:210
+});
+
+/* ---- 2. მობრუნება ---- */
+P.push({
+  topic:'მობრუნება',
+  text:'ABCD კვადრატი მოაბრუნეს A წვეროს მიმართ საათის ისრის მოძრაობის საწინააღმდეგოდ 90°-ით, რის შედეგადაც მიიღეს AB_1C_1D_1 კვადრატი. იპოვეთ B_1D მონაკვეთის სიგრძე, თუ კვადრატის გვერდი 4 სმ-ია.',
+  steps:[
+    'მობრუნებისას A წერტილიდან მანძილი არ იცვლება: AB_1 = AB = 4 სმ, ხოლო ∠BAB_1 = 90°.',
+    '∠BAB_1 = ∠BAD = 90°, ამიტომ B_1 წერტილი AD სხივზეა და AB_1 = AD = 4 სმ.',
+    'ე.ი. B_1 ემთხვევა D წერტილს: B_1D = 0 სმ.'
+  ],
+  ans:'B_1D = 0 სმ  (B_1 და D ერთი წერტილია).',
+  fig(f){
+    const a=4,A=[0,0],B=[a,0],C=[a,a],D=[0,a],C1=[-a,a],D1=[-a,0];
+    f.shape([A,B,C,D],{s:0});
+    f.rt(A,B,D,13,{s:0});
+    f.lab('A',A,0,22,{s:0});f.lab('B',B,16,20,{s:0});f.lab('C',C,16,-14,{s:0});f.lab('D',D,-14,-16,{s:0});
+    f.lab('4',mid(A,B),0,18,{s:0,num:1});
+    // rotating copy
+    const g=E('g',{class:'rot'},f.L.fill);g.setAttribute('data-s',1);
+    const [ax,ay]=f.X(A);g.style.transformOrigin=ax+'px '+ay+'px';
+    E('path',{d:'M'+[A,B,C,D].map(p=>f.X(p).join(' ')).join('L')+'Z',class:'rotsq'},g);
+    f.arc(A,B,D,a*f.sc,{s:1,c:'b',delay:.3});
+    f.arc(A,B,D,42,{s:1,c:'a',t:'90°',lr:16,delay:.5});
+    f.lab('C_1',C1,-16,-16,{s:1,delay:1.5});f.lab('D_1',D1,-16,20,{s:1,delay:1.5});
+    f.seg(A,D1,{s:1,c:'b',thin:1,dash:0}).style.transitionDelay='1.5s';
+    f.lab('(B_1)',D,34,-16,{s:2,c:'b'});
+    const [dx,dy]=f.X(D);
+    const r=E('circle',{cx:dx,cy:dy,r:13,class:'ring sh'},f.L.pt);r.setAttribute('data-s',3);
+  },sc:52,ox:240,oy:314
+});
+
+/* ---- 3. პარალელური წრფეები ---- */
+P.push({
+  topic:'პარალელური წრფეები',
+  text:'ნახაზზე a ∥ b, ∠1 = 115°, ხოლო AK სხივი ∠CAB-ის ბისექტრისაა. იპოვეთ ∠AKB-ს სიდიდე.',
+  steps:[
+    '∠1 და ∠CAB ვერტიკალური კუთხეებია, ამიტომ ∠CAB = ∠1 = 115°.',
+    'AK ბისექტრისაა: ∠CAK = ∠KAB = 115° : 2 = 57,5°.',
+    'a ∥ b და AK გადამკვეთია, ამიტომ ∠AKB = ∠CAK (შიგა ჯვარედინი კუთხეები) = 57,5°.'
+  ],
+  ans:'∠AKB = 57,5°',
+  fig(f){
+    const A=[2,3],hh=3;
+    const u=(deg,t)=>[A[0]+t*Math.cos(rad(deg)),A[1]+t*Math.sin(rad(deg))];
+    const B=u(245,hh/Math.sin(rad(65))),K=u(-57.5,hh/Math.sin(rad(57.5))),C=[5.2,3];
+    const Up=u(65,1),L=[1,3];
+    f.seg([-0.4,3],[6.2,3],{s:0});f.seg([-0.4,0],[6.2,0],{s:0});
+    f.lab('a',[6.2,3],14,-14,{s:0});f.lab('b',[6.2,0],14,-14,{s:0});
+    f.chev([5.6,3],{s:0});f.chev([5.6,0],{s:0});
+    f.seg(u(245,hh/Math.sin(rad(65))+0.45),u(65,0.95),{s:0});
+    f.dot(A,{s:0});
+    f.lab('A',A,-20,14,{s:0});f.lab('B',B,18,18,{s:0});f.lab('C',C,0,-18,{s:0});
+    f.arc(A,Up,L,34,{s:0,t:'1',lr:14});
+    f.arc(A,C,B,36,{s:1,e:2,c:'a',t:'115°',lr:20});
+    f.seg(A,K,{s:2,c:'t'});f.dot(K,{s:2});f.lab('K',K,0,22,{s:2});
+    f.arc(A,C,K,40,{s:2,c:'a',t:'57,5°',lr:46});
+    f.arc(A,K,B,40,{s:2,c:'a',n:2,t:'57,5°',lr:54});
+    f.arc(K,A,B,40,{s:3,c:'b',t:'57,5°',lr:40});
+  },sc:64,ox:48,oy:319
+});
+
+/* ---- 4. პარალელოგრამი ---- */
+P.push({
+  topic:'პარალელოგრამი',
+  text:'ABCD პარალელოგრამში B ბლაგვი კუთხის წვეროდან AD და CD გვერდებზე დაშვებულ BM და BN სიმაღლეებს შორის კუთხე 50°-ია. იპოვეთ პარალელოგრამის კუთხეები.',
+  steps:[
+    'BMDN ოთხკუთხედში ∠M = ∠N = 90° (სიმაღლეებია) და ∠MBN = 50°.',
+    'ოთხკუთხედის კუთხეთა ჯამი 360°-ია: ∠D = 360° − 90° − 90° − 50° = 130°.',
+    'მოპირდაპირე კუთხეები ტოლია: ∠B = ∠D = 130°. მეზობელი კუთხეების ჯამი 180°-ია: ∠A = ∠C = 180° − 130° = 50°.'
+  ],
+  ans:'∠A = ∠C = 50°,  ∠B = ∠D = 130°.',
+  fig(f){
+    const A=[0,0],D=[3.6,0],B=[2.6*Math.cos(rad(50)),2.6*Math.sin(rad(50))],C=[B[0]+3.6,B[1]];
+    const Mm=[B[0],0];
+    const dx=(D[0]-C[0])/2.6,dy=(D[1]-C[1])/2.6;
+    const t=(B[0]-C[0])*dx+(B[1]-C[1])*dy;
+    const N=[C[0]+t*dx,C[1]+t*dy];
+    f.shape([A,B,C,D],{s:0});
+    f.seg(B,Mm,{s:0,c:'b'});f.seg(B,N,{s:0,c:'b'});
+    f.rt(Mm,B,D,12,{s:0});f.rt(N,B,D,12,{s:0});
+    f.lab('A',A,-14,18,{s:0});f.lab('B',B,-14,-16,{s:0});f.lab('C',C,14,-16,{s:0});f.lab('D',D,6,20,{s:0});
+    f.lab('M',Mm,0,20,{s:0});f.lab('N',N,18,-4,{s:0});
+    f.arc(B,Mm,N,44,{s:0,e:3,c:'a',t:'50°',lr:16});
+    f.fill([B,Mm,D,N],{s:1,c:'a'});
+    f.arc(D,C,A,30,{s:2,c:'a',t:'130°',lr:44,la:157});
+    f.arc(B,A,C,44,{s:3,c:'a',t:'130°',lr:18});
+    f.arc(A,D,B,30,{s:3,c:'b',t:'50°',lr:26});
+    f.arc(C,B,D,30,{s:3,c:'b',t:'50°',lr:26});
+  },sc:76,ox:36,oy:290
+});
+
+/* ---- 5. პარალელოგრამი (დიაგონალები) ---- */
+P.push({
+  topic:'პარალელოგრამი',
+  text:'ABCD პარალელოგრამის დიაგონალები იკვეთება O წერტილში. O წერტილზე გამავალი წრფე AD და BC გვერდებს კვეთს შესაბამისად E და F წერტილებში. იპოვეთ ABCD პარალელოგრამის პერიმეტრი, თუ AB = 6 სმ, AE = 5 სმ და BF = 3 სმ.',
+  steps:[
+    'ΔAOE და ΔCOF-ში: AO = OC (დიაგონალები შუაზე იყოფა), ∠AOE = ∠COF (ვერტიკალური), ∠EAO = ∠FCO (AD ∥ BC).',
+    'ΔAOE = ΔCOF (კუთხე–გვერდი–კუთხე), ამიტომ CF = AE = 5 სმ.',
+    'BC = BF + FC = 3 + 5 = 8 სმ.',
+    'პერიმეტრი = 2 · (AB + BC) = 2 · (6 + 8) = 28 სმ.'
+  ],
+  ans:'პერიმეტრი = 28 სმ.',
+  fig(f){
+    const A=[0,0],D=[8,0],B=[3,3*Math.sqrt(3)],C=[11,3*Math.sqrt(3)],O=mid(A,C),E_=[5,0],F=[6,3*Math.sqrt(3)];
+    f.shape([A,B,C,D],{s:0});
+    f.seg(A,C,{s:0,dash:1});f.seg(B,D,{s:0,dash:1});
+    f.seg(mid(E_,F,-0.1),mid(E_,F,1.1),{s:0,c:'b'});
+    f.dot(O,{s:0});
+    f.lab('A',A,-14,18,{s:0});f.lab('B',B,-14,-16,{s:0});f.lab('C',C,14,-16,{s:0});f.lab('D',D,14,18,{s:0});
+    f.lab('E',E_,0,20,{s:0});f.lab('F',F,-16,-16,{s:0});f.lab('O',O,-16,2,{s:0});
+    f.lab('6',mid(A,B),-16,-6,{s:0,num:1});f.lab('5',mid(A,E_),0,20,{s:0,num:1});f.lab('3',mid(B,F),0,-16,{s:0,num:1});
+    f.fill([A,O,E_],{s:1,c:'b'});f.fill([C,O,F],{s:1,c:'a'});
+    f.tick(A,O,1,{s:1});f.tick(O,C,1,{s:1});
+    f.seg(A,E_,{s:2,c:'b',hl:1});f.seg(C,F,{s:2,c:'a',hl:1});
+    f.lab('5',mid(C,F),0,-16,{s:2,num:1,c:'a'});
+    f.seg(B,C,{s:3,c:'g',hl:1,layer:'mark'});
+    f.lab('8',mid(B,C),20,18,{s:3,num:1,c:'g'});
+    f.shape([A,B,C,D],{s:4,c:'g',hl:1,layer:'mark'});
+  },sc:38,ox:30,oy:309
+});
+
+/* ---- 6. თალესის თეორემა ---- */
+P.push({
+  topic:'თალესის თეორემა',
+  text:'ABC სამკუთხედის AB გვერდზე აღებულია M და K წერტილები ისე, რომ AM = MK = KB. ამ წერტილებზე გავლებულია BC გვერდის პარალელური MN და KP მონაკვეთები (N, P ∈ AC). იპოვეთ MN + KP, თუ BC = 15 სმ.',
+  steps:[
+    'AM = MK = KB, ამიტომ თალესის თეორემით AN = NP = PC.',
+    'MN — ΔAKP-ის შუახაზია (M, N — AK-ს და AP-ს შუაწერტილები): KP = 2 · MN. ვთქვათ MN = x, მაშინ KP = 2x.',
+    'KP — MNCB ტრაპეციის შუახაზია (K, P — MB-ს და NC-ს შუაწერტილები): KP = (MN + BC) : 2, ანუ 2x = (x + 15) : 2.',
+    '4x = x + 15, x = 5. ე.ი. MN = 5 სმ, KP = 10 სმ.',
+    'MN + KP = 5 + 10 = 15 სმ.'
+  ],
+  ans:'MN + KP = 15 სმ.',
+  fig(f){
+    const B=[0,0],C=[6,0],A=[2.2,4.2];
+    const Mm=mid(A,B,1/3),K=mid(A,B,2/3),N=mid(A,C,1/3),Pp=mid(A,C,2/3);
+    f.shape([A,B,C],{s:0});
+    f.seg(Mm,N,{s:0});f.seg(K,Pp,{s:0});
+    [Mm,K,N,Pp].forEach(p=>f.dot(p,{s:0}));
+    f.lab('A',A,0,-18,{s:0});f.lab('B',B,-16,14,{s:0});f.lab('C',C,16,14,{s:0});
+    f.lab('M',Mm,-16,0,{s:0});f.lab('K',K,-16,0,{s:0});f.lab('N',N,16,0,{s:0});f.lab('P',Pp,16,0,{s:0});
+    f.lab('15',mid(B,C),0,24,{s:0,num:1});
+    f.tick(A,Mm,1,{s:0});f.tick(Mm,K,1,{s:0});f.tick(K,B,1,{s:0});
+    f.tick(A,N,2,{s:1});f.tick(N,Pp,2,{s:1});f.tick(Pp,C,2,{s:1});
+    f.fill([A,K,Pp],{s:2,e:3,c:'b'});
+    f.seg(Mm,N,{s:2,c:'a',hl:1,layer:'mark'});f.seg(K,Pp,{s:2,c:'b',hl:1,layer:'mark'});
+    f.lab('x',mid(Mm,N),0,-16,{s:2,e:4,c:'a'});f.lab('2x',mid(K,Pp),0,-16,{s:2,e:4,c:'b'});
+    f.fill([Mm,N,C,B],{s:3,c:'g'});
+    f.lab('5',mid(Mm,N),0,-16,{s:4,num:1,c:'a'});f.lab('10',mid(K,Pp),0,-16,{s:4,num:1,c:'b'});
+  },sc:64,ox:48,oy:344
+});
+
+/* ---- 7. სამკუთხედის შუახაზი ---- */
+P.push({
+  topic:'სამკუთხედის შუახაზი',
+  text:'ABCD ოთხკუთხედის დიაგონალებია AC = 14 სმ და BD = 18 სმ. იპოვეთ იმ MNPK ოთხკუთხედის პერიმეტრი, რომლის წვეროები ABCD ოთხკუთხედის გვერდების შუაწერტილებია.',
+  steps:[
+    'M, N, P, K — ABCD-ს გვერდების შუაწერტილებია; ვიპოვოთ MNPK-ს გვერდები.',
+    'MN და PK — ΔABC-ის და ΔADC-ის შუახაზებია: MN = PK = AC : 2 = 14 : 2 = 7 სმ.',
+    'NP და KM — ΔBCD-ის და ΔABD-ის შუახაზებია: NP = KM = BD : 2 = 18 : 2 = 9 სმ.',
+    'პერიმეტრი = 7 + 9 + 7 + 9 = 32 სმ.'
+  ],
+  ans:'MNPK-ს პერიმეტრი = 32 სმ.',
+  fig(f){
+    const pol=(d,r)=>[r*Math.cos(rad(d)),r*Math.sin(rad(d))];
+    const A=pol(190,.9),C=pol(10,1.48),B=pol(105,1.45),D=pol(285,1.61);
+    const Mm=mid(A,B),N=mid(B,C),Pp=mid(C,D),K=mid(D,A);
+    f.shape([A,B,C,D],{s:0});
+    f.seg(A,C,{s:0,dash:1});f.seg(B,D,{s:0,dash:1});
+    f.lab('A',A,-16,0,{s:0});f.lab('B',B,0,-16,{s:0});f.lab('C',C,16,-4,{s:0});f.lab('D',D,0,18,{s:0});
+    f.lab('AC = 14 სმ,   BD = 18 სმ',null,0,0,{s:0,e:4,px:[240,402],cap:1});
+    f.shape([Mm,N,Pp,K],{s:1,c:'b'});
+    [Mm,N,Pp,K].forEach(p=>f.dot(p,{s:1}));
+    f.lab('M',Mm,-16,-4,{s:1});f.lab('N',N,14,-12,{s:1});f.lab('P',Pp,16,6,{s:1});f.lab('K',K,-14,14,{s:1});
+    f.seg(A,C,{s:2,c:'a',hl:1,layer:'mark'});f.seg(Mm,N,{s:2,c:'a',hl:1,layer:'mark'});f.seg(K,Pp,{s:2,c:'a',hl:1,layer:'mark'});
+    f.lab('7',mid(Mm,N),-8,-16,{s:2,num:1,c:'a'});f.lab('7',mid(K,Pp),8,16,{s:2,num:1,c:'a'});
+    f.seg(B,D,{s:3,c:'b',hl:1,layer:'mark'});f.seg(N,Pp,{s:3,c:'b',hl:1,layer:'mark'});f.seg(K,Mm,{s:3,c:'b',hl:1,layer:'mark'});
+    f.lab('9',mid(N,Pp),18,-2,{s:3,num:1,c:'b'});f.lab('9',mid(K,Mm),-18,0,{s:3,num:1,c:'b'});
+    f.fill([Mm,N,Pp,K],{s:4,c:'g'});
+    f.lab('7 + 9 + 7 + 9 = 32',null,0,0,{s:4,px:[240,402],cap:1,c:'g'});
+  },sc:108,ox:200,oy:188
+});
+
+/* ---- 8. რომბი ---- */
+P.push({
+  topic:'რომბი',
+  text:'ABCD რომბის დიაგონალები იკვეთება O წერტილში. O წერტილიდან AB გვერდზე დაშვებული OH პერპენდიკულარი AB გვერდს ყოფს AH = 2 სმ და HB = 6 სმ მონაკვეთებად, ხოლო ∠OAB = 60°. იპოვეთ რომბის პერიმეტრი და AC დიაგონალის სიგრძე.',
+  steps:[
+    'AB = AH + HB = 2 + 6 = 8 სმ.',
+    'რომბის ყველა გვერდი ტოლია: პერიმეტრი = 4 · AB = 4 · 8 = 32 სმ.',
+    'დიაგონალები მართობულია: ∠AOB = 90°. ΔAOB-ში ∠OAB = 60°, ამიტომ ∠ABO = 30°.',
+    '30°-ის მოპირდაპირე კათეტი ჰიპოტენუზის ნახევარია: AO = AB : 2 = 4 სმ.',
+    'დიაგონალები O წერტილში შუაზე იყოფა: AC = 2 · AO = 8 სმ.'
+  ],
+  ans:'პერიმეტრი = 32 სმ,  AC = 8 სმ.',
+  fig(f){
+    const A=[0,0],B=[8,0],D=[-4,4*Math.sqrt(3)],C=[4,4*Math.sqrt(3)],O=[2,2*Math.sqrt(3)],H=[2,0];
+    f.shape([A,B,C,D],{s:0});
+    f.seg(A,C,{s:0});f.seg(B,D,{s:0});f.seg(O,H,{s:0,c:'b'});
+    f.dot(O,{s:0});
+    f.rt(H,B,O,12,{s:0});
+    f.arc(A,B,O,38,{s:0,c:'a',t:'60°',lr:10});
+    f.lab('A',A,-14,16,{s:0});f.lab('B',B,14,16,{s:0});f.lab('C',C,14,-12,{s:0});f.lab('D',D,-14,-12,{s:0});
+    f.lab('O',O,0,-17,{s:0});f.lab('H',H,14,15,{s:0});
+    f.dim(A,H,{s:0,dy:32});f.dim(H,B,{s:0,dy:32});
+    f.lab('2',mid(A,H),0,52,{s:0,num:1});f.lab('6',mid(H,B),0,52,{s:0,num:1});
+    f.dim(A,B,{s:1,dy:72,c:'a'});f.lab('8',mid(A,B),0,92,{s:1,num:1,c:'a'});
+    f.seg(A,B,{s:1,c:'a',hl:1,layer:'mark'});
+    f.seg(B,C,{s:2,c:'a',hl:1,layer:'mark'});f.seg(C,D,{s:2,c:'a',hl:1,layer:'mark'});f.seg(D,A,{s:2,c:'a',hl:1,layer:'mark'});
+    f.lab('პერიმეტრი = 4 · 8 = 32',null,0,0,{s:2,px:[240,396],cap:1,c:'a'});
+    f.rt(O,B,C,14,{s:3});
+    f.arc(B,A,O,62,{s:3,c:'b',t:'30°',lr:30});
+    f.seg(A,O,{s:4,c:'b',hl:1,layer:'mark'});f.lab('4',mid(A,O),-16,-8,{s:4,num:1,c:'b'});
+    f.seg(O,C,{s:5,c:'b',hl:1,layer:'mark'});f.lab('4',mid(O,C),16,0,{s:5,num:1,c:'b'});
+  },sc:30,ox:180,oy:262
+});
+
+/* ---- 9. რომბი ---- */
+P.push({
+  topic:'რომბი',
+  text:'ABCD რომბში B ბლაგვი კუთხის წვეროდან AD გვერდზე დაშვებული BK სიმაღლე AD გვერდს შუაზე ყოფს. იპოვეთ რომბის კუთხეები და პერიმეტრი, თუ BD = 7 სმ.',
+  steps:[
+    'BK ⟂ AD და AK = KD, ამიტომ BK — ΔABD-ში სიმაღლეცაა და მედიანაც, ე.ი. ΔABD ტოლფერდაა: AB = BD = 7 სმ.',
+    'რომბის გვერდები ტოლია: AD = AB = 7 სმ. ამიტომ ΔABD **ტოლგვერდაა**.',
+    'ტოლგვერდა სამკუთხედის კუთხე 60°-ია: ∠A = ∠C = 60°, ∠B = ∠D = 180° − 60° = 120°.',
+    'პერიმეტრი = 4 · 7 = 28 სმ.'
+  ],
+  ans:'∠A = ∠C = 60°, ∠B = ∠D = 120°;  პერიმეტრი = 28 სმ.',
+  fig(f){
+    const A=[0,0],D=[7,0],B=[3.5,3.5*Math.sqrt(3)],C=[10.5,3.5*Math.sqrt(3)],K=[3.5,0];
+    f.shape([A,B,C,D],{s:0});
+    f.seg(B,K,{s:0,c:'b'});f.seg(B,D,{s:0,dash:1});
+    f.rt(K,B,D,12,{s:0});
+    f.tick(A,K,1,{s:0});f.tick(K,D,1,{s:0});
+    f.lab('A',A,-14,16,{s:0});f.lab('B',B,-14,-14,{s:0});f.lab('C',C,14,-14,{s:0});f.lab('D',D,8,18,{s:0});f.lab('K',K,0,18,{s:0});
+    f.lab('7',mid(B,D),16,0,{s:0,num:1});
+    f.fill([A,B,D],{s:1,c:'b'});
+    f.seg(A,B,{s:1,c:'b',hl:1,layer:'mark'});f.seg(B,D,{s:1,c:'b',hl:1,layer:'mark'});
+    f.lab('7',mid(A,B),-16,-6,{s:1,num:1,c:'b'});
+    f.seg(A,D,{s:2,c:'b',hl:1,layer:'mark'});f.lab('7',mid(K,D),0,34,{s:2,num:1,c:'b'});
+    f.arc(A,D,B,36,{s:3,c:'a',t:'60°',lr:16});
+    f.arc(C,B,D,36,{s:3,c:'a',t:'60°',lr:16});
+    f.arc(B,A,C,28,{s:3,c:'a'});f.arc(D,C,A,28,{s:3,c:'a'});
+    f.lab('∠B = ∠D = 120°',null,0,0,{s:3,px:[240,350],cap:1,c:'a'});
+    f.shape([A,B,C,D],{s:4,c:'g',hl:1,layer:'mark'});
+    f.lab('პერიმეტრი = 4 · 7 = 28',null,0,0,{s:4,px:[240,386],cap:1,c:'g'});
+  },sc:40,ox:30,oy:290
+});
+
+/* ---- 10. მართკუთხედი ---- */
+P.push({
+  topic:'მართკუთხედი',
+  text:'ABCD მართკუთხედის C წვეროდან BD დიაგონალზე დაშვებული CH პერპენდიკულარი ∠BCD-ს ყოფს ისე, რომ ∠DCH : ∠HCB = 1 : 2. იპოვეთ AC დიაგონალის სიგრძე, თუ CD = 6 სმ.',
+  steps:[
+    '∠BCD = 90° და ∠DCH : ∠HCB = 1 : 2, ამიტომ ∠DCH = 90° : 3 = 30°, ∠HCB = 60°.',
+    'ΔCHD-ში ∠H = 90°, ∠DCH = 30°, ამიტომ ∠CDH = 90° − 30° = 60°.',
+    'ΔBCD-ში ∠C = 90°, ∠D = 60°, ამიტომ ∠CBD = 30°, CD = BD : 2, ანუ BD = 2 · 6 = 12 სმ.',
+    'მართკუთხედის დიაგონალები ტოლია: AC = BD = 12 სმ.'
+  ],
+  ans:'AC = 12 სმ.',
+  fig(f){
+    const w=6*Math.sqrt(3),B=[0,0],C=[w,0],D=[w,6],A=[0,6];
+    const H=[9*Math.cos(rad(30)),9*Math.sin(rad(30))];
+    f.shape([A,B,C,D],{s:0});
+    f.seg(B,D,{s:0});f.seg(C,H,{s:0,c:'b'});
+    f.rt(H,C,D,12,{s:0});
+    f.lab('A',A,-14,-14,{s:0});f.lab('B',B,-14,16,{s:0});f.lab('C',C,14,16,{s:0});f.lab('D',D,14,-14,{s:0});f.lab('H',H,-12,-14,{s:0});
+    f.lab('6',mid(C,D),16,0,{s:0,num:1});
+    f.arc(C,D,H,56,{s:1,c:'a',t:'30°',lr:34});
+    f.arc(C,H,B,36,{s:1,c:'b',t:'60°',lr:30,la:166});
+    f.fill([C,H,D],{s:2,c:'b'});
+    f.arc(D,C,H,40,{s:2,c:'a',t:'60°',lr:18});
+    f.arc(B,C,D,70,{s:3,c:'a',t:'30°',lr:30});
+    f.seg(B,D,{s:3,c:'a',hl:1,layer:'mark'});f.lab('12',mid(B,D,.28),-4,-18,{s:3,num:1,c:'a'});
+    f.seg(A,C,{s:4,c:'g',hl:1,layer:'mark'});f.lab('12',mid(A,C,.3),-6,-16,{s:4,num:1,c:'g'});
+  },sc:40,ox:32,oy:305
+});
+
+/* =====================  build slides  ===================== */
+const slides=[];
+const root=document.getElementById('slides');
+
+function buildTitle(){
+  const el=H('section','slide',null,root);
+  el.innerHTML=`
+  <div class="tl">
+    <div class="txt">
+      <div class="kick">VIII კლასი · გეომეტრია</div>
+      <h1>გეომეტრიული გარდაქმნები და ოთხკუთხედები</h1>
+      <p>სავარჯიშო ამოცანები ნახაზებითა და ეტაპობრივი ამოხსნით</p>
+      <span class="go">დაწყება →</span>
+    </div>
+    <svg viewBox="0 0 520 520">
+      <g class="orb2">
+        <rect x="160" y="160" width="200" height="200" rx="4" fill="rgba(37,99,235,.10)" stroke="#2563eb" stroke-width="3" stroke-dasharray="9 7"/>
+      </g>
+      <g class="sqspin">
+        <path d="M260 120 L400 260 L260 400 L120 260 Z" fill="rgba(15,118,110,.10)" stroke="#0f766e" stroke-width="3.5" stroke-linejoin="round"/>
+      </g>
+      <path d="M100 330 L190 210 L430 210 L340 330 Z" fill="rgba(217,119,6,.14)" stroke="#d97706" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M100 330 L430 210 M190 210 L340 330" stroke="#1c2333" stroke-width="2" stroke-dasharray="7 6" fill="none"/>
+      <g class="orb">
+        <line x1="110" y1="260" x2="410" y2="260" stroke="#be123c" stroke-width="2.5"/>
+        <circle cx="110" cy="260" r="9" fill="#be123c"/>
+        <circle cx="410" cy="260" r="9" fill="#be123c"/>
+      </g>
+      <circle cx="260" cy="270" r="6" fill="#1c2333"/>
+    </svg>
+  </div>`;
+  slides.push({el,max:0,kind:'title',steps:[],stepEls:[]});
+}
+
+function buildProblem(p,idx){
+  const el=H('section','slide'+(p.steps.length>=5?' dense':''),null,root);
+  const body=H('div','body',null,el);
+  const head=H('div','head',null,body);
+  H('span','badge','ამოცანა '+(idx+1),head);
+  H('span','topic',p.topic,head);
+  H('div','problem',M(p.text),body);
+  const cols=H('div','cols',null,body);
+  const stepsBox=H('div','steps',null,cols);
+  const stepEls=p.steps.map((t,k)=>{const s=H('div','step',`<span class="n">${k+1}</span><span class="t">${M(t)}</span>`,stepsBox);return s;});
+  const ans=H('div','ans',M(p.ans),stepsBox);
+  const card=H('div','figcard',null,cols);
+  const svg=E('svg',{viewBox:'0 0 480 420'},card);
+  const f=new Fig(svg,p.sc,p.ox,p.oy);
+  p.fig(f);
+  slides.push({el,max:p.steps.length+1,kind:'problem',stepEls,ans,svg,n:p.steps.length});
+}
+
+function buildSummary(){
+  const el=H('section','slide sum',null,root);
+  const body=H('div','body',null,el);
+  const head=H('div','head',null,body);
+  H('span','badge','შეჯამება',head);
+  H('span','topic','პასუხები — დააწკაპუნეთ ამოცანაზე, რომ დაბრუნდეთ',head);
+  const grid=H('div','grid',null,body);
+  P.forEach((p,i)=>{
+    const c=H('div','card',`<div class="cn">ამოცანა ${i+1}</div><div class="ct">${p.topic}</div><div class="ca">${M(p.ans)}</div>`,grid);
+    c.style.animationDelay=(i*0.08)+'s';
+    c.addEventListener('click',e=>{e.stopPropagation();go(i+1,slides[i+1].max);});
+  });
+  slides.push({el,max:0,kind:'summary',steps:[],stepEls:[]});
+}
+
+buildTitle();
+P.forEach(buildProblem);
+buildSummary();
+
+/* =====================  engine  ===================== */
+let cur=0,step=0;
+const dotsBox=document.getElementById('dots');
+slides.forEach((s,i)=>{const d=H('div','dot',null,dotsBox);d.addEventListener('click',e=>{e.stopPropagation();go(i,0);});});
+const dots=[...dotsBox.children];
+
+function applyStep(sl,st){
+  if(sl.kind!=='problem')return;
+  sl.svg.querySelectorAll('[data-s]').forEach(e=>{
+    const s=+e.getAttribute('data-s'),en=e.getAttribute('data-e');
+    e.classList.toggle('on',st>=s&&(en==null||st<+en));
+  });
+  sl.stepEls.forEach((e,k)=>{e.classList.toggle('show',k+1<=st);e.classList.toggle('cur',k+1===st);});
+  sl.ans.classList.toggle('show',st>=sl.max);
+}
+function enterAnim(sl){
+  if(sl.kind!=='problem')return;
+  const els=[...sl.svg.querySelectorAll('[data-s="0"]')];
+  els.forEach((e,i)=>{e.classList.remove('on');e.style.transitionDelay=(0.15+i*0.045)+'s';});
+  void sl.svg.getBoundingClientRect();
+  requestAnimationFrame(()=>els.forEach(e=>e.classList.add('on')));
+  setTimeout(()=>els.forEach(e=>{if(!e.hasAttribute('data-keepdelay'))e.style.transitionDelay='';}),2600);
+}
+function ui(){
+  dots.forEach((d,i)=>d.classList.toggle('on',i===cur));
+  document.getElementById('count').textContent=(cur+1)+' / '+slides.length;
+  const total=slides.reduce((a,s)=>a+s.max,0)+slides.length-1;
+  let before=0;for(let i=0;i<cur;i++)before+=slides[i].max+1;
+  document.getElementById('barfill').style.width=((before+step)/total*100)+'%';
+  location.hash='#'+(cur+1);
+}
+function go(i,st){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  const changed=i!==cur||!slides[i].el.classList.contains('active');
+  if(changed){
+    slides.forEach(s=>s.el.classList.remove('active'));
+    cur=i;slides[cur].el.classList.add('active');
+    step=0;applyStep(slides[cur],0);enterAnim(slides[cur]);
+    if(st>0)setTimeout(()=>{step=st;applyStep(slides[cur],step);ui();},60);
+    else step=0;
+  }else{step=st;applyStep(slides[cur],step);}
+  ui();
+}
+function next(){const sl=slides[cur];if(step<sl.max){step++;applyStep(sl,step);ui();}else if(cur<slides.length-1)go(cur+1,0);}
+function prev(){if(step>0){step--;applyStep(slides[cur],step);ui();}else if(cur>0)go(cur-1,slides[cur-1].max);}
+
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home'){go(0,0);}
+  else if(e.key==='End'){go(slides.length-1,0);}
+  else if(e.key==='f'||e.key==='F'||e.key==='ა'){toggleFS();}
+});
+const ICO_IN='<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',ICO_OUT='<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
+function isFS(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+function toggleFS(){
+  try{
+    if(!isFS()){const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen).call(d);}
+    else{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
+  }catch(e){}
+}
+function syncFS(){
+  const on=isFS();
+  document.getElementById('fsico').innerHTML=on?ICO_OUT:ICO_IN;
+  document.getElementById('fstxt').textContent=on?'გასვლა':'სრული ეკრანი';
+  document.getElementById('fs').title=on?'სრული ეკრანიდან გასვლა (Esc)':'სრული ეკრანი (F)';
+  fit();
+}
+document.addEventListener('fullscreenchange',syncFS);document.addEventListener('webkitfullscreenchange',syncFS);
+document.getElementById('fs').addEventListener('click',e=>{e.stopPropagation();toggleFS();});
+document.getElementById('next').addEventListener('click',e=>{e.stopPropagation();next();});
+document.getElementById('prev').addEventListener('click',e=>{e.stopPropagation();prev();});
+document.getElementById('stage').addEventListener('click',e=>{
+  const r=e.currentTarget.getBoundingClientRect();
+  if(e.clientX-r.left<r.width*0.15)prev();else next();
+});
+let tx=null;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50){dx<0?next():prev();}tx=null;});
+
+function fit(){
+  const s=Math.min(innerWidth/1280,innerHeight/720);
+  const st=document.getElementById('stage');
+  st.style.transform=`translate(${(innerWidth-1280*s)/2}px,${(innerHeight-720*s)/2}px) scale(${s})`;
+}
+addEventListener('resize',fit);fit();syncFS();
+
+const h=parseInt(location.hash.slice(1));
+go(h>=1&&h<=slides.length?h-1:0,0);
+</script>
+</body>
+</html>
