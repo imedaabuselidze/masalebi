@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ვექტორები — თეორიული კურსი</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+<style>
+  body { font-family: 'Noto Sans Georgian', sans-serif; background: #f1f5f9; color: #0f172a; }
+  html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  details.sec[open] > summary .chev { transform: rotate(180deg); }
+  details.mini[open] > summary .mchev { transform: rotate(90deg); }
+  details[open] > .sec-body { animation: secIn .45s ease; }
+  details.mini[open] > div { animation: secIn .35s ease; }
+  @keyframes secIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s cubic-bezier(.16,1,.3,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  .katex { font-size: 1.04em; }
+  .katex-display { margin: .4em 0; overflow-x: auto; overflow-y: hidden; }
+  .flip { perspective: 900px; }
+  .flip-inner { transition: transform .6s cubic-bezier(.4,.2,.2,1); transform-style: preserve-3d; }
+  .flip.on .flip-inner { transform: rotateY(180deg); }
+  .face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .back { transform: rotateY(180deg); }
+  .toc-link.active { background: #fff; color: #1e3a8a; font-weight: 700; box-shadow: 0 1px 6px rgba(30,64,175,.15); }
+  .toc-link.visited .toc-n { background: #10b981; color: #fff; }
+  .hero-vec { animation: floaty 7s ease-in-out infinite; }
+  @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+  input[type=range] { accent-color: #4f46e5; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
+  @media print {
+    header.sticky, aside, .no-print { display: none !important; }
+    body { background: #fff; }
+    .reveal { opacity: 1 !important; transform: none !important; }
+    details { break-inside: avoid; }
+  }
+  /* ---------- practice view ---------- */
+  #practiceView { position: fixed; inset: 0; z-index: 100; background: linear-gradient(180deg, #eef2ff, #f8fafc 240px); overflow-y: auto; display: none; }
+  #practiceView.open { display: block; animation: pvIn .45s cubic-bezier(.16,1,.3,1); }
+  @keyframes pvIn { from { opacity: 0; transform: translateY(28px) scale(.985); } to { opacity: 1; transform: none; } }
+  body.pv-open { overflow: hidden; }
+  .pv-bar { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid #c7d2fe; }
+  .practice-entry .pv-open-btn { position: relative; overflow: hidden; }
+  .practice-entry .pv-open-btn::after { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-20deg); animation: shine 4.2s ease-in-out infinite; }
+  .pcard { animation: cardIn .55s cubic-bezier(.16,1,.3,1) both; transition: box-shadow .25s ease, border-color .25s ease, background .25s ease; }
+  .pcard:hover { box-shadow: 0 12px 28px -12px rgba(79,70,229,.35); }
+  .pcard.all-solved { background: linear-gradient(135deg, #ecfdf5, #ffffff 60%); border-color: #34d399 !important; }
+  .pcard.flash { animation: flashIn 1.4s ease 1; }
+  .pv-a { background: #eef2ff; border: 1px solid #c7d2fe; } .pv-a .pv-lab { background: #4f46e5; color: #fff; } .pv-a .pv-tag { color: #4338ca; }
+  .pv-b { background: #fffbeb; border: 1px solid #fde68a; } .pv-b .pv-lab { background: #d97706; color: #fff; } .pv-b .pv-tag { color: #b45309; }
+  .pv-p { background: #f8fafc; border: 1px solid #e2e8f0; }
+  .pv-part.solved { background: #ecfdf5; border-color: #6ee7b7; }
+  .pv-part.solved .ptext { color: #475569; }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes flashIn { 0%,100% { box-shadow: 0 0 0 0 rgba(99,102,241,0); } 30% { box-shadow: 0 0 0 7px rgba(99,102,241,.35); } }
+  .ring-fg { transition: stroke-dashoffset .7s cubic-bezier(.16,1,.3,1); }
+  .pfig svg { width: 100%; height: auto; display: block; }
+  .pfig-wrap { background-image: radial-gradient(circle at 20% 10%, rgba(99,102,241,.08), transparent 55%); }
+  .psolve .box { transition: all .25s ease; }
+  .pill-on { background: #4f46e5 !important; color: #fff !important; border-color: #4f46e5 !important; box-shadow: 0 4px 12px -4px rgba(79,70,229,.6); }
+  .shine { position: relative; overflow: hidden; }
+  .shine::after { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform: skewX(-20deg); animation: shine 3.6s ease-in-out infinite; }
+  @keyframes shine { 0% { left: -60%; } 55%,100% { left: 130%; } }
+  #heroField { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .pcard, #practiceView.open, .shine::after, .practice-entry .pv-open-btn::after { animation: none !important; } }
+  @media print {
+    #heroField { display: none !important; }
+    body.pv-open > *:not(#practiceView) { display: none !important; }
+    body.pv-open #practiceView { position: static !important; display: block !important; overflow: visible !important; background: #fff !important; animation: none !important; }
+    #practiceView .no-print, #practiceView .pv-bar, #practiceView .pctl, #practiceView .pv-tag { display: none !important; }
+    #practiceView .pv-print-title { display: block !important; margin-bottom: 8px; }
+    #practiceView .pv-print-title h1 { font-size: 20px; font-weight: 800; color: #1e1b4b; }
+    #practiceView .pv-sec { font-size: 17px; margin-top: 14px; }
+    #practiceView .pv-list { display: block !important; }
+    #practiceView .pcard { break-inside: avoid; box-shadow: none !important; animation: none !important; background: #fff !important; border: 1px solid #94a3b8 !important; margin-bottom: 8px; padding: 8px; }
+    #practiceView .pv-part { background: #fff !important; border: 1px solid #e2e8f0 !important; margin-top: 4px; padding: 6px 8px; }
+    #practiceView .pv-lab { background: #fff !important; color: #111 !important; border: 1px solid #111; }
+    #practiceView .pnum { background: #fff !important; color: #111 !important; border: 1px solid #111; box-shadow: none !important; }
+    #practiceView .pfig { border: 1px solid #cbd5e1 !important; }
+    #practiceView * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  .sec-hide { display: none !important; }
+  #chTop { scroll-margin-top: 84px; }
+  /* compact view: one column, tight, no on-screen working */
+  #practiceView.pv-compact #pvWrap { max-width: 1250px; padding-top: .5rem; padding-bottom: 2rem; }
+  #practiceView.pv-compact .pv-sub, #practiceView.pv-compact .pv-tag, #practiceView.pv-compact .psolve, #practiceView.pv-compact .pv-part > .mt-2, #practiceView.pv-compact .pctl > .flex:first-child { display: none !important; }
+  #practiceView.pv-compact .pctl { padding: .4rem .6rem; border-radius: .8rem; }
+  #practiceView.pv-compact .pctl .pills { margin-top: 0; }
+  #practiceView.pv-compact .pv-sec { font-size: 1.1rem; margin: .7rem 0 .35rem; }
+  #practiceView.pv-compact .pv-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+  #practiceView.pv-compact .pcard { display: flex; gap: .5rem; align-items: flex-start; padding: .3rem .5rem; border-radius: .7rem; border-width: 1.5px; }
+  #practiceView.pv-compact .pcard > .flex.items-center { flex: 0 0 auto; margin: 0; }
+  #practiceView.pv-compact .pcard > .flex.items-center > :not(.pnum) { display: none; }
+  #practiceView.pv-compact .pcard .pnum { width: 1.8rem; height: 1.8rem; font-size: .9rem; border-radius: .45rem; }
+  #practiceView.pv-compact .pcard > .pv-pair, #practiceView.pv-compact .pcard > .pv-part { flex: 1 1 auto; min-width: 0; }
+  #practiceView.pv-compact .pv-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+  #practiceView.pv-compact .pv-part { padding: .3rem .5rem; border-radius: .55rem; }
+  #practiceView.pv-compact .pv-lab { width: 1.6rem; height: 1.6rem; font-size: .9rem; border-radius: .4rem; }
+  #practiceView.pv-compact .pv-part > .flex { flex-wrap: nowrap; gap: .4rem; align-items: center; }
+  #practiceView.pv-compact .ptext { font-size: .95rem; line-height: 1.4; }
+  #practiceView.pv-compact .pfig-d { display: block !important; flex: 0 0 auto; width: 120px !important; max-width: 120px; margin: 0; }
+  #practiceView.pv-compact .pfig-m { display: none !important; }
+  @media (max-width: 639px) { #practiceView.pv-compact .pv-pair { grid-template-columns: minmax(0, 1fr); } #practiceView.pv-compact .pfig-d { width: 90px !important; max-width: 90px; } }
+  @media print {
+    #practiceView.pv-compact .pv-list-e { display: block !important; }
+    #practiceView.pv-compact .pv-list-p { display: block !important; column-count: 2; column-gap: 8px; }
+    #practiceView.pv-compact .pv-list .pcard { margin-bottom: 4px; padding: 3px 4px; break-inside: avoid; }
+    #practiceView.pv-compact .pv-pair { display: grid !important; grid-template-columns: 1fr 1fr; gap: 4px; }
+    #practiceView.pv-compact .pv-part { padding: 3px 5px !important; margin-top: 0 !important; }
+    #practiceView.pv-compact .ptext { font-size: 12.5px; line-height: 1.35; }
+    #practiceView.pv-compact .pfig-d { width: 95px !important; max-width: 95px; }
+    #practiceView.pv-compact .pnum { width: 22px !important; height: 22px !important; font-size: 12px !important; }
+    #practiceView.pv-compact .pv-lab { width: 20px !important; height: 20px !important; font-size: 12px !important; }
+    #practiceView.pv-compact .pv-sec { font-size: 15px; margin-top: 8px; }
+  }
+</style>
+</head>
+<body>
+<header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200 no-print">
+  <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center gap-3">
+    <div class="font-extrabold text-slate-900 text-lg">ვექტორები <span class="text-blue-700">• თეორია</span></div>
+    <div class="flex-1 min-w-[160px] max-w-md">
+      <div class="h-2.5 rounded-full bg-slate-200 overflow-hidden"><div id="progBar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-all duration-500" style="width:0%"></div></div>
+      <div id="progTxt" class="text-xs text-slate-500 mt-0.5">0 / 12 თავი</div><div id="solvTxt" class="text-xs text-indigo-700 font-semibold">ამოცანები: 0 / 220</div>
+    </div>
+    <div class="flex gap-2 text-sm font-bold ml-auto">
+      <button id="fsBtn" type="button" class="fs-btn px-3 py-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 transition">⛶ სრული ეკრანი</button>
+      <button id="printBtn" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 transition">ბეჭდვა</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 py-6">
+  <section id="hero" class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-900 via-indigo-800 to-teal-700 text-white p-7 sm:p-10 shadow-lg mb-6">
+    <canvas id="heroField" class="no-print" aria-hidden="true"></canvas>
+    <svg viewBox="0 0 600 220" class="absolute right-0 top-0 h-full w-2/3 opacity-25 pointer-events-none" aria-hidden="true">
+      <defs><marker id="hv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#bfdbfe"/></marker></defs>
+      <g class="hero-vec"><line x1="80" y1="170" x2="300" y2="70" stroke="#bfdbfe" stroke-width="4" marker-end="url(#hv)"/></g>
+      <g class="hero-vec" style="animation-delay:-3s"><line x1="300" y1="70" x2="520" y2="130" stroke="#99f6e4" stroke-width="4" marker-end="url(#hv)"/></g>
+      <g class="hero-vec" style="animation-delay:-5s"><line x1="80" y1="170" x2="520" y2="130" stroke="#fde68a" stroke-width="4" stroke-dasharray="8,6" marker-end="url(#hv)"/></g>
+    </svg>
+    <div class="relative z-10 max-w-2xl space-y-3">
+      <div class="inline-block px-3 py-1 rounded-full bg-white/15 text-sm font-semibold">XI კლასი • გეომეტრია</div>
+      <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight">ვექტორები სიბრტყესა და სივრცეში</h1>
+      <p class="text-blue-100 text-lg">8 თავი: განმარტებები, დამტკიცებები, ამოხსნილი მაგალითები, ინტერაქტიული ლაბორატორიები, 220 ამოცანა სამ დონეზე, ბარათები და საბოლოო ტესტი. გახსენი თავი, შიგნით კი ცალკე გაიხსნება დამტკიცება, მაგალითი, ისტორია და გამოყენება.</p>
+      <p class="text-sm text-blue-200/80">✦ გადაადგილე მაუსი (ან თითი) ამ ბლოკზე — ვექტორები შენკენ მოტრიალდებიან.</p>
+    </div>
+  </section>
+
+  <div class="flex gap-6 items-start">
+    <aside class="hidden lg:block w-64 shrink-0 sticky top-24 self-start no-print">
+      <div class="rounded-2xl bg-slate-100 border border-slate-200 p-2 space-y-0.5 max-h-[80vh] overflow-y-auto">
+        <div class="px-3 py-1.5 text-xs font-bold text-slate-500 uppercase tracking-wide">სარჩევი</div>
+<a href="#s1" data-s="s1" class="toc-link flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-slate-600 hover:bg-white transition"><span class="w-6 h-6 rounded-md bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center toc-n">1</span><span class="truncate">ვექტორის ცნება და კოორდინატები</span></a><a href="#s3" data-s="s3" class="toc-link flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-slate-600 hover:bg-white transition"><span class="w-6 h-6 rounded-md bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center toc-n">2</span><span class="truncate">მოქმედებები ვექტორებზე და დაშლა ორტების მიმართ</span></a><a href="#s5" data-s="s5" class="toc-link flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-slate-600 hover:bg-white transition"><span class="w-6 h-6 rounded-md bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center toc-n">3</span><span class="truncate">ვექტორები გეომეტრიაში</span></a><a href="#s6" data-s="s6" class="toc-link flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-slate-600 hover:bg-white transition"><span class="w-6 h-6 rounded-md bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center toc-n">4</span><span class="truncate">სკალარული ნამრავლი, პარალელურობა და მართობულობა</span></a><a href="#s8" data-s="s8" class="toc-link flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-slate-600 hover:bg-white transition"><span class="w-6 h-6 rounded-md bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center toc-n">5</span><span class="truncate">ვექტორები სივრცეში</span></a><a href="#s9" data-s="s9" class="toc-link flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-slate-600 hover:bg-white transition"><span class="w-6 h-6 rounded-md bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center toc-n">6</span><span class="truncate">ამოცანის სტრატეგია: რა ხელსაწყო ავიღო?</span></a><a href="#s10" data-s="s10" class="toc-link flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-slate-600 hover:bg-white transition"><span class="w-6 h-6 rounded-md bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center toc-n">7</span><span class="truncate">შეჯამება: შეცდომები და ფორმულები</span></a><a href="#s12" data-s="s12" class="toc-link flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-slate-600 hover:bg-white transition"><span class="w-6 h-6 rounded-md bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center toc-n">8</span><span class="truncate">საბოლოო ტესტი</span></a>
+      </div>
+    </aside>
+    <main id="chTop" class="flex-1 min-w-0 space-y-4">
+<details class="sec rounded-3xl bg-white border-2 border-blue-200 shadow-sm overflow-hidden" id="s1" open>
+<summary class="cursor-pointer px-5 py-4 flex items-center gap-4 bg-gradient-to-r from-blue-50 to-white hover:from-blue-100 transition">
+<span class="shrink-0 w-10 h-10 rounded-xl bg-blue-600 text-white font-extrabold flex items-center justify-center text-lg">1</span>
+<span class="flex-1"><span class="block text-lg sm:text-xl font-extrabold text-blue-900">ვექტორის ცნება და კოორდინატები</span><span class="block text-sm text-slate-500">ვექტორის სახეები • სიგრძე • კოორდინატები • მანძილი</span></span>
+<span class="done hidden shrink-0 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✓ გავლილია</span>
+<span class="chev shrink-0 text-2xl text-blue-700 transition-transform">▾</span></summary>
+<div class="sec-body px-5 sm:px-7 pb-6 pt-4 space-y-4 text-[1.02rem] leading-relaxed text-slate-800"><div class="part-sep flex items-center gap-3 pt-3"><span class="px-3 py-1 rounded-full bg-slate-800 text-white text-sm font-extrabold">I</span><span class="text-xl font-extrabold text-slate-900">ვექტორის ცნება</span><span class="flex-1 h-px bg-slate-300"></span></div><p>ზოგიერთი სიდიდე სრულად განისაზღვრება ერთი რიცხვით — ესაა <b>სკალარული</b> სიდიდეები (სიგრძე, ფართობი, ტემპერატურა). სხვა სიდიდეებისთვის აუცილებელია <b>მიმართულებაც</b> — ესაა <b>ვექტორული</b> სიდიდეები (ძალა, სიჩქარე, გადაადგილება).</p>
+<div class="grid md:grid-cols-2 gap-4 items-center">
+<div class="reveal rounded-2xl bg-blue-50 border border-blue-200 p-4 space-y-2">
+<div class="font-bold text-blue-900 text-lg">განმარტება</div>
+<p><b>ვექტორი</b> ეწოდება მიმართულ მონაკვეთს: $\overrightarrow{AB}$ ან $\vec{a}$. აქ $A$ არის <b>სათავე</b> (მოდების წერტილი), $B$ — <b>ბოლო</b>.</p>
+<p><b>სიგრძე (მოდული)</b> $|\overrightarrow{AB}|$ არის $AB$ მონაკვეთის სიგრძე.</p></div>
+<div class="reveal rounded-2xl bg-white border border-blue-100 p-3"><svg viewBox="0 0 360 170" class="w-full">
+<defs><marker id="b1a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker><marker id="b1b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/></marker><marker id="b1c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#c2410c"/></marker></defs>
+<line x1="30" y1="130" x2="170" y2="60" stroke="#1d4ed8" stroke-width="4" marker-end="url(#b1a)"/><text x="22" y="150" font-size="15" font-weight="bold" fill="#334155">A (სათავე)</text><text x="150" y="48" font-size="15" font-weight="bold" fill="#334155">B (ბოლო)</text><text x="80" y="82" font-size="16" font-weight="bold" fill="#1d4ed8">a</text>
+<line x1="200" y1="120" x2="340" y2="50" stroke="#15803d" stroke-width="4" marker-end="url(#b1b)"/><text x="262" y="68" font-size="16" font-weight="bold" fill="#15803d">b = a</text>
+<line x1="340" y1="90" x2="200" y2="160" stroke="#c2410c" stroke-width="4" marker-end="url(#b1c)"/><text x="292" y="142" font-size="16" font-weight="bold" fill="#c2410c">c = −a</text>
+</svg></div></div>
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+<div class="reveal rounded-2xl border border-blue-200 bg-white p-4 shadow-sm"><div class="font-bold text-slate-900 mb-1">ნულოვანი ვექტორი</div><div class="text-slate-700 text-[0.95rem] leading-relaxed">სათავე და ბოლო ემთხვევა: $\vec{0}$, $|\vec{0}|=0$. მიმართულება არ აქვს.</div></div>
+<div class="reveal rounded-2xl border border-blue-200 bg-white p-4 shadow-sm"><div class="font-bold text-slate-900 mb-1">ერთეულოვანი ვექტორი</div><div class="text-slate-700 text-[0.95rem] leading-relaxed">ვექტორი, რომლის სიგრძე $1$-ია: $|\vec{e}|=1$.</div></div>
+<div class="reveal rounded-2xl border border-blue-200 bg-white p-4 shadow-sm"><div class="font-bold text-slate-900 mb-1">ტოლი ვექტორები</div><div class="text-slate-700 text-[0.95rem] leading-relaxed">$\vec{a}=\vec{b}\iff\vec{a}\uparrow\uparrow\vec{b}$ და $|\vec{a}|=|\vec{b}|$. ტოლი ვექტორი შეიძლება გადავდოთ ნებისმიერი წერტილიდან.</div></div>
+<div class="reveal rounded-2xl border border-blue-200 bg-white p-4 shadow-sm"><div class="font-bold text-slate-900 mb-1">საპირისპირო ვექტორი</div><div class="text-slate-700 text-[0.95rem] leading-relaxed">$\overrightarrow{{BA}}=-\overrightarrow{{AB}}$: იგივე სიგრძე, საწინააღმდეგო მიმართულება.</div></div>
+<div class="reveal rounded-2xl border border-blue-200 bg-white p-4 shadow-sm"><div class="font-bold text-slate-900 mb-1">კოლინეარული ვექტორები</div><div class="text-slate-700 text-[0.95rem] leading-relaxed">ერთ ან პარალელურ წრფეებზე: ან <b>თანამიმართული</b> $\uparrow\uparrow$, ან <b>მოპირდაპირედ მიმართული</b> $\uparrow\downarrow$.</div></div>
+<div class="reveal rounded-2xl border border-blue-200 bg-white p-4 shadow-sm"><div class="font-bold text-slate-900 mb-1">ტრაპეციის მაგალითი</div><div class="text-slate-700 text-[0.95rem] leading-relaxed">თუ $ABDC$ ტრაპეციაა ($AB\parallel CD$), მაშინ $\overrightarrow{{AB}}\uparrow\uparrow\overrightarrow{{CD}}$ და $\overrightarrow{{AB}}\uparrow\downarrow\overrightarrow{{DC}}$.</div></div>
+</div><details class="mini rounded-xl border-l-4 border-slate-400 bg-slate-100 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-slate-700 bg-slate-200">ისტორია</span><span>ვინ და როდის შემოიღო ვექტორი?</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>სიტყვა <i>vector</i> ლათინური <i>vehere</i> („ტარება“) ფუძიდანაა. ტერმინი მათემატიკაში ჰამილტონმა დაამკვიდრა 1840-იან წლებში, ხოლო დღევანდელი ვექტორული აღრიცხვა მე-19 საუკუნის ბოლოს გიბსმა და ჰევისაიდმა ჩამოაყალიბეს.</p></div></details><details class="mini rounded-xl border-l-4 border-emerald-400 bg-emerald-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-emerald-800 bg-emerald-100">სად გვხვდება</span><span>სად ვხვდებით ვექტორებს?</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><ul class="list-disc pl-5"><li><b>ფიზიკა:</b> ძალა, სიჩქარე, აჩქარება — ყველა ვექტორია.</li><li><b>ნავიგაცია:</b> ნავის მიმართულება და მდინარის დინება ვექტორებად იკრიბება.</li><li><b>კომპიუტერული გრაფიკა და თამაშები:</b> მოძრაობა, განათება, არეკვლა ვექტორებითა და სკალარული ნამრავლით ითვლება.</li></ul></div></details><div class="quiz mt-3 rounded-2xl bg-slate-50 border border-slate-200 p-4" data-q="s1"><div class="font-bold text-slate-700 mb-2">შეამოწმე თავი</div><div class="qbody space-y-4"></div></div><div class="part-sep flex items-center gap-3 pt-3"><span class="px-3 py-1 rounded-full bg-slate-800 text-white text-sm font-extrabold">II</span><span class="text-xl font-extrabold text-slate-900">ვექტორის კოორდინატები და სიგრძე</span><span class="flex-1 h-px bg-slate-300"></span></div><p>თუ ვექტორის სათავეს გადავიტანთ კოორდინატთა სათავეში, მისი ბოლოს კოორდინატებს ვექტორის კოორდინატები ეწოდება. ორი წერტილით მოცემული ვექტორისთვის:</p>
+<div class="grid md:grid-cols-2 gap-3">
+<div class="reveal overflow-x-auto rounded-xl border bg-teal-50 border-teal-200 px-4 py-3 text-center text-lg">$$\overrightarrow{AB}(x_2-x_1;\; y_2-y_1)$$</div>
+<div class="reveal overflow-x-auto rounded-xl border bg-teal-50 border-teal-200 px-4 py-3 text-center text-lg">$$|\overrightarrow{AB}|=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$$</div>
+</div>
+<div class="grid md:grid-cols-2 gap-3">
+<div class="reveal rounded-2xl border border-teal-200 bg-white p-4 shadow-sm"><div class="font-bold text-slate-900 mb-1">სივრცეში</div><div class="text-slate-700 text-[0.95rem] leading-relaxed">$A(x_1;y_1;z_1)$, $B(x_2;y_2;z_2)$:<br>$\overrightarrow{{AB}}(x_2-x_1;\,y_2-y_1;\,z_2-z_1)$,<br>$|\overrightarrow{{AB}}|=\sqrt{{(x_2-x_1)^2+(y_2-y_1)^2+(z_2-z_1)^2}}$</div></div>
+<div class="reveal rounded-2xl border border-teal-200 bg-white p-4 shadow-sm"><div class="font-bold text-slate-900 mb-1">ტოლობის კრიტერიუმი</div><div class="text-slate-700 text-[0.95rem] leading-relaxed">ტოლ ვექტორებს შესაბამისი კოორდინატები ტოლი აქვთ: $\vec{{a}}(a_1;a_2;a_3)=\vec{{b}}(b_1;b_2;b_3)\iff a_1=b_1,\ a_2=b_2,\ a_3=b_3$.</div></div>
+</div><div class="rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 p-3 sm:p-4"><div class="flex flex-wrap items-baseline gap-2 mb-2"><span class="font-extrabold text-indigo-900">ლაბორატორია: გადაადგილე $A$ და $B$</span><span class="text-sm text-indigo-700">ნახე, როგორ იცვლება $\overrightarrow{AB}$, სიგრძე და შუაწერტილი</span></div><div class="widget" data-w="coords"></div></div><details class="mini rounded-xl border-l-4 border-violet-400 bg-violet-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-violet-800 bg-violet-100">დამტკიცება</span><span>რატომ არის სიგრძის ფორმულა ასეთი?</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>დავხაზოთ მართკუთხა სამკუთხედი, რომლის კათეტებია $|x_2-x_1|$ და $|y_2-y_1|$, ჰიპოტენუზა კი $AB$. პითაგორას თეორემით $AB^2=(x_2-x_1)^2+(y_2-y_1)^2$. სივრცეში იგივე ხრიკი ორჯერ გამოიყენება და ემატება $(z_2-z_1)^2$.</p></div></details><details class="mini rounded-xl border-l-4 border-amber-400 bg-amber-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-amber-800 bg-amber-100">მაგალითი</span><span>ამოხსნილი მაგალითი</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>$A(-1;2)$, $B(3;-1)$. მაშინ $\overrightarrow{AB}(3-(-1);\,-1-2)=\overrightarrow{AB}(4;-3)$ და $|\overrightarrow{AB}|=\sqrt{16+9}=5$.</p></div></details><details class="mini rounded-xl border-l-4 border-sky-400 bg-sky-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-sky-800 bg-sky-100">დასამახსოვრებლად</span><span>„ბოლო მინუს სათავე“</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>ყოველთვის <b>ბოლოს</b> კოორდინატებს გამოაკელი <b>სათავისას</b>. $\overrightarrow{AB}$-სთვის: $B-A$, ხოლო $\overrightarrow{BA}$-სთვის: $A-B$ (ნიშნები შებრუნებული გამოვა).</p></div></details><div class="practice-entry rounded-2xl my-4 shadow-md overflow-hidden border-2 border-indigo-300" data-p="s1"><button type="button" class="pv-open-btn w-full text-left px-4 py-4 flex items-center gap-3 flex-wrap bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white hover:brightness-110 transition"><span class="text-3xl">🎯</span><span class="flex-1 min-w-[180px]"><span class="block font-extrabold text-lg">პრაქტიკული: მაგალითები და ამოცანები</span><span class="block text-sm text-indigo-100">12 მაგალითი (ა, ბ) • 22 ამოცანა • ფიგურებით • PDF-ად ჩამოტვირთვა</span></span><span class="px-3 py-1 rounded-full bg-white/20 text-sm font-bold"><span class="pc-count">0 / 46</span> ამოხსნილი</span><span class="px-4 py-2 rounded-xl bg-white text-indigo-700 font-extrabold shadow">გადასვლა →</span></button></div><div class="quiz mt-3 rounded-2xl bg-slate-50 border border-slate-200 p-4" data-q="s2"><div class="font-bold text-slate-700 mb-2">შეამოწმე თავი</div><div class="qbody space-y-4"></div></div></div></details>
+<details class="sec rounded-3xl bg-white border-2 border-purple-200 shadow-sm overflow-hidden" id="s3">
+<summary class="cursor-pointer px-5 py-4 flex items-center gap-4 bg-gradient-to-r from-purple-50 to-white hover:from-purple-100 transition">
+<span class="shrink-0 w-10 h-10 rounded-xl bg-purple-600 text-white font-extrabold flex items-center justify-center text-lg">2</span>
+<span class="flex-1"><span class="block text-lg sm:text-xl font-extrabold text-purple-900">მოქმედებები ვექტორებზე და დაშლა ორტების მიმართ</span><span class="block text-sm text-slate-500">შეკრება • რიცხვზე გამრავლება • ორტები • დაშლა</span></span>
+<span class="done hidden shrink-0 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✓ გავლილია</span>
+<span class="chev shrink-0 text-2xl text-purple-700 transition-transform">▾</span></summary>
+<div class="sec-body px-5 sm:px-7 pb-6 pt-4 space-y-4 text-[1.02rem] leading-relaxed text-slate-800"><div class="part-sep flex items-center gap-3 pt-3"><span class="px-3 py-1 rounded-full bg-slate-800 text-white text-sm font-extrabold">I</span><span class="text-xl font-extrabold text-slate-900">მოქმედებები ვექტორებზე</span><span class="flex-1 h-px bg-slate-300"></span></div><div class="grid md:grid-cols-3 gap-3">
+<div class="reveal rounded-2xl border border-purple-200 bg-white p-4 shadow-sm"><div class="font-bold text-slate-900 mb-1">შეკრება</div><div class="text-slate-700 text-[0.95rem] leading-relaxed">$\vec{{a}}+\vec{{b}}=(a_1+b_1;\ a_2+b_2)$.<br><b>სამკუთხედის წესი:</b> $\overrightarrow{{AB}}+\overrightarrow{{BC}}=\overrightarrow{{AC}}$.<br><b>პარალელოგრამის წესი:</b> ორივე ერთი სათავიდანაა გადადებული.</div></div>
+<div class="reveal rounded-2xl border border-purple-200 bg-white p-4 shadow-sm"><div class="font-bold text-slate-900 mb-1">გამოკლება</div><div class="text-slate-700 text-[0.95rem] leading-relaxed">$\vec{{a}}-\vec{{b}}=\vec{{a}}+(-\vec{{b}})$.<br>ერთი სათავიდან გადადებული $\vec{{a}}$ და $\vec{{b}}$-სთვის სხვაობა მიდის <b>$\vec{{b}}$-ს ბოლოდან $\vec{{a}}$-ს ბოლოსკენ</b>: $\overrightarrow{{AB}}-\overrightarrow{{AC}}=\overrightarrow{{CB}}$.</div></div>
+<div class="reveal rounded-2xl border border-purple-200 bg-white p-4 shadow-sm"><div class="font-bold text-slate-900 mb-1">რიცხვზე გამრავლება</div><div class="text-slate-700 text-[0.95rem] leading-relaxed">$\lambda\vec{{a}}=(\lambda a_1;\ \lambda a_2)$, $|\lambda\vec{{a}}|=|\lambda|\cdot|\vec{{a}}|$.<br>$\lambda>0$: თანამიმართული, $\lambda<0$: საპირისპირო, $|\lambda|>1$: იჭიმება, $|\lambda|<1$: იკუმშება.</div></div>
+</div><div class="rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 p-3 sm:p-4"><div class="flex flex-wrap items-baseline gap-2 mb-2"><span class="font-extrabold text-indigo-900">ლაბორატორია: შეკრება, გამოკლება და $\lambda\vec{a}$</span><span class="text-sm text-indigo-700">გადაადგილე $\vec{a}$ და $\vec{b}$ და ცვალე $\lambda$</span></div><div class="widget" data-w="ops"></div></div><div class="reveal overflow-x-auto rounded-xl border bg-purple-50 border-purple-200 text-base px-4 py-3 text-center text-lg">$\vec{a}+\vec{b}=\vec{b}+\vec{a}\quad(\vec{a}+\vec{b})+\vec{c}=\vec{a}+(\vec{b}+\vec{c})\quad\vec{a}+(-\vec{a})=\vec{0}\quad\lambda(\vec{a}+\vec{b})=\lambda\vec{a}+\lambda\vec{b}\quad(\lambda_1+\lambda_2)\vec{a}=\lambda_1\vec{a}+\lambda_2\vec{a}\quad(\lambda_1\lambda_2)\vec{a}=\lambda_1(\lambda_2\vec{a})$</div><details class="mini rounded-xl border-l-4 border-violet-400 bg-violet-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-violet-800 bg-violet-100">დამტკიცება</span><span>რატომ ვკრებთ კოორდინატებით?</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>თუ $\vec{a}=a_1\vec{i}+a_2\vec{j}$ და $\vec{b}=b_1\vec{i}+b_2\vec{j}$, მაშინ ვექტორების თვისებებით $\vec{a}+\vec{b}=(a_1+b_1)\vec{i}+(a_2+b_2)\vec{j}$. ესაა სწორედ კოორდინატების მიხედვით შეკრება.</p></div></details><details class="mini rounded-xl border-l-4 border-amber-400 bg-amber-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-amber-800 bg-amber-100">მაგალითი</span><span>ამოხსნილი მაგალითი</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>$\vec{a}(5;-2)$, $\vec{b}(3;-9)$. $3\vec{a}-2\vec{b}=(15;-6)-(6;-18)=(9;12)$, $|3\vec{a}-2\vec{b}|=\sqrt{81+144}=15$.</p></div></details><details class="mini rounded-xl border-l-4 border-emerald-400 bg-emerald-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-emerald-800 bg-emerald-100">სად გვხვდება</span><span>ნავი და მდინარე</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>ნავის საკუთარი სიჩქარე და მდინარის დინება ვექტორებია. ნამდვილი მოძრაობა მათი <b>ჯამია</b> — სწორედ ეს არის პარალელოგრამის წესი.</p></div></details><div class="quiz mt-3 rounded-2xl bg-slate-50 border border-slate-200 p-4" data-q="s3"><div class="font-bold text-slate-700 mb-2">შეამოწმე თავი</div><div class="qbody space-y-4"></div></div><div class="part-sep flex items-center gap-3 pt-3"><span class="px-3 py-1 rounded-full bg-slate-800 text-white text-sm font-extrabold">II</span><span class="text-xl font-extrabold text-slate-900">დაშლა ორტების მიმართ</span><span class="flex-1 h-px bg-slate-300"></span></div><div class="grid md:grid-cols-3 gap-3">
+<div class="reveal rounded-2xl border border-orange-200 bg-white p-4 shadow-sm"><div class="font-bold text-slate-900 mb-1">საკოორდინატო ორტები</div><div class="text-slate-700 text-[0.95rem] leading-relaxed">სიბრტყეზე $\vec{{i}}(1;0)$, $\vec{{j}}(0;1)$; სივრცეში $\vec{{i}}(1;0;0)$, $\vec{{j}}(0;1;0)$, $\vec{{k}}(0;0;1)$.<br>ნებისმიერი ვექტორი ცალსახად იშლება: $\vec{{a}}=x\vec{{i}}+y\vec{{j}}+z\vec{{k}}$.</div></div>
+<div class="reveal rounded-2xl border border-orange-200 bg-white p-4 shadow-sm"><div class="font-bold text-slate-900 mb-1">ერთეულოვანი ვექტორი</div><div class="text-slate-700 text-[0.95rem] leading-relaxed">$\vec{{a}}$-ს მიმართულებით: $\vec{{e}}=\dfrac{{\vec{{a}}}}{{|\vec{{a}}|}}$, $|\vec{{e}}|=1$.</div></div>
+<div class="reveal rounded-2xl border border-orange-200 bg-white p-4 shadow-sm"><div class="font-bold text-slate-900 mb-1">დაშლა ორი ვექტორის მიმართ</div><div class="text-slate-700 text-[0.95rem] leading-relaxed">თუ $\vec{{b}}$ და $\vec{{c}}$ კოლინეარული არ არის, მაშინ $\vec{{a}}=\lambda\vec{{b}}+\mu\vec{{c}}$ ცალსახად. $\lambda$ და $\mu$ სისტემიდან ვპოულობთ.</div></div>
+</div><div class="rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 p-3 sm:p-4"><div class="flex flex-wrap items-baseline gap-2 mb-2"><span class="font-extrabold text-indigo-900">თამაში: მიიყვანე $\lambda\vec{b}+\mu\vec{c}$ მიზნის ვექტორამდე</span><span class="text-sm text-indigo-700">$\vec{b}(1;2)$, $\vec{c}(2;-1)$, მიზანი: $\vec{a}(4;3)$</span></div><div class="widget" data-w="decomp"></div></div><details class="mini rounded-xl border-l-4 border-amber-400 bg-amber-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-amber-800 bg-amber-100">მაგალითი</span><span>მაგალითი 1: ერთეულოვანი ვექტორი</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>$\vec{a}(3;4)$, $|\vec{a}|=5$, ამიტომ $\vec{e}\left(\frac35;\frac45\right)$ და მართლაც $\sqrt{\frac{9}{25}+\frac{16}{25}}=1$.</p></div></details><details class="mini rounded-xl border-l-4 border-amber-400 bg-amber-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-amber-800 bg-amber-100">მაგალითი</span><span>მაგალითი 2: დაშლა სისტემით</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>$\vec{a}(4;3)=\lambda\vec{b}+\mu\vec{c}$, $\vec{b}(1;2)$, $\vec{c}(2;-1)$. კოორდინატებით: $\lambda+2\mu=4$ და $2\lambda-\mu=3$. მეორიდან $\mu=2\lambda-3$, პირველში: $5\lambda-6=4$, ე.ი. $\lambda=2$, $\mu=1$. პასუხი: $\vec{a}=2\vec{b}+\vec{c}$.</p></div></details><details class="mini rounded-xl border-l-4 border-sky-400 bg-sky-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-sky-800 bg-sky-100">დასამახსოვრებლად</span><span>რატომ უნდა იყოს არაკოლინეარული?</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>თუ $\vec{b}\parallel\vec{c}$, ორივე ერთსა და იმავე წრფეზეა და მათი კომბინაციით მხოლოდ ამ წრფეზე მდებარე ვექტორების მიღება შეგვიძლია. სიბრტყის ყველა ვექტორისთვის გვჭირდება ორი <i>სხვადასხვა მიმართულების</i> ვექტორი.</p></div></details><div class="practice-entry rounded-2xl my-4 shadow-md overflow-hidden border-2 border-indigo-300" data-p="s3"><button type="button" class="pv-open-btn w-full text-left px-4 py-4 flex items-center gap-3 flex-wrap bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white hover:brightness-110 transition"><span class="text-3xl">🎯</span><span class="flex-1 min-w-[180px]"><span class="block font-extrabold text-lg">პრაქტიკული: მაგალითები და ამოცანები</span><span class="block text-sm text-indigo-100">13 მაგალითი (ა, ბ) • 18 ამოცანა • ფიგურებით • PDF-ად ჩამოტვირთვა</span></span><span class="px-3 py-1 rounded-full bg-white/20 text-sm font-bold"><span class="pc-count">0 / 44</span> ამოხსნილი</span><span class="px-4 py-2 rounded-xl bg-white text-indigo-700 font-extrabold shadow">გადასვლა →</span></button></div><div class="quiz mt-3 rounded-2xl bg-slate-50 border border-slate-200 p-4" data-q="s4"><div class="font-bold text-slate-700 mb-2">შეამოწმე თავი</div><div class="qbody space-y-4"></div></div></div></details>
+<details class="sec rounded-3xl bg-white border-2 border-rose-200 shadow-sm overflow-hidden" id="s5">
+<summary class="cursor-pointer px-5 py-4 flex items-center gap-4 bg-gradient-to-r from-rose-50 to-white hover:from-rose-100 transition">
+<span class="shrink-0 w-10 h-10 rounded-xl bg-rose-600 text-white font-extrabold flex items-center justify-center text-lg">3</span>
+<span class="flex-1"><span class="block text-lg sm:text-xl font-extrabold text-rose-900">ვექტორები გეომეტრიაში</span><span class="block text-sm text-slate-500">შუაწერტილი • გაყოფა • ცენტროიდი • პარალელოგრამი • ტრაპეციის შუახაზი</span></span>
+<span class="done hidden shrink-0 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✓ გავლილია</span>
+<span class="chev shrink-0 text-2xl text-rose-700 transition-transform">▾</span></summary>
+<div class="sec-body px-5 sm:px-7 pb-6 pt-4 space-y-4 text-[1.02rem] leading-relaxed text-slate-800"><div class="grid md:grid-cols-2 gap-3">
+<div class="reveal overflow-x-auto rounded-xl border bg-rose-50 border-rose-200 px-4 py-3 text-center text-lg"><div class="text-sm text-rose-800 font-bold">შუაწერტილი</div>$$C\left(\frac{a_1+b_1}{2};\ \frac{a_2+b_2}{2}\right)$$<div class="text-sm text-slate-600">სივრცეში დაემატება $\frac{a_3+b_3}{2}$</div></div>
+<div class="reveal overflow-x-auto rounded-xl border bg-rose-50 border-rose-200 px-4 py-3 text-center text-lg"><div class="text-sm text-rose-800 font-bold">გაყოფა $AK:KB=m:n$</div>$$\overrightarrow{OK}=\frac{n}{m+n}\overrightarrow{OA}+\frac{m}{m+n}\overrightarrow{OB}$$</div>
+<div class="reveal overflow-x-auto rounded-xl border bg-rose-50 border-rose-200 px-4 py-3 text-center text-lg"><div class="text-sm text-rose-800 font-bold">სამკუთხედის ცენტროიდი $G$</div>$$\overrightarrow{OG}=\frac13\left(\overrightarrow{OA}+\overrightarrow{OB}+\overrightarrow{OC}\right)$$</div>
+<div class="reveal overflow-x-auto rounded-xl border bg-rose-50 border-rose-200 px-4 py-3 text-center text-lg"><div class="text-sm text-rose-800 font-bold">ტრაპეციის შუახაზი ($AD\parallel BC$)</div>$$\overrightarrow{MN}=\frac12\left(\overrightarrow{AD}+\overrightarrow{BC}\right)$$</div>
+</div>
+<div class="reveal rounded-2xl bg-white border border-rose-200 p-4"><b>პარალელოგრამი:</b> $ABCD$ პარალელოგრამია $\iff\overrightarrow{AB}=\overrightarrow{DC}$. მაშინ $\overrightarrow{AC}=\overrightarrow{AB}+\overrightarrow{AD}$ და დიაგონალები გადაკვეთის წერტილში შუაზე იყოფა.</div><div class="rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 p-3 sm:p-4"><div class="flex flex-wrap items-baseline gap-2 mb-2"><span class="font-extrabold text-indigo-900">ლაბორატორია: გადაადგილე სამკუთხედის წვეროები</span><span class="text-sm text-indigo-700">აირჩიე რეჟიმი და ნახე ცენტროიდი ან მეოთხე წვერო</span></div><div class="widget" data-w="geo"></div></div><details class="mini rounded-xl border-l-4 border-violet-400 bg-violet-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-violet-800 bg-violet-100">დამტკიცება</span><span>შუაწერტილის ფორმულის დამტკიცება</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>თუ $C$ არის $AB$-ს შუაწერტილი, მაშინ $\overrightarrow{AC}=\overrightarrow{CB}$, ე.ი. $\overrightarrow{OC}-\overrightarrow{OA}=\overrightarrow{OB}-\overrightarrow{OC}$. აქედან $2\overrightarrow{OC}=\overrightarrow{OA}+\overrightarrow{OB}$ და $\overrightarrow{OC}=\frac12(\overrightarrow{OA}+\overrightarrow{OB})$.</p></div></details><details class="mini rounded-xl border-l-4 border-violet-400 bg-violet-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-violet-800 bg-violet-100">დამტკიცება</span><span>ტრაპეციის შუახაზი</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>$M$ და $N$ ფერდების შუაწერტილებია. ერთი მხრივ $\overrightarrow{MN}=\overrightarrow{MA}+\overrightarrow{AD}+\overrightarrow{DN}$, მეორე მხრივ $\overrightarrow{MN}=\overrightarrow{MB}+\overrightarrow{BC}+\overrightarrow{CN}$. შევკრიბოთ: $\overrightarrow{MA}+\overrightarrow{MB}=\vec 0$ და $\overrightarrow{DN}+\overrightarrow{CN}=\vec 0$, ამიტომ $2\overrightarrow{MN}=\overrightarrow{AD}+\overrightarrow{BC}$.</p></div></details><details class="mini rounded-xl border-l-4 border-amber-400 bg-amber-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-amber-800 bg-amber-100">მაგალითი</span><span>მედიანის სიგრძე სივრცეში</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>$A(1;1;0)$, $B(2;2;5)$, $C(0;4;3)$. $BC$-ს შუაწერტილია $D(1;3;4)$. $|\overrightarrow{AD}|=\sqrt{0+4+16}=\sqrt{20}=2\sqrt5$.</p></div></details><details class="mini rounded-xl border-l-4 border-amber-400 bg-amber-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-amber-800 bg-amber-100">მაგალითი</span><span>პარალელოგრამის მეოთხე წვერო</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>$A(1;2)$, $B(4;3)$, $C(6;7)$. $\overrightarrow{AB}=\overrightarrow{DC}$: $(3;1)=(6-x;\,7-y)$, ამიტომ $D(3;6)$.</p></div></details><div class="practice-entry rounded-2xl my-4 shadow-md overflow-hidden border-2 border-indigo-300" data-p="s5"><button type="button" class="pv-open-btn w-full text-left px-4 py-4 flex items-center gap-3 flex-wrap bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white hover:brightness-110 transition"><span class="text-3xl">🎯</span><span class="flex-1 min-w-[180px]"><span class="block font-extrabold text-lg">პრაქტიკული: მაგალითები და ამოცანები</span><span class="block text-sm text-indigo-100">7 მაგალითი (ა, ბ) • 9 ამოცანა • ფიგურებით • PDF-ად ჩამოტვირთვა</span></span><span class="px-3 py-1 rounded-full bg-white/20 text-sm font-bold"><span class="pc-count">0 / 23</span> ამოხსნილი</span><span class="px-4 py-2 rounded-xl bg-white text-indigo-700 font-extrabold shadow">გადასვლა →</span></button></div><div class="quiz mt-3 rounded-2xl bg-slate-50 border border-slate-200 p-4" data-q="s5"><div class="font-bold text-slate-700 mb-2">შეამოწმე თავი</div><div class="qbody space-y-4"></div></div></div></details>
+<details class="sec rounded-3xl bg-white border-2 border-indigo-200 shadow-sm overflow-hidden" id="s6">
+<summary class="cursor-pointer px-5 py-4 flex items-center gap-4 bg-gradient-to-r from-indigo-50 to-white hover:from-indigo-100 transition">
+<span class="shrink-0 w-10 h-10 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-lg">4</span>
+<span class="flex-1"><span class="block text-lg sm:text-xl font-extrabold text-indigo-900">სკალარული ნამრავლი, პარალელურობა და მართობულობა</span><span class="block text-sm text-slate-500">ნამრავლი • კუთხე • პარალელურობა • მართობულობა</span></span>
+<span class="done hidden shrink-0 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✓ გავლილია</span>
+<span class="chev shrink-0 text-2xl text-indigo-700 transition-transform">▾</span></summary>
+<div class="sec-body px-5 sm:px-7 pb-6 pt-4 space-y-4 text-[1.02rem] leading-relaxed text-slate-800"><div class="part-sep flex items-center gap-3 pt-3"><span class="px-3 py-1 rounded-full bg-slate-800 text-white text-sm font-extrabold">I</span><span class="text-xl font-extrabold text-slate-900">სკალარული ნამრავლი და კუთხე</span><span class="flex-1 h-px bg-slate-300"></span></div><div class="reveal rounded-2xl bg-indigo-50 border border-indigo-200 p-4 text-center space-y-2"><div class="font-semibold">ორი ვექტორის სკალარული ნამრავლი არის <u>რიცხვი</u>:</div>
+<div class="overflow-x-auto text-lg">$$\vec{a}\cdot\vec{b}=|\vec{a}|\cdot|\vec{b}|\cdot\cos\varphi=a_1b_1+a_2b_2\quad(\text{სივრცეში: }+a_3b_3)$$</div></div>
+<div class="grid md:grid-cols-2 gap-3">
+<div class="reveal rounded-2xl bg-white border border-indigo-200 p-4 space-y-2"><div class="font-bold text-indigo-900">კუთხე ორ ვექტორს შორის</div>
+<p class="text-[0.95rem]">სათავეში მოდებულ $\overrightarrow{OA}=\vec{a}$ და $\overrightarrow{OB}=\vec{b}$ სხივებს შორის კუთხეს $\varphi\in[0^\circ;180^\circ]$ ეწოდება კუთხე ვექტორებს შორის.</p>
+<div class="overflow-x-auto">$$\cos\varphi=\frac{\vec{a}\cdot\vec{b}}{|\vec{a}|\cdot|\vec{b}|}=\frac{a_1b_1+a_2b_2}{\sqrt{a_1^2+a_2^2}\cdot\sqrt{b_1^2+b_2^2}}$$</div>
+<div class="flex flex-wrap gap-2 text-sm"><span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-300">$\vec{a}\cdot\vec{b}>0\iff\varphi$ მახვილია</span><span class="px-2.5 py-1 rounded-lg bg-orange-50 border border-orange-300">$\vec{a}\cdot\vec{b}<0\iff\varphi$ ბლაგვია</span><span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-300">ნულოვან ვექტორზე არ მუშაობს</span></div></div>
+<div class="reveal rounded-2xl bg-white border border-indigo-200 p-4 space-y-2"><div class="font-bold text-indigo-900">გეგმილი და თვისებები</div>
+<p class="text-[0.95rem]">$\vec{a}\cdot\vec{b}=|\vec{a}|\cdot\mathrm{pr}_{\vec{a}}\vec{b}$, სადაც $\mathrm{pr}_{\vec{a}}\vec{b}=|\vec{b}|\cos\varphi$.</p>
+<div class="flex flex-wrap gap-2 text-sm"><span class="formula-pill px-2.5 py-1 rounded-lg bg-slate-50 border">$\vec a\cdot\vec b=\vec b\cdot\vec a$</span><span class="px-2.5 py-1 rounded-lg bg-slate-50 border">$(\vec a+\vec b)\cdot\vec c=\vec a\cdot\vec c+\vec b\cdot\vec c$</span><span class="px-2.5 py-1 rounded-lg bg-slate-50 border">$(\lambda\vec a)\cdot\vec b=\lambda(\vec a\cdot\vec b)$</span><span class="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200">$\vec a\cdot\vec a=|\vec a|^2$</span><span class="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200">$(\vec a\pm\vec b)^2=|\vec a|^2\pm2\vec a\cdot\vec b+|\vec b|^2$</span></div></div>
+</div>
+<div class="grid md:grid-cols-3 gap-3">
+<div class="reveal rounded-2xl border border-emerald-300 bg-emerald-50 p-4 shadow-sm"><div class="font-bold text-slate-900 mb-1">$\varphi=0^\circ$ (თანამიმართული)</div><div class="text-slate-700 text-[0.95rem] leading-relaxed">$\vec{{a}}\cdot\vec{{b}}=|\vec{{a}}||\vec{{b}}|$ — მაქსიმუმი.</div></div>
+<div class="reveal rounded-2xl border border-rose-300 bg-rose-50 p-4 shadow-sm"><div class="font-bold text-slate-900 mb-1">$\varphi=90^\circ$ (მართობული)</div><div class="text-slate-700 text-[0.95rem] leading-relaxed">$\vec{{a}}\cdot\vec{{b}}=0\iff a_1b_1+a_2b_2=0$.</div></div>
+<div class="reveal rounded-2xl border border-orange-300 bg-orange-50 p-4 shadow-sm"><div class="font-bold text-slate-900 mb-1">$\varphi=180^\circ$ (საპირისპირო)</div><div class="text-slate-700 text-[0.95rem] leading-relaxed">$\vec{{a}}\cdot\vec{{b}}=-|\vec{{a}}||\vec{{b}}|$ — მინიმუმი.</div></div>
+</div><div class="rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 p-3 sm:p-4"><div class="flex flex-wrap items-baseline gap-2 mb-2"><span class="font-extrabold text-indigo-900">სიმულატორი: გადაატრიალე $\vec{b}$</span><span class="text-sm text-indigo-700">ნახე $\cos\varphi$, გეგმილი და ნამრავლი</span></div><div class="widget" data-w="dot"></div></div><details class="mini rounded-xl border-l-4 border-violet-400 bg-violet-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-violet-800 bg-violet-100">დამტკიცება</span><span>რატომ არის $\vec a\cdot\vec b=a_1b_1+a_2b_2$?</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>კოსინუსების თეორემით სამკუთხედში გვერდებით $\vec a$, $\vec b$ და $\vec a-\vec b$: $|\vec a-\vec b|^2=|\vec a|^2+|\vec b|^2-2|\vec a||\vec b|\cos\varphi$. მეორე მხრივ, კოორდინატებით $|\vec a-\vec b|^2=(a_1-b_1)^2+(a_2-b_2)^2=a_1^2+a_2^2+b_1^2+b_2^2-2(a_1b_1+a_2b_2)$. გავათანაბროთ და შევკვეცოთ: $|\vec a||\vec b|\cos\varphi=a_1b_1+a_2b_2$.</p></div></details><details class="mini rounded-xl border-l-4 border-amber-400 bg-amber-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-amber-800 bg-amber-100">მაგალითი</span><span>კუთხე სივრცეში</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>$A(1;0;0)$, $B(0;1;0)$, $C(0;0;1)$. $\overrightarrow{AB}(-1;1;0)$, $\overrightarrow{AC}(-1;0;1)$, $\overrightarrow{AB}\cdot\overrightarrow{AC}=1$, სიგრძეები $\sqrt2$. $\cos A=\frac{1}{2}$, ე.ი. $\angle A=60^\circ$.</p></div></details><details class="mini rounded-xl border-l-4 border-amber-400 bg-amber-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-amber-800 bg-amber-100">მაგალითი</span><span>სიმაღლე სკალარული ნამრავლით</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>$A(0;0)$, $B(2;4)$, $C(4;1)$. $D(x;2x)$ ძევს $AB$-ზე, $CD\perp AB$: $2(x-4)+4(2x-1)=0\Rightarrow x=1{,}2$. $\overrightarrow{CD}(-2{,}8;1{,}4)$, $|CD|=\sqrt{9{,}8}=\frac{7\sqrt5}{5}$.</p></div></details><details class="mini rounded-xl border-l-4 border-emerald-400 bg-emerald-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-emerald-800 bg-emerald-100">სად გვხვდება</span><span>ფიზიკა: მუშაობა</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>მუშაობა ტოლია ძალისა და გადაადგილების სკალარული ნამრავლისა: $A=\vec F\cdot\vec s=|\vec F||\vec s|\cos\varphi$. თუ ძალა გადაადგილების მართობულია, მუშაობა $0$-ია.</p></div></details><div class="quiz mt-3 rounded-2xl bg-slate-50 border border-slate-200 p-4" data-q="s6"><div class="font-bold text-slate-700 mb-2">შეამოწმე თავი</div><div class="qbody space-y-4"></div></div><div class="part-sep flex items-center gap-3 pt-3"><span class="px-3 py-1 rounded-full bg-slate-800 text-white text-sm font-extrabold">II</span><span class="text-xl font-extrabold text-slate-900">პარალელურობა და მართობულობა</span><span class="flex-1 h-px bg-slate-300"></span></div><div class="grid md:grid-cols-2 gap-4">
+<div class="reveal rounded-2xl bg-red-50 border-2 border-red-200 p-4 space-y-2"><div class="font-extrabold text-red-900 text-lg">პარალელური (კოლინეარული) $\vec a\parallel\vec b$</div>
+<p>განმარტება: $\vec b=\lambda\vec a$ ($\vec a\ne\vec 0$).</p>
+<div class="overflow-x-auto">$$\text{სიბრტყე: }\ \frac{b_1}{a_1}=\frac{b_2}{a_2}\iff a_1b_2-a_2b_1=0$$$$\text{სივრცე: }\ \frac{b_1}{a_1}=\frac{b_2}{a_2}=\frac{b_3}{a_3}=\lambda$$</div>
+<p class="text-sm">$\lambda>0$: $\vec a\uparrow\uparrow\vec b$ (კუთხე $0^\circ$); $\lambda<0$: $\vec a\uparrow\downarrow\vec b$ ($180^\circ$).</p>
+<div class="rounded-xl bg-amber-50 border border-amber-300 p-2.5 text-sm"><b>ყურადღება:</b> თუ $\vec a$-ს რომელიმე კოორდინატი $0$-ია, შეფარდება არ იწერება; მაშინ $\vec b$-ს იგივე კოორდინატიც $0$ უნდა იყოს. მაგ., $\vec a(2;0;4)\parallel\vec b(3;0;6)$. ამიტომ უსაფრთხოა ფორმა $a_1b_2-a_2b_1=0$.</div></div>
+<div class="reveal rounded-2xl bg-rose-50 border-2 border-rose-200 p-4 space-y-2"><div class="font-extrabold text-rose-900 text-lg">მართობული $\vec a\perp\vec b$</div>
+<p>კრიტერიუმი: $\vec a\perp\vec b\iff\vec a\cdot\vec b=0$ (კუთხე $90^\circ$).</p>
+<div class="overflow-x-auto">$$\text{სიბრტყე: }\ a_1b_1+a_2b_2=0$$$$\text{სივრცე: }\ a_1b_1+a_2b_2+a_3b_3=0$$</div>
+<div class="rounded-xl bg-indigo-50 border border-indigo-200 p-2.5 text-sm"><b>მართობული ვექტორის აგება:</b> $\vec a(a_1;a_2)$-ის მართობულია $(-a_2;\,a_1)$ და $(a_2;\,-a_1)$.</div>
+<div class="rounded-xl bg-slate-100 border border-slate-300 p-2.5 text-sm"><b>შენიშვნა:</b> ნულოვანი ვექტორი ყველა ვექტორის პარალელურიც ითვლება და მართობულიც. არანულოვანი ვექტორები ორივე პირობას ერთდროულად ვერ დააკმაყოფილებს.</div></div>
+</div>
+<div class="reveal rounded-2xl bg-white border border-slate-200 p-4"><div class="font-bold mb-2">როგორ ვამოწმებთ ორ ვექტორს? (3 ნაბიჯი)</div>
+<ol class="list-decimal pl-6 space-y-1"><li>ჩაწერე ორივეს კოორდინატები.</li><li>გამოთვალე $a_1b_2-a_2b_1$. თუ $=0$ — <b>პარალელურია</b>.</li><li>გამოთვალე $a_1b_1+a_2b_2$. თუ $=0$ — <b>მართობულია</b>. წინააღმდეგ შემთხვევაში იპოვე $\cos\varphi$.</li></ol></div><div class="rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 p-3 sm:p-4"><div class="flex flex-wrap items-baseline gap-2 mb-2"><span class="font-extrabold text-indigo-900">ლაბორატორია: პარალელური თუ მართობული?</span><span class="text-sm text-indigo-700">გადაადგილე ვექტორები ან აირჩიე მზა შემთხვევა</span></div><div class="widget" data-w="lab"></div></div><details class="mini rounded-xl border-l-4 border-violet-400 bg-violet-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-violet-800 bg-violet-100">დამტკიცება</span><span>რატომ მუშაობს ეს კრიტერიუმები?</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p><b>მართობულობა:</b> $\cos\varphi=\frac{\vec a\cdot\vec b}{|\vec a||\vec b|}=0\iff\vec a\cdot\vec b=0$, რადგან $\varphi=90^\circ$.<br><b>პარალელურობა:</b> თუ $b_1=\lambda a_1$, $b_2=\lambda a_2$, მაშინ $a_1b_2-a_2b_1=a_1\lambda a_2-a_2\lambda a_1=0$. ე.ი. $\lambda$ გამოირიცხა და ნულზე გაყოფის გარეშე მივიღეთ პირობა.</p></div></details><details class="mini rounded-xl border-l-4 border-amber-400 bg-amber-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-amber-800 bg-amber-100">მაგალითი</span><span>პარამეტრის პოვნა (სიბრტყე)</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>ა) $\vec a(2;-3)\parallel\vec b(k;6)$: $\frac k2=\frac{6}{-3}\Rightarrow k=-4$.<br>ბ) $\vec a(3;k)\perp\vec b(4;-6)$: $12-6k=0\Rightarrow k=2$.</p></div></details><details class="mini rounded-xl border-l-4 border-amber-400 bg-amber-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-amber-800 bg-amber-100">მაგალითი</span><span>პარამეტრის პოვნა (სივრცე)</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>ა) $\vec a(1;m;-2)\parallel\vec b(2;-4;n)$: $\frac21=\frac{-4}{m}=\frac{n}{-2}$, $\lambda=2$, $m=-2$, $n=-4$.<br>ბ) $\vec a(2;-1;3)\perp\vec b(1;5;x)$: $2-5+3x=0\Rightarrow x=1$.</p></div></details><div class="practice-entry rounded-2xl my-4 shadow-md overflow-hidden border-2 border-indigo-300" data-p="s6"><button type="button" class="pv-open-btn w-full text-left px-4 py-4 flex items-center gap-3 flex-wrap bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white hover:brightness-110 transition"><span class="text-3xl">🎯</span><span class="flex-1 min-w-[180px]"><span class="block font-extrabold text-lg">პრაქტიკული: მაგალითები და ამოცანები</span><span class="block text-sm text-indigo-100">17 მაგალითი (ა, ბ) • 25 ამოცანა • ფიგურებით • PDF-ად ჩამოტვირთვა</span></span><span class="px-3 py-1 rounded-full bg-white/20 text-sm font-bold"><span class="pc-count">0 / 59</span> ამოხსნილი</span><span class="px-4 py-2 rounded-xl bg-white text-indigo-700 font-extrabold shadow">გადასვლა →</span></button></div><div class="quiz mt-3 rounded-2xl bg-slate-50 border border-slate-200 p-4" data-q="s7"><div class="font-bold text-slate-700 mb-2">შეამოწმე თავი</div><div class="qbody space-y-4"></div></div></div></details>
+<details class="sec rounded-3xl bg-white border-2 border-emerald-200 shadow-sm overflow-hidden" id="s8">
+<summary class="cursor-pointer px-5 py-4 flex items-center gap-4 bg-gradient-to-r from-emerald-50 to-white hover:from-emerald-100 transition">
+<span class="shrink-0 w-10 h-10 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center text-lg">5</span>
+<span class="flex-1"><span class="block text-lg sm:text-xl font-extrabold text-emerald-900">ვექტორები სივრცეში</span><span class="block text-sm text-slate-500">სამი კოორდინატი • ფორმულები $Oxyz$-ში</span></span>
+<span class="done hidden shrink-0 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✓ გავლილია</span>
+<span class="chev shrink-0 text-2xl text-emerald-700 transition-transform">▾</span></summary>
+<div class="sec-body px-5 sm:px-7 pb-6 pt-4 space-y-4 text-[1.02rem] leading-relaxed text-slate-800"><p>სივრცეში თითოეულ წერტილსა და ვექტორს სამი კოორდინატი აქვს: <b>აბსცისა ($x$)</b>, <b>ორდინატა ($y$)</b> და <b>აპლიკატა ($z$)</b>. ყველა ფორმულა სიბრტყის ანალოგიურია — უბრალოდ ემატება მესამე წევრი.</p>
+<div class="grid md:grid-cols-2 gap-3">
+<div class="reveal overflow-x-auto rounded-xl border bg-emerald-50 border-emerald-200 text-base px-4 py-3 text-center text-lg">$\vec a\pm\vec b=(a_1\pm b_1;\,a_2\pm b_2;\,a_3\pm b_3)$, $\lambda\vec a=(\lambda a_1;\lambda a_2;\lambda a_3)$</div>
+<div class="reveal overflow-x-auto rounded-xl border bg-emerald-50 border-emerald-200 px-4 py-3 text-center text-lg">$|\vec a|=\sqrt{a_1^2+a_2^2+a_3^2}$</div>
+<div class="reveal overflow-x-auto rounded-xl border bg-emerald-50 border-emerald-200 px-4 py-3 text-center text-lg">$\vec a\cdot\vec b=a_1b_1+a_2b_2+a_3b_3$</div>
+<div class="reveal overflow-x-auto rounded-xl border bg-emerald-50 border-emerald-200 text-base px-4 py-3 text-center text-lg">$\cos\varphi=\dfrac{a_1b_1+a_2b_2+a_3b_3}{\sqrt{a_1^2+a_2^2+a_3^2}\cdot\sqrt{b_1^2+b_2^2+b_3^2}}$</div>
+</div><div class="rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 p-3 sm:p-4"><div class="flex flex-wrap items-baseline gap-2 mb-2"><span class="font-extrabold text-indigo-900">3D ლაბორატორია: შეცვალე $a_1,a_2,a_3$</span><span class="text-sm text-indigo-700">სისტემა თავისით ბრუნავს; სლაიდერით ხელითაც შეგიძლია</span></div><div class="widget" data-w="space"></div></div><details class="mini rounded-xl border-l-4 border-amber-400 bg-amber-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-amber-800 bg-amber-100">მაგალითი</span><span>ერთეულოვანი ვექტორი სივრცეში</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>$\vec a(2;-2;1)$: $|\vec a|=\sqrt{4+4+1}=3$, ამიტომ $\vec e\left(\frac23;-\frac23;\frac13\right)$.</p></div></details><details class="mini rounded-xl border-l-4 border-sky-400 bg-sky-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-sky-800 bg-sky-100">დასამახსოვრებლად</span><span>ერთი იდეა, ორი სივრცე</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>სიბრტყიდან სივრცეზე გადასვლისას <b>არაფერი არ იცვლება</b>, გარდა იმისა, რომ ყველა ჯამს (ნამრავლში, სიგრძეში) ემატება მესამე კოორდინატის წევრი: $a_3b_3$, $a_3^2$, $z_2-z_1$.</p></div></details><div class="practice-entry rounded-2xl my-4 shadow-md overflow-hidden border-2 border-indigo-300" data-p="s8"><button type="button" class="pv-open-btn w-full text-left px-4 py-4 flex items-center gap-3 flex-wrap bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white hover:brightness-110 transition"><span class="text-3xl">🎯</span><span class="flex-1 min-w-[180px]"><span class="block font-extrabold text-lg">პრაქტიკული: მაგალითები და ამოცანები</span><span class="block text-sm text-indigo-100">7 მაგალითი (ა, ბ) • 10 ამოცანა • ფიგურებით • PDF-ად ჩამოტვირთვა</span></span><span class="px-3 py-1 rounded-full bg-white/20 text-sm font-bold"><span class="pc-count">0 / 24</span> ამოხსნილი</span><span class="px-4 py-2 rounded-xl bg-white text-indigo-700 font-extrabold shadow">გადასვლა →</span></button></div><div class="quiz mt-3 rounded-2xl bg-slate-50 border border-slate-200 p-4" data-q="s8"><div class="font-bold text-slate-700 mb-2">შეამოწმე თავი</div><div class="qbody space-y-4"></div></div></div></details>
+<details class="sec rounded-3xl bg-white border-2 border-amber-200 shadow-sm overflow-hidden" id="s9">
+<summary class="cursor-pointer px-5 py-4 flex items-center gap-4 bg-gradient-to-r from-amber-50 to-white hover:from-amber-100 transition">
+<span class="shrink-0 w-10 h-10 rounded-xl bg-amber-600 text-white font-extrabold flex items-center justify-center text-lg">6</span>
+<span class="flex-1"><span class="block text-lg sm:text-xl font-extrabold text-amber-900">ამოცანის სტრატეგია: რა ხელსაწყო ავიღო?</span><span class="block text-sm text-slate-500">ამოცანის ტიპი → ფორმულა</span></span>
+<span class="done hidden shrink-0 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✓ გავლილია</span>
+<span class="chev shrink-0 text-2xl text-amber-700 transition-transform">▾</span></summary>
+<div class="sec-body px-5 sm:px-7 pb-6 pt-4 space-y-4 text-[1.02rem] leading-relaxed text-slate-800"><p>ამოცანის წაკითხვისას დაუსვი საკუთარ თავს კითხვა: <i>რას მთხოვენ?</i> და აირჩიე შესაბამისი ხელსაწყო:</p><div class="space-y-2"><div class="reveal rounded-xl bg-white border border-amber-200 p-3 flex flex-col sm:flex-row sm:items-center gap-2"><div class="sm:w-2/5 font-bold text-amber-900">მონაკვეთის სიგრძე / მანძილი</div><div class="sm:w-3/5 overflow-x-auto">$|\overrightarrow{AB}|=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$</div></div><div class="reveal rounded-xl bg-white border border-amber-200 p-3 flex flex-col sm:flex-row sm:items-center gap-2"><div class="sm:w-2/5 font-bold text-amber-900">შუაწერტილი, მედიანა</div><div class="sm:w-3/5 overflow-x-auto">შუაწერტილის ფორმულა, შემდეგ $|\overrightarrow{AD}|$</div></div><div class="reveal rounded-xl bg-white border border-amber-200 p-3 flex flex-col sm:flex-row sm:items-center gap-2"><div class="sm:w-2/5 font-bold text-amber-900">კუთხე ორ ვექტორს (ან გვერდს) შორის</div><div class="sm:w-3/5 overflow-x-auto">$\cos\varphi=\dfrac{\vec a\cdot\vec b}{|\vec a||\vec b|}$; $\angle ABC$ — ვექტორებით $\overrightarrow{BA}$ და $\overrightarrow{BC}$</div></div><div class="reveal rounded-xl bg-white border border-amber-200 p-3 flex flex-col sm:flex-row sm:items-center gap-2"><div class="sm:w-2/5 font-bold text-amber-900">მართობულობა, სიმაღლე</div><div class="sm:w-3/5 overflow-x-auto">$\vec a\cdot\vec b=0$</div></div><div class="reveal rounded-xl bg-white border border-amber-200 p-3 flex flex-col sm:flex-row sm:items-center gap-2"><div class="sm:w-2/5 font-bold text-amber-900">პარალელურობა, სამი წერტილი ერთ წრფეზეა</div><div class="sm:w-3/5 overflow-x-auto">$a_1b_2-a_2b_1=0$ ან $\vec b=\lambda\vec a$</div></div><div class="reveal rounded-xl bg-white border border-amber-200 p-3 flex flex-col sm:flex-row sm:items-center gap-2"><div class="sm:w-2/5 font-bold text-amber-900">პარალელოგრამის მეოთხე წვერო</div><div class="sm:w-3/5 overflow-x-auto">$\overrightarrow{AB}=\overrightarrow{DC}$</div></div><div class="reveal rounded-xl bg-white border border-amber-200 p-3 flex flex-col sm:flex-row sm:items-center gap-2"><div class="sm:w-2/5 font-bold text-amber-900">სამკუთხედის ფართობი</div><div class="sm:w-3/5 overflow-x-auto">$S=\frac12\left|a_1b_2-a_2b_1\right|$ ან $S=\frac12|\vec a||\vec b|\sin\varphi$</div></div><div class="reveal rounded-xl bg-white border border-amber-200 p-3 flex flex-col sm:flex-row sm:items-center gap-2"><div class="sm:w-2/5 font-bold text-amber-900">ვექტორის დაშლა</div><div class="sm:w-3/5 overflow-x-auto">$\vec a=\lambda\vec b+\mu\vec c$ და სისტემა კოორდინატებზე</div></div></div><details class="mini rounded-xl border-l-4 border-amber-400 bg-amber-50 my-2.5 shadow-sm">
+<summary class="cursor-pointer px-4 py-2.5 font-semibold flex items-center gap-2 flex-wrap"><span class="mchev inline-block transition-transform text-slate-500">▸</span><span class="text-xs font-bold px-2 py-0.5 rounded-md text-amber-800 bg-amber-100">მაგალითი</span><span>ორ ხელსაწყოს ერთად: სამკუთხედი მართკუთხაა</span></summary>
+<div class="px-4 pb-3 pt-1 text-slate-800 leading-relaxed space-y-2"><p>$A(1;1)$, $B(4;5)$, $C(-3;4)$. $\overrightarrow{AB}(3;4)$, $\overrightarrow{AC}(-4;3)$. $\overrightarrow{AB}\cdot\overrightarrow{AC}=-12+12=0$, ე.ი. $\angle A=90^\circ$. ფართობი $S=\frac12|AB||AC|=\frac12\cdot5\cdot5=12{,}5$. შემოწმება: $\frac12|3\cdot3-4\cdot(-4)|=\frac12\cdot25=12{,}5$ ✓.</p></div></details><div class="practice-entry rounded-2xl my-4 shadow-md overflow-hidden border-2 border-indigo-300" data-p="s9"><button type="button" class="pv-open-btn w-full text-left px-4 py-4 flex items-center gap-3 flex-wrap bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white hover:brightness-110 transition"><span class="text-3xl">🎯</span><span class="flex-1 min-w-[180px]"><span class="block font-extrabold text-lg">პრაქტიკული: მაგალითები და ამოცანები</span><span class="block text-sm text-indigo-100">7 მაგალითი (ა, ბ) • 10 ამოცანა • ფიგურებით • PDF-ად ჩამოტვირთვა</span></span><span class="px-3 py-1 rounded-full bg-white/20 text-sm font-bold"><span class="pc-count">0 / 24</span> ამოხსნილი</span><span class="px-4 py-2 rounded-xl bg-white text-indigo-700 font-extrabold shadow">გადასვლა →</span></button></div></div></details>
+<details class="sec rounded-3xl bg-white border-2 border-slate-200 shadow-sm overflow-hidden" id="s10">
+<summary class="cursor-pointer px-5 py-4 flex items-center gap-4 bg-gradient-to-r from-slate-50 to-white hover:from-slate-100 transition">
+<span class="shrink-0 w-10 h-10 rounded-xl bg-slate-600 text-white font-extrabold flex items-center justify-center text-lg">7</span>
+<span class="flex-1"><span class="block text-lg sm:text-xl font-extrabold text-slate-900">შეჯამება: შეცდომები და ფორმულები</span><span class="block text-sm text-slate-500">ტიპური შეცდომები • ფორმულების ბარათები</span></span>
+<span class="done hidden shrink-0 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✓ გავლილია</span>
+<span class="chev shrink-0 text-2xl text-slate-700 transition-transform">▾</span></summary>
+<div class="sec-body px-5 sm:px-7 pb-6 pt-4 space-y-4 text-[1.02rem] leading-relaxed text-slate-800"><div class="part-sep flex items-center gap-3 pt-3"><span class="px-3 py-1 rounded-full bg-slate-800 text-white text-sm font-extrabold">I</span><span class="text-xl font-extrabold text-slate-900">ტიპური შეცდომები</span><span class="flex-1 h-px bg-slate-300"></span></div><div class="space-y-3"><div class="reveal rounded-2xl border border-red-200 bg-white p-3 grid sm:grid-cols-2 gap-2"><div class="rounded-xl bg-red-50 border border-red-200 p-2.5"><div class="text-xs font-bold text-red-700 mb-1">✕ ასე არ არის</div>$\vec a\cdot\vec b=0\Rightarrow\vec a=\vec 0$ ან $\vec b=\vec 0$</div><div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5"><div class="text-xs font-bold text-emerald-700 mb-1">✓ ასეა</div>$\vec a\cdot\vec b=0$ ნიშნავს, რომ ვექტორები <b>მართობულია</b> (ან ერთ-ერთი ნულოვანია).</div></div><div class="reveal rounded-2xl border border-red-200 bg-white p-3 grid sm:grid-cols-2 gap-2"><div class="rounded-xl bg-red-50 border border-red-200 p-2.5"><div class="text-xs font-bold text-red-700 mb-1">✕ ასე არ არის</div>$\overrightarrow{AB}=A-B$</div><div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5"><div class="text-xs font-bold text-emerald-700 mb-1">✓ ასეა</div>$\overrightarrow{AB}=B-A$: <b>ბოლო მინუს სათავე</b>.</div></div><div class="reveal rounded-2xl border border-red-200 bg-white p-3 grid sm:grid-cols-2 gap-2"><div class="rounded-xl bg-red-50 border border-red-200 p-2.5"><div class="text-xs font-bold text-red-700 mb-1">✕ ასე არ არის</div>$\angle ABC$ = კუთხე $\overrightarrow{AB}$ და $\overrightarrow{BC}$ ვექტორებს შორის</div><div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5"><div class="text-xs font-bold text-emerald-700 mb-1">✓ ასეა</div>$\angle ABC$ = კუთხე $\overrightarrow{BA}$ და $\overrightarrow{BC}$ ვექტორებს შორის (ორივე $B$-დან გადის).</div></div><div class="reveal rounded-2xl border border-red-200 bg-white p-3 grid sm:grid-cols-2 gap-2"><div class="rounded-xl bg-red-50 border border-red-200 p-2.5"><div class="text-xs font-bold text-red-700 mb-1">✕ ასე არ არის</div>$|\vec a+\vec b|=|\vec a|+|\vec b|$ ყოველთვის</div><div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5"><div class="text-xs font-bold text-emerald-700 mb-1">✓ ასეა</div>ტოლობა მხოლოდ თანამიმართულისას; ზოგადად $|\vec a+\vec b|\le|\vec a|+|\vec b|$.</div></div><div class="reveal rounded-2xl border border-red-200 bg-white p-3 grid sm:grid-cols-2 gap-2"><div class="rounded-xl bg-red-50 border border-red-200 p-2.5"><div class="text-xs font-bold text-red-700 mb-1">✕ ასე არ არის</div>პარალელურობაში ყოველთვის $\frac{b_1}{a_1}=\frac{b_2}{a_2}$</div><div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5"><div class="text-xs font-bold text-emerald-700 mb-1">✓ ასეა</div>თუ რომელიმე კოორდინატი $0$-ია, გამოიყენე $a_1b_2-a_2b_1=0$.</div></div><div class="reveal rounded-2xl border border-red-200 bg-white p-3 grid sm:grid-cols-2 gap-2"><div class="rounded-xl bg-red-50 border border-red-200 p-2.5"><div class="text-xs font-bold text-red-700 mb-1">✕ ასე არ არის</div>$\cos\varphi<0$ — შეცდომაა</div><div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5"><div class="text-xs font-bold text-emerald-700 mb-1">✓ ასეა</div>$\cos\varphi<0$ ნიშნავს ბლაგვ კუთხეს და ესეც ნორმალურია.</div></div></div><div class="part-sep flex items-center gap-3 pt-3"><span class="px-3 py-1 rounded-full bg-slate-800 text-white text-sm font-extrabold">II</span><span class="text-xl font-extrabold text-slate-900">ფორმულების ბარათები</span><span class="flex-1 h-px bg-slate-300"></span></div><p class="text-slate-600">ჯერ ეცადე ფორმულა გაიხსენო, მერე გადააბრუნე ბარათი.</p><div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"><div class="flip h-32 cursor-pointer" tabindex="0" role="button"><div class="flip-inner relative w-full h-full"><div class="face absolute inset-0 rounded-2xl bg-gradient-to-br from-sky-600 to-blue-700 text-white flex items-center justify-center text-center p-3 font-bold shadow">ვექტორის კოორდინატები</div><div class="face back absolute inset-0 rounded-2xl bg-white border-2 border-sky-300 flex items-center justify-center text-center p-2 overflow-hidden shadow text-sm">$\overrightarrow{AB}(x_2-x_1;\ y_2-y_1)$</div></div></div><div class="flip h-32 cursor-pointer" tabindex="0" role="button"><div class="flip-inner relative w-full h-full"><div class="face absolute inset-0 rounded-2xl bg-gradient-to-br from-sky-600 to-blue-700 text-white flex items-center justify-center text-center p-3 font-bold shadow">ვექტორის სიგრძე</div><div class="face back absolute inset-0 rounded-2xl bg-white border-2 border-sky-300 flex items-center justify-center text-center p-2 overflow-hidden shadow text-sm">$|\vec a|=\sqrt{a_1^2+a_2^2}$</div></div></div><div class="flip h-32 cursor-pointer" tabindex="0" role="button"><div class="flip-inner relative w-full h-full"><div class="face absolute inset-0 rounded-2xl bg-gradient-to-br from-sky-600 to-blue-700 text-white flex items-center justify-center text-center p-3 font-bold shadow">შუაწერტილი</div><div class="face back absolute inset-0 rounded-2xl bg-white border-2 border-sky-300 flex items-center justify-center text-center p-2 overflow-hidden shadow text-sm">$\left(\frac{x_1+x_2}{2};\ \frac{y_1+y_2}{2}\right)$</div></div></div><div class="flip h-32 cursor-pointer" tabindex="0" role="button"><div class="flip-inner relative w-full h-full"><div class="face absolute inset-0 rounded-2xl bg-gradient-to-br from-sky-600 to-blue-700 text-white flex items-center justify-center text-center p-3 font-bold shadow">სამკუთხედის ცენტროიდი</div><div class="face back absolute inset-0 rounded-2xl bg-white border-2 border-sky-300 flex items-center justify-center text-center p-2 overflow-hidden shadow text-sm">$\overrightarrow{OG}=\frac13(\overrightarrow{OA}+\overrightarrow{OB}+\overrightarrow{OC})$</div></div></div><div class="flip h-32 cursor-pointer" tabindex="0" role="button"><div class="flip-inner relative w-full h-full"><div class="face absolute inset-0 rounded-2xl bg-gradient-to-br from-sky-600 to-blue-700 text-white flex items-center justify-center text-center p-3 font-bold shadow">გაყოფა $m:n$</div><div class="face back absolute inset-0 rounded-2xl bg-white border-2 border-sky-300 flex items-center justify-center text-center p-2 overflow-hidden shadow text-sm">$\overrightarrow{OK}=\frac{n}{m+n}\overrightarrow{OA}+\frac{m}{m+n}\overrightarrow{OB}$</div></div></div><div class="flip h-32 cursor-pointer" tabindex="0" role="button"><div class="flip-inner relative w-full h-full"><div class="face absolute inset-0 rounded-2xl bg-gradient-to-br from-sky-600 to-blue-700 text-white flex items-center justify-center text-center p-3 font-bold shadow">პარალელოგრამი</div><div class="face back absolute inset-0 rounded-2xl bg-white border-2 border-sky-300 flex items-center justify-center text-center p-2 overflow-hidden shadow text-sm">$\overrightarrow{AB}=\overrightarrow{DC}$</div></div></div><div class="flip h-32 cursor-pointer" tabindex="0" role="button"><div class="flip-inner relative w-full h-full"><div class="face absolute inset-0 rounded-2xl bg-gradient-to-br from-sky-600 to-blue-700 text-white flex items-center justify-center text-center p-3 font-bold shadow">სკალარული ნამრავლი</div><div class="face back absolute inset-0 rounded-2xl bg-white border-2 border-sky-300 flex items-center justify-center text-center p-2 overflow-hidden shadow text-sm">$\vec a\cdot\vec b=|\vec a||\vec b|\cos\varphi=a_1b_1+a_2b_2$</div></div></div><div class="flip h-32 cursor-pointer" tabindex="0" role="button"><div class="flip-inner relative w-full h-full"><div class="face absolute inset-0 rounded-2xl bg-gradient-to-br from-sky-600 to-blue-700 text-white flex items-center justify-center text-center p-3 font-bold shadow">კუთხე ვექტორებს შორის</div><div class="face back absolute inset-0 rounded-2xl bg-white border-2 border-sky-300 flex items-center justify-center text-center p-2 overflow-hidden shadow text-sm">$\cos\varphi=\dfrac{a_1b_1+a_2b_2}{|\vec a||\vec b|}$</div></div></div><div class="flip h-32 cursor-pointer" tabindex="0" role="button"><div class="flip-inner relative w-full h-full"><div class="face absolute inset-0 rounded-2xl bg-gradient-to-br from-sky-600 to-blue-700 text-white flex items-center justify-center text-center p-3 font-bold shadow">მართობულობა</div><div class="face back absolute inset-0 rounded-2xl bg-white border-2 border-sky-300 flex items-center justify-center text-center p-2 overflow-hidden shadow text-sm">$a_1b_1+a_2b_2=0$</div></div></div><div class="flip h-32 cursor-pointer" tabindex="0" role="button"><div class="flip-inner relative w-full h-full"><div class="face absolute inset-0 rounded-2xl bg-gradient-to-br from-sky-600 to-blue-700 text-white flex items-center justify-center text-center p-3 font-bold shadow">პარალელურობა (სიბრტყე)</div><div class="face back absolute inset-0 rounded-2xl bg-white border-2 border-sky-300 flex items-center justify-center text-center p-2 overflow-hidden shadow text-sm">$a_1b_2-a_2b_1=0$</div></div></div><div class="flip h-32 cursor-pointer" tabindex="0" role="button"><div class="flip-inner relative w-full h-full"><div class="face absolute inset-0 rounded-2xl bg-gradient-to-br from-sky-600 to-blue-700 text-white flex items-center justify-center text-center p-3 font-bold shadow">ერთეულოვანი ვექტორი</div><div class="face back absolute inset-0 rounded-2xl bg-white border-2 border-sky-300 flex items-center justify-center text-center p-2 overflow-hidden shadow text-sm">$\vec e=\dfrac{\vec a}{|\vec a|}$</div></div></div><div class="flip h-32 cursor-pointer" tabindex="0" role="button"><div class="flip-inner relative w-full h-full"><div class="face absolute inset-0 rounded-2xl bg-gradient-to-br from-sky-600 to-blue-700 text-white flex items-center justify-center text-center p-3 font-bold shadow">ტრაპეციის შუახაზი</div><div class="face back absolute inset-0 rounded-2xl bg-white border-2 border-sky-300 flex items-center justify-center text-center p-2 overflow-hidden shadow text-sm">$\overrightarrow{MN}=\frac12(\overrightarrow{AD}+\overrightarrow{BC})$</div></div></div></div></div></details>
+<details class="sec rounded-3xl bg-white border-2 border-fuchsia-200 shadow-sm overflow-hidden" id="s12">
+<summary class="cursor-pointer px-5 py-4 flex items-center gap-4 bg-gradient-to-r from-fuchsia-50 to-white hover:from-fuchsia-100 transition">
+<span class="shrink-0 w-10 h-10 rounded-xl bg-fuchsia-600 text-white font-extrabold flex items-center justify-center text-lg">8</span>
+<span class="flex-1"><span class="block text-lg sm:text-xl font-extrabold text-fuchsia-900">საბოლოო ტესტი</span><span class="block text-sm text-slate-500">10 კითხვა • ქულა • ახსნა</span></span>
+<span class="done hidden shrink-0 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✓ გავლილია</span>
+<span class="chev shrink-0 text-2xl text-fuchsia-700 transition-transform">▾</span></summary>
+<div class="sec-body px-5 sm:px-7 pb-6 pt-4 space-y-4 text-[1.02rem] leading-relaxed text-slate-800"><div id="exam" class="rounded-2xl bg-fuchsia-50 border border-fuchsia-200 p-4"></div></div></details>
+    </main>
+  </div>
+  <footer class="text-center text-sm text-slate-500 py-8 no-print">ვექტორები • თეორიული კურსი • პროგრესი ინახება ამ ბრაუზერში</footer>
+</div>
+<script>window.PROB={"s1":{"ex":[{"l":1,"qa":"$ABCD$ პარალელოგრამია. დაასახელეთ $\\overrightarrow{AB}$-ს ტოლი ვექტორი.","qb":"$ABCD$ მართკუთხედია. დაასახელეთ $\\overrightarrow{BC}$-ს ტოლი ვექტორი.","fa":{"pts":[["A",0.0,0.0],["B",4.0,0.0],["C",5.0,2.0],["D",1.0,2.0]],"segs":[["A","B",true],["D","C",true],["A","D",true],["B","C",true]],"poly":["A","B","C","D"]},"fb":{"pts":[["A",0.0,0.0],["B",5.0,0.0],["C",5.0,3.0],["D",0.0,3.0]],"segs":[["A","B",true],["D","C",true],["A","D",true],["B","C",true]],"poly":["A","B","C","D"]}},{"l":1,"qa":"$|\\overrightarrow{AB}|=7$. რისი ტოლია $|\\overrightarrow{BA}|$ და $|-\\overrightarrow{AB}|$?","qb":"$|\\overrightarrow{CD}|=12$. რისი ტოლია $|\\overrightarrow{DC}|$ და $|-\\overrightarrow{CD}|$?"},{"l":2,"qa":"$ABCD$ კვადრატია, გვერდი $4$. იპოვეთ $|\\overrightarrow{AC}|$ და დაასახელეთ $\\overrightarrow{AB}$-ს ტოლი ვექტორი.","qb":"$ABCD$ კვადრატია, გვერდი $6$. იპოვეთ $|\\overrightarrow{BD}|$ და დაასახელეთ $\\overrightarrow{BC}$-ს ტოლი ვექტორი."},{"l":3,"qa":"$M$ არის $ABC$ სამკუთხედის $BC$ გვერდის შუაწერტილი. დაამტკიცეთ, რომ $\\overrightarrow{BM}=\\overrightarrow{MC}$ და გამოსახეთ $\\overrightarrow{CM}$ ამ ვექტორების საშუალებით.","qb":"$N$ არის $ABC$ სამკუთხედის $AC$ გვერდის შუაწერტილი. დაამტკიცეთ, რომ $\\overrightarrow{AN}=\\overrightarrow{NC}$ და გამოსახეთ $\\overrightarrow{NA}$ ამ ვექტორების საშუალებით."},{"l":3,"qa":"$ABCDEF$ წესიერი ექვსკუთხედია, $O$ მისი ცენტრია. დაასახელეთ $\\overrightarrow{AB}$-ს ტოლი ყველა ვექტორი, რომლის სათავე და ბოლო ექვსკუთხედის წვეროები ან ცენტრია.","qb":"$ABCDEF$ წესიერი ექვსკუთხედია, $O$ მისი ცენტრია. დაასახელეთ $\\overrightarrow{BC}$-ს ტოლი ყველა ვექტორი, რომლის სათავე და ბოლო ექვსკუთხედის წვეროები ან ცენტრია.","fa":{"pts":[["A",1.0,0.0],["B",0.5,0.8660254037844386],["C",-0.5,0.8660254037844386],["D",-1.0,0.0],["E",-0.5,-0.8660254037844386],["F",0.5,-0.8660254037844386],["O",0.0,0.0]],"segs":[["A","B",true],["F","O",true],["O","C",true],["E","D",true]],"poly":["A","B","C","D","E","F"]},"fb":{"pts":[["A",1.0,0.0],["B",0.5,0.8660254037844386],["C",-0.5,0.8660254037844386],["D",-1.0,0.0],["E",-0.5,-0.8660254037844386],["F",0.5,-0.8660254037844386],["O",0.0,0.0]],"segs":[["B","C",true],["A","O",true],["O","D",true],["F","E",true]],"poly":["A","B","C","D","E","F"]}},{"l":3,"qa":"$ABCD$ ოთხკუთხედში $\\overrightarrow{AB}=\\overrightarrow{DC}$. რა სახის ოთხკუთხედია $ABCD$? რატომ?","qb":"$ABCD$ ოთხკუთხედში $\\overrightarrow{AB}=\\overrightarrow{DC}$ და $AB\\perp AD$. რა სახის ოთხკუთხედია $ABCD$? რატომ?"},{"l":1,"qa":"$A(2;\\,-1)$, $B(5;\\,3)$. იპოვეთ $\\overrightarrow{AB}$ და $|\\overrightarrow{AB}|$.","qb":"$A(-4;\\,-2)$, $B(2;\\,6)$. იპოვეთ $\\overrightarrow{AB}$ და $|\\overrightarrow{AB}|$.","fa":{"pts":[["A",2.0,-1.0],["B",5.0,3.0]],"segs":[["A","B",true]]},"fb":{"pts":[["A",-4.0,-2.0],["B",2.0,6.0]],"segs":[["A","B",true]]}},{"l":1,"qa":"$A(1;\\,2;\\,3)$, $B(4;\\,6;\\,3)$. იპოვეთ $\\overrightarrow{AB}$ და $|\\overrightarrow{AB}|$.","qb":"$A(2;\\,-1;\\,0)$, $B(4;\\,3;\\,4)$. იპოვეთ $\\overrightarrow{AB}$ და $|\\overrightarrow{AB}|$."},{"l":2,"qa":"$\\overrightarrow{AB}(3;\\,5)$ და $B(4;\\,-2)$. იპოვეთ $A$ წერტილის კოორდინატები.","qb":"$\\overrightarrow{AB}(-4;\\,2)$ და $B(1;\\,5)$. იპოვეთ $A$ წერტილის კოორდინატები.","fa":{"pts":[["A",1.0,-7.0],["B",4.0,-2.0]],"segs":[["A","B",true]]}},{"l":2,"qa":"ვექტორის სიგრძე $5$-ია: $\\vec a(x;4)$. იპოვეთ $x$.","qb":"ვექტორის სიგრძე $13$-ია: $\\vec a(x;12)$. იპოვეთ $x$."},{"l":2,"qa":"დაამტკიცეთ, რომ $A(1;\\,1)$, $B(5;\\,1)$, $C(3;\\,5)$ წვეროებიანი სამკუთხედი ტოლფერდაა.","qb":"დაამტკიცეთ, რომ $A(-2;\\,0)$, $B(2;\\,0)$, $C(0;\\,3)$ წვეროებიანი სამკუთხედი ტოლფერდაა.","fa":{"pts":[["A",1.0,1.0],["B",5.0,1.0],["C",3.0,5.0]],"poly":["A","B","C"]},"fb":{"pts":[["A",-2.0,0.0],["B",2.0,0.0],["C",0.0,3.0]],"poly":["A","B","C"]}},{"l":3,"qa":"$Ox$ ღერძზე იპოვეთ წერტილი, რომელიც $A(1;\\,2)$ და $B(5;\\,4)$ წერტილებიდან ერთნაირად არის დაშორებული.","qb":"$Ox$ ღერძზე იპოვეთ წერტილი, რომელიც $A(2;\\,3)$ და $B(6;\\,1)$ წერტილებიდან ერთნაირად არის დაშორებული.","fa":{"pts":[["A",1.0,2.0],["B",5.0,4.0]],"segs":[["A","B",false]]}}],"pr":[{"l":1,"q":"განსაზღვრეთ, რომელია ვექტორული და რომელია სკალარული სიდიდე: მასა, სიჩქარე, ძალა, დრო, გადაადგილება, ტემპერატურა."},{"l":1,"q":"$ABCD$ პარალელოგრამია. დაასახელეთ $\\overrightarrow{AD}$-ს საპირისპირო ორი ვექტორი.","f":{"pts":[["A",0.0,0.0],["B",4.0,0.0],["C",5.0,2.0],["D",1.0,2.0]],"segs":[["A","B",true],["D","C",true],["A","D",true],["B","C",true]],"poly":["A","B","C","D"]}},{"l":1,"q":"$\\vec e$ ერთეულოვანი ვექტორია. რისი ტოლია $|\\vec e|$ და $|\\vec 0|$?"},{"l":2,"q":"$ABCD$ ტრაპეციაა, $AB\\parallel CD$, $AB=8$, $CD=5$. $\\overrightarrow{AB}$ და $\\overrightarrow{CD}$ თანამიმართულია თუ მოპირდაპირედ მიმართული? რომელია $\\overrightarrow{AB}$-ს თანამიმართული ვექტორი $\\overrightarrow{CD}$-სა და $\\overrightarrow{DC}$-ს შორის?","f":{"pts":[["A",0.0,0.0],["B",8.0,0.0],["C",6.0,3.0],["D",1.0,3.0]],"segs":[["A","B",true],["C","D",true]],"poly":["A","B","C","D"]}},{"l":2,"q":"$ABC$ ტოლგვერდა სამკუთხედია. ტოლია თუ არა $\\overrightarrow{AB}$ და $\\overrightarrow{BC}$? ახსენით."},{"l":2,"q":"$ABCD$ რომბია. ჩამოწერეთ ტოლი ვექტორების ყველა წყვილი გვერდებზე.","f":{"pts":[["A",0.0,0.0],["B",5.0,0.0],["C",8.0,4.0],["D",3.0,4.0]],"segs":[["A","B",true],["D","C",true],["A","D",true],["B","C",true]],"poly":["A","B","C","D"]}},{"l":2,"q":"დაამტკიცეთ ან უარყავით: თუ $|\\vec a|=|\\vec b|$, მაშინ $\\vec a=\\vec b$."},{"l":3,"q":"$ABCDA_1B_1C_1D_1$ კუბია. დაასახელეთ $\\overrightarrow{AB}$-ს ტოლი სამი სხვა ვექტორი."},{"l":1,"q":"$A(-3;\\,4)$, $B(1;\\,1)$. იპოვეთ $\\overrightarrow{AB}$ და $|\\overrightarrow{AB}|$.","f":{"pts":[["A",-3.0,4.0],["B",1.0,1.0]],"segs":[["A","B",true]]}},{"l":1,"q":"იპოვეთ $\\vec a(5;\\,-12)$ ვექტორის სიგრძე.","f":{"vecs":[[0.0,0.0,5.0,-12.0,"a"]]}},{"l":1,"q":"იპოვეთ მანძილი $M(0;0)$ და $N(6;8)$ წერტილებს შორის.","f":{"pts":[["M",0.0,0.0],["N",6.0,8.0]],"segs":[["M","N",true]]}},{"l":1,"q":"$A(1;\\,-3)$, $B(-2;\\,1)$. იპოვეთ $\\overrightarrow{AB}$ და $|\\overrightarrow{AB}|$.","f":{"pts":[["A",1.0,-3.0],["B",-2.0,1.0]],"segs":[["A","B",true]]}},{"l":1,"q":"იპოვეთ მანძილი $A(-5;\\,1)$ და $B(7;\\,6)$ წერტილებს შორის.","f":{"pts":[["A",-5.0,1.0],["B",7.0,6.0]],"segs":[["A","B",true]]}},{"l":2,"q":"$\\overrightarrow{AB}(2;\\,-3)$ და $A(-1;\\,5)$. იპოვეთ $B$ წერტილის კოორდინატები.","f":{"pts":[["A",-1.0,5.0],["B",1.0,2.0]],"segs":[["A","B",true]]}},{"l":2,"q":"ტოლია $\\vec a(2;-3)$ და $\\vec b(x+1;\\,y-2)$ ვექტორები. იპოვეთ $x$ და $y$."},{"l":2,"q":"სამკუთხედის წვეროებია $A(-2;\\,1)$, $B(2;\\,4)$, $C(2;\\,1)$. იპოვეთ მისი პერიმეტრი.","f":{"pts":[["A",-2.0,1.0],["B",2.0,4.0],["C",2.0,1.0]],"poly":["A","B","C"]}},{"l":2,"q":"სამკუთხედის წვეროებია $A(2;\\,1)$, $B(5;\\,5)$, $C(2;\\,9)$. იპოვეთ პერიმეტრი.","f":{"pts":[["A",2.0,1.0],["B",5.0,5.0],["C",2.0,9.0]],"poly":["A","B","C"]}},{"l":2,"q":"$\\overrightarrow{AB}(-2;\\,5)$ და $A(3;\\,-1)$. იპოვეთ $B$ წერტილის კოორდინატები და $|\\overrightarrow{AB}|$."},{"l":3,"q":"$Oy$ ღერძზე იპოვეთ წერტილი, რომელიც $A(3;\\,1)$ და $B(-1;\\,5)$ წერტილებიდან ერთნაირად არის დაშორებული.","f":{"pts":[["A",3.0,1.0],["B",-1.0,5.0]],"segs":[["A","B",false]]}},{"l":3,"q":"სივრცეში $A(1;\\,2;\\,-1)$, $B(3;\\,-2;\\,3)$. იპოვეთ $\\overrightarrow{AB}$ და $|\\overrightarrow{AB}|$."},{"l":3,"q":"$\\vec a(x;\\,x+1)$ ვექტორის სიგრძეა $5$. იპოვეთ $x$."},{"l":3,"q":"$A(0;\\,0)$, $B(2;\\,1)$, $C(6;\\,3)$. დაამტკიცეთ, რომ $AB+BC=AC$, და ახსენით, რას ნიშნავს ეს.","f":{"pts":[["A",0.0,0.0],["B",2.0,1.0],["C",6.0,3.0]],"segs":[["A","C",false]]}}]},"s3":{"ex":[{"l":1,"qa":"$\\vec a(2;\\,5)$, $\\vec b(3;\\,-1)$. იპოვეთ $\\vec a+\\vec b$.","qb":"$\\vec a(-1;\\,4)$, $\\vec b(5;\\,2)$. იპოვეთ $\\vec a+\\vec b$.","fa":{"vecs":[[0.0,0.0,2.0,5.0,"a"],[0.0,0.0,3.0,-1.0,"b"],[0.0,0.0,5.0,4.0,"a+b"]]}},{"l":1,"qa":"$\\vec a(3;\\,-2)$. იპოვეთ $2\\vec a$ და $-3\\vec a$.","qb":"$\\vec a(-2;\\,5)$. იპოვეთ $3\\vec a$ და $-2\\vec a$."},{"l":2,"qa":"$\\vec a(4;\\,-3)$, $\\vec b(-1;\\,2)$. იპოვეთ $3\\vec a-2\\vec b$.","qb":"$\\vec a(2;\\,-5)$, $\\vec b(3;\\,-1)$. იპოვეთ $2\\vec a-3\\vec b$."},{"l":2,"qa":"$\\vec a(1;\\,2)$, $\\vec b(2;\\,2)$. იპოვეთ $|\\vec a+\\vec b|$.","qb":"$\\vec a(3;\\,1)$, $\\vec b(1;\\,2)$. იპოვეთ $|\\vec a+\\vec b|$.","fa":{"vecs":[[0.0,0.0,1.0,2.0,"a"],[0.0,0.0,2.0,2.0,"b"],[0.0,0.0,3.0,4.0,"a+b"]]},"fb":{"vecs":[[0.0,0.0,3.0,1.0,"a"],[0.0,0.0,1.0,2.0,"b"],[0.0,0.0,4.0,3.0,"a+b"]]}},{"l":2,"qa":"$ABCD$ პარალელოგრამია, $\\overrightarrow{AB}=\\vec a$, $\\overrightarrow{AD}=\\vec b$. გამოსახეთ $\\overrightarrow{AC}$ და $\\overrightarrow{BD}$ $\\vec a$-სა და $\\vec b$-ს საშუალებით.","qb":"$ABCD$ პარალელოგრამია, $\\overrightarrow{AB}=\\vec a$, $\\overrightarrow{AD}=\\vec b$. გამოსახეთ $\\overrightarrow{CA}$ და $\\overrightarrow{DB}$ $\\vec a$-სა და $\\vec b$-ს საშუალებით.","fa":{"pts":[["A",0.0,0.0],["B",3.0,0.0],["C",4.0,2.0],["D",1.0,2.0]],"segs":[["A","B",true],["A","D",true],["A","C",true],["B","D",true]],"poly":["A","B","C","D"]}},{"l":2,"qa":"სხეულზე მოქმედებს ორი ძალა: $\\vec F_1(1;\\,5)$ და $\\vec F_2(3;\\,-2)$ (ნიუტონი). იპოვეთ ტოლქმედი ძალა და მისი სიდიდე.","qb":"სხეულზე მოქმედებს ორი ძალა: $\\vec F_1(2;\\,9)$ და $\\vec F_2(3;\\,3)$ (ნიუტონი). იპოვეთ ტოლქმედი ძალა და მისი სიდიდე.","fa":{"vecs":[[0.0,0.0,1.0,5.0,"F₁"],[0.0,0.0,3.0,-2.0,"F₂"],[0.0,0.0,4.0,3.0,"F"]]},"fb":{"vecs":[[0.0,0.0,2.0,9.0,"F₁"],[0.0,0.0,3.0,3.0,"F₂"],[0.0,0.0,5.0,12.0,"F"]]}},{"l":3,"qa":"$|\\vec a|=6$, $|\\vec b|=8$ და $\\vec a\\perp\\vec b$. იპოვეთ $|\\vec a+\\vec b|$ და $|\\vec a-\\vec b|$.","qb":"$|\\vec a|=5$, $|\\vec b|=12$ და $\\vec a\\perp\\vec b$. იპოვეთ $|\\vec a+\\vec b|$ და $|\\vec a-\\vec b|$."},{"l":1,"qa":"$\\vec a(3;\\,-4)$ ვექტორი დაშალეთ $\\vec i$ და $\\vec j$ ორტების მიმართ.","qb":"$\\vec a(-2;\\,7)$ ვექტორი დაშალეთ $\\vec i$ და $\\vec j$ ორტების მიმართ.","fa":{"vecs":[[0.0,0.0,1.0,0.0,"i"],[0.0,0.0,0.0,1.0,"j"],[0.0,0.0,3.0,-4.0,"a"]]},"fb":{"vecs":[[0.0,0.0,1.0,0.0,"i"],[0.0,0.0,0.0,1.0,"j"],[0.0,0.0,-2.0,7.0,"a"]]}},{"l":1,"qa":"იპოვეთ $\\vec a(6;\\,8)$ ვექტორის მიმართულების ერთეულოვანი ვექტორი.","qb":"იპოვეთ $\\vec a(9;\\,12)$ ვექტორის მიმართულების ერთეულოვანი ვექტორი."},{"l":2,"qa":"იპოვეთ $\\vec a(3;\\,4)$ ვექტორის თანამიმართული ვექტორი, რომლის სიგრძე $10$-ია.","qb":"იპოვეთ $\\vec a(5;\\,12)$ ვექტორის თანამიმართული ვექტორი, რომლის სიგრძე $26$-ია."},{"l":2,"qa":"დაშალეთ $\\vec a(5;\\,4)$ ვექტორი $\\vec b(1;\\,1)$ და $\\vec c(1;\\,-1)$ ვექტორების მიმართ: $\\vec a=\\lambda\\vec b+\\mu\\vec c$.","qb":"დაშალეთ $\\vec a(7;\\,1)$ ვექტორი $\\vec b(1;\\,1)$ და $\\vec c(1;\\,-1)$ ვექტორების მიმართ: $\\vec a=\\lambda\\vec b+\\mu\\vec c$.","fa":{"vecs":[[0.0,0.0,5.0,4.0,"a"],[0.0,0.0,1.0,1.0,"b"],[0.0,0.0,1.0,-1.0,"c"]]},"fb":{"vecs":[[0.0,0.0,7.0,1.0,"a"],[0.0,0.0,1.0,1.0,"b"],[0.0,0.0,1.0,-1.0,"c"]]}},{"l":3,"qa":"$ABC$ სამკუთხედში $\\overrightarrow{AB}=\\vec p$, $\\overrightarrow{AC}=\\vec q$, $AM$ მედიანაა. $\\overrightarrow{AM}$ და $\\overrightarrow{BM}$ დაშალეთ $\\vec p$ და $\\vec q$ ვექტორებით.","qb":"$ABC$ სამკუთხედში $\\overrightarrow{AB}=\\vec p$, $\\overrightarrow{AC}=\\vec q$, $N$ არის $AC$-ს შუაწერტილი. დაშალეთ $\\overrightarrow{BN}$ და $\\overrightarrow{NC}$ $\\vec p$ და $\\vec q$ ვექტორებით.","fa":{"pts":[["A",0.0,0.0],["B",4.0,0.0],["C",1.0,3.0],["M",2.5,1.5]],"segs":[["A","B",true],["A","C",true],["A","M",true]],"poly":["A","B","C"]},"fb":{"pts":[["A",0.0,0.0],["B",4.0,0.0],["C",1.0,3.0],["N",0.5,1.5]],"segs":[["A","B",true],["A","C",true],["B","N",true]],"poly":["A","B","C"]}},{"l":3,"qa":"იპოვეთ $\\vec a$ ვექტორის კოორდინატები, თუ $|\\vec a|=26$ და ის $\\vec b(5;\\,12)$ ვექტორის თანამიმართულია.","qb":"იპოვეთ $\\vec a$ ვექტორის კოორდინატები, თუ $|\\vec a|=39$ და ის $\\vec b(5;\\,12)$ ვექტორის თანამიმართულია."}],"pr":[{"l":1,"q":"$\\vec a(4;\\,1)$, $\\vec b(-2;\\,3)$. იპოვეთ $\\vec a-\\vec b$."},{"l":1,"q":"$\\vec a(1;\\,2;\\,3)$, $\\vec b(2;\\,0;\\,-1)$. იპოვეთ $\\vec a+\\vec b$ და $\\vec a-\\vec b$."},{"l":1,"q":"გაამარტივეთ: $\\overrightarrow{AB}+\\overrightarrow{BC}+\\overrightarrow{CD}+\\overrightarrow{DA}$."},{"l":2,"q":"$\\vec a(2;\\,-3)$, $\\vec b(-6;\\,9)$ და $\\vec b=\\lambda\\vec a$. იპოვეთ $\\lambda$."},{"l":2,"q":"იპოვეთ $\\vec x$, თუ $\\vec x+\\vec a=2\\vec b$, სადაც $\\vec a(1;\\,-2)$, $\\vec b(3;\\,1)$."},{"l":2,"q":"იმავე პარალელოგრამში $M$ არის $BC$-ს, $N$ კი $CD$-ს შუაწერტილი. გამოსახეთ $\\overrightarrow{AM}$ და $\\overrightarrow{AN}$.","f":{"pts":[["A",0.0,0.0],["B",3.0,0.0],["C",4.0,2.0],["D",1.0,2.0]],"segs":[["A","B",true],["A","D",true],["A","C",true],["B","D",true]],"poly":["A","B","C","D"]}},{"l":2,"q":"იმავე პარალელოგრამში $O$ დიაგონალების გადაკვეთის წერტილია. გამოსახეთ $\\overrightarrow{AO}$ და $\\overrightarrow{BO}$.","f":{"pts":[["A",0.0,0.0],["B",3.0,0.0],["C",4.0,2.0],["D",1.0,2.0]],"segs":[["A","B",true],["A","D",true],["A","C",true],["B","D",true]],"poly":["A","B","C","D"]}},{"l":3,"q":"გაამარტივეთ: $\\overrightarrow{AB}-\\overrightarrow{CB}+\\overrightarrow{CD}-\\overrightarrow{AD}$."},{"l":3,"q":"$ABC$ სამკუთხედში $\\overrightarrow{AB}=\\vec p$, $\\overrightarrow{AC}=\\vec q$, $M$ არის $BC$-ს შუაწერტილი. გამოსახეთ $\\overrightarrow{AM}$ და $\\overrightarrow{BM}$ $\\vec p$-სა და $\\vec q$-ს საშუალებით.","f":{"pts":[["A",0.0,0.0],["B",4.0,0.0],["C",1.0,3.0],["M",2.5,1.5]],"segs":[["A","B",true],["A","C",true],["A","M",true]],"poly":["A","B","C"]}},{"l":1,"q":"$\\vec a=5\\vec i+2\\vec j$. იპოვეთ $\\vec a$-ს კოორდინატები."},{"l":1,"q":"$\\vec a(2;\\,-1;\\,3)$ ვექტორი დაშალეთ $\\vec i,\\vec j,\\vec k$ ორტების მიმართ."},{"l":1,"q":"$\\vec a=-\\vec i+4\\vec k$. იპოვეთ $\\vec a$-ს კოორდინატები."},{"l":2,"q":"იპოვეთ $\\vec a(5;\\,-12)$ ვექტორის მიმართულების ერთეულოვანი ვექტორი."},{"l":2,"q":"იპოვეთ $\\vec a(2;\\,3;\\,6)$ ვექტორის მიმართულების ერთეულოვანი ვექტორი."},{"l":2,"q":"დაშალეთ $\\vec a(8;\\,1)$ ვექტორი $\\vec b(2;\\,1)$ და $\\vec c(1;\\,-1)$ ვექტორების მიმართ.","f":{"vecs":[[0.0,0.0,8.0,1.0,"a"],[0.0,0.0,2.0,1.0,"b"],[0.0,0.0,1.0,-1.0,"c"]]}},{"l":2,"q":"იპოვეთ $\\vec a(8;\\,-6)$ ვექტორის კოლინეარული ორი ვექტორი, რომელთა სიგრძე $15$-ია."},{"l":3,"q":"დაშალეთ $\\vec a(2;\\,3;\\,1)$ ვექტორი $\\vec p(1;\\,0;\\,0)$, $\\vec q(1;\\,1;\\,0)$, $\\vec r(1;\\,1;\\,1)$ ვექტორების მიმართ."},{"l":3,"q":"$\\vec c(10;\\,5)$ ვექტორი დაშალეთ $\\vec a(3;\\,4)$ და $\\vec b(-4;\\,3)$ ვექტორების მიმართ. რას აღნიშნავს $\\vec a$ და $\\vec b$ ერთმანეთის მიმართ?","f":{"vecs":[[0.0,0.0,3.0,4.0,"a"],[0.0,0.0,-4.0,3.0,"b"],[0.0,0.0,10.0,5.0,"c"]]}}]},"s5":{"ex":[{"l":1,"qa":"იპოვეთ $AB$ მონაკვეთის შუაწერტილი, თუ $A(-2;\\,4)$, $B(6;\\,-2)$.","qb":"იპოვეთ $AB$ მონაკვეთის შუაწერტილი, თუ $A(3;\\,-5)$, $B(-1;\\,9)$.","fa":{"pts":[["A",-2.0,4.0],["B",6.0,-2.0],["K",2.0,1.0]],"segs":[["A","B",false]]},"fb":{"pts":[["A",3.0,-5.0],["B",-1.0,9.0],["K",1.0,2.0]],"segs":[["A","B",false]]}},{"l":1,"qa":"$ABCD$ პარალელოგრამია, $A(1;\\,2)$, $B(4;\\,3)$, $C(6;\\,7)$. იპოვეთ $D$ ($\\overrightarrow{AB}=\\overrightarrow{DC}$).","qb":"$ABCD$ პარალელოგრამია, $A(-1;\\,0)$, $B(2;\\,1)$, $C(5;\\,5)$. იპოვეთ $D$ ($\\overrightarrow{AB}=\\overrightarrow{DC}$).","fa":{"pts":[["A",1.0,2.0],["B",4.0,3.0],["C",6.0,7.0],["D",3.0,6.0]],"poly":["A","B","C","D"]},"fb":{"pts":[["A",-1.0,0.0],["B",2.0,1.0],["C",5.0,5.0],["D",2.0,4.0]],"poly":["A","B","C","D"]}},{"l":1,"qa":"იპოვეთ $A(0;\\,0)$, $B(6;\\,0)$, $C(0;\\,9)$ წვეროებიანი სამკუთხედის ცენტროიდი.","qb":"იპოვეთ $A(0;\\,0)$, $B(9;\\,3)$, $C(0;\\,6)$ წვეროებიანი სამკუთხედის ცენტროიდი.","fa":{"pts":[["A",0.0,0.0],["B",6.0,0.0],["C",0.0,9.0],["G",2.0,3.0]],"poly":["A","B","C"]},"fb":{"pts":[["A",0.0,0.0],["B",9.0,3.0],["C",0.0,6.0],["G",3.0,3.0]],"poly":["A","B","C"]}},{"l":2,"qa":"$K$ წერტილი $AB$ მონაკვეთს ყოფს $AK:KB=1:2$ შეფარდებით. $A(1;\\,2)$, $B(7;\\,8)$. იპოვეთ $K$.","qb":"$K$ წერტილი $AB$ მონაკვეთს ყოფს $AK:KB=1:2$ შეფარდებით. $A(-2;\\,1)$, $B(7;\\,10)$. იპოვეთ $K$.","fa":{"pts":[["A",1.0,2.0],["B",7.0,8.0],["K",3.0,4.0]],"segs":[["A","B",false]]},"fb":{"pts":[["A",-2.0,1.0],["B",7.0,10.0],["K",1.0,4.0]],"segs":[["A","B",false]]}},{"l":2,"qa":"$K$ წერტილი $AB$ მონაკვეთს ყოფს $AK:KB=2:1$ შეფარდებით. $A(-1;\\,2;\\,0)$, $B(5;\\,-4;\\,6)$. იპოვეთ $K$.","qb":"$K$ წერტილი $AB$ მონაკვეთს ყოფს $AK:KB=2:1$ შეფარდებით. $A(1;\\,3;\\,-2)$, $B(7;\\,0;\\,4)$. იპოვეთ $K$."},{"l":3,"qa":"სამკუთხედის გვერდების შუაწერტილებია $M(2;\\,1)$ ($AB$), $N(4;\\,3)$ ($BC$), $P(1;\\,4)$ ($CA$). იპოვეთ სამკუთხედის წვეროები.","qb":"სამკუთხედის გვერდების შუაწერტილებია $M(1;\\,2)$ ($AB$), $N(5;\\,3)$ ($BC$), $P(4;\\,1)$ ($CA$). იპოვეთ სამკუთხედის წვეროები.","fa":{"pts":[["A",-1.0,2.0],["B",5.0,0.0],["C",3.0,6.0],["M",2.0,1.0],["N",4.0,3.0],["P",1.0,4.0]],"segs":[["M","N",false],["N","P",false],["P","M",false]],"poly":["A","B","C"]},"fb":{"pts":[["A",0.0,0.0],["B",2.0,4.0],["C",8.0,2.0],["M",1.0,2.0],["N",5.0,3.0],["P",4.0,1.0]],"segs":[["M","N",false],["N","P",false],["P","M",false]],"poly":["A","B","C"]}},{"l":3,"qa":"დაამტკიცეთ, რომ $A(0;\\,0)$, $B(3;\\,1)$, $C(5;\\,4)$, $D(2;\\,3)$ წვეროებიანი ოთხკუთხედი პარალელოგრამია და იპოვეთ დიაგონალების გადაკვეთის წერტილი.","qb":"დაამტკიცეთ, რომ $A(1;\\,1)$, $B(4;\\,2)$, $C(6;\\,5)$, $D(3;\\,4)$ წვეროებიანი ოთხკუთხედი პარალელოგრამია და იპოვეთ დიაგონალების გადაკვეთის წერტილი.","fa":{"pts":[["A",0.0,0.0],["B",3.0,1.0],["C",5.0,4.0],["D",2.0,3.0],["O",2.5,2.0]],"segs":[["A","C",false],["B","D",false]],"poly":["A","B","C","D"]},"fb":{"pts":[["A",1.0,1.0],["B",4.0,2.0],["C",6.0,5.0],["D",3.0,4.0],["O",3.5,3.0]],"segs":[["A","C",false],["B","D",false]],"poly":["A","B","C","D"]}}],"pr":[{"l":1,"q":"იპოვეთ $AB$ მონაკვეთის შუაწერტილი, თუ $A(1;\\,5;\\,-3)$, $B(5;\\,1;\\,3)$."},{"l":1,"q":"$M(3;\\,1)$ არის $AB$-ს შუაწერტილი და $A(1;\\,-1)$. იპოვეთ $B$.","f":{"pts":[["A",1.0,-1.0],["M",3.0,1.0],["B",5.0,3.0]],"segs":[["A","B",false]]}},{"l":2,"q":"იპოვეთ $A(-1;\\,-1)$, $B(5;\\,2)$, $C(3;\\,6)$ წვეროებიანი სამკუთხედის ცენტროიდი.","f":{"pts":[["A",-1.0,-1.0],["B",5.0,2.0],["C",3.0,6.0],["G",2.3333333333333335,2.3333333333333335]],"poly":["A","B","C"]}},{"l":2,"q":"სამკუთხედის წვეროებია $A(0;\\,0)$, $B(6;\\,0)$, $C(0;\\,8)$. იპოვეთ $A$ წვეროდან გავლებული მედიანის სიგრძე.","f":{"pts":[["A",0.0,0.0],["B",6.0,0.0],["C",0.0,8.0],["D",3.0,4.0]],"segs":[["A","D",false]],"poly":["A","B","C"]}},{"l":2,"q":"იპოვეთ $A(1;\\,0;\\,2)$, $B(3;\\,4;\\,-1)$, $C(2;\\,5;\\,5)$ წვეროებიანი სამკუთხედის ცენტროიდი."},{"l":2,"q":"$ABCD$ ტრაპეციაში $AD\\parallel BC$, $A(0;\\,0)$, $B(2;\\,3)$, $C(6;\\,3)$, $D(8;\\,0)$. იპოვეთ შუახაზის სიგრძე.","f":{"pts":[["A",0.0,0.0],["B",2.0,3.0],["C",6.0,3.0],["D",8.0,0.0],["M",1.0,1.5],["N",7.0,1.5]],"segs":[["M","N",false]],"poly":["A","B","C","D"]}},{"l":3,"q":"სამკუთხედის ორი წვეროა $A(0;\\,0)$, $B(4;\\,1)$, ცენტროიდია $G(1;\\,2)$. იპოვეთ $C$.","f":{"pts":[["A",0.0,0.0],["B",4.0,1.0],["C",-1.0,5.0],["G",1.0,2.0]],"poly":["A","B","C"]}},{"l":3,"q":"$ABCD$ პარალელოგრამია, $A(-2;\\,1)$, $B(3;\\,-1)$, $C(4;\\,5)$. იპოვეთ $D$ წვერო და დიაგონალების გადაკვეთის წერტილი.","f":{"pts":[["A",-2.0,1.0],["B",3.0,-1.0],["C",4.0,5.0],["D",-1.0,7.0],["O",1.0,3.0]],"segs":[["A","C",false],["B","D",false]],"poly":["A","B","C","D"]}},{"l":3,"q":"სამკუთხედის წვეროებია $A(0;\\,0)$, $B(6;\\,0)$, $C(0;\\,8)$. იპოვეთ მისი გვერდების შუაწერტილებით შედგენილი სამკუთხედის პერიმეტრი.","f":{"pts":[["A",0.0,0.0],["B",6.0,0.0],["C",0.0,8.0],["M",3.0,0.0],["N",3.0,4.0],["P",0.0,4.0]],"segs":[["M","N",false],["N","P",false],["P","M",false]],"poly":["A","B","C"]}}]},"s6":{"ex":[{"l":1,"qa":"იპოვეთ $\\vec a(2;\\,3)$ და $\\vec b(4;\\,-1)$ ვექტორების სკალარული ნამრავლი.","qb":"იპოვეთ $\\vec a(5;\\,-2)$ და $\\vec b(3;\\,4)$ ვექტორების სკალარული ნამრავლი.","fa":{"vecs":[[0.0,0.0,2.0,3.0,"a"],[0.0,0.0,4.0,-1.0,"b"]]},"fb":{"vecs":[[0.0,0.0,5.0,-2.0,"a"],[0.0,0.0,3.0,4.0,"b"]]}},{"l":1,"qa":"$|\\vec a|=4$, $|\\vec b|=5$, კუთხე მათ შორის $60^\\circ$. იპოვეთ $\\vec a\\cdot\\vec b$.","qb":"$|\\vec a|=8$, $|\\vec b|=3$, კუთხე მათ შორის $60^\\circ$. იპოვეთ $\\vec a\\cdot\\vec b$."},{"l":1,"qa":"$|\\vec a|=6$, $|\\vec b|=2$, კუთხე მათ შორის $120^\\circ$. იპოვეთ $\\vec a\\cdot\\vec b$.","qb":"$|\\vec a|=10$, $|\\vec b|=4$, კუთხე მათ შორის $120^\\circ$. იპოვეთ $\\vec a\\cdot\\vec b$."},{"l":2,"qa":"იპოვეთ $\\cos\\varphi$ $\\vec a(3;\\,4)$ და $\\vec b(4;\\,3)$ ვექტორებს შორის.","qb":"იპოვეთ $\\cos\\varphi$ $\\vec a(5;\\,12)$ და $\\vec b(12;\\,5)$ ვექტორებს შორის.","fa":{"vecs":[[0.0,0.0,3.0,4.0,"a"],[0.0,0.0,4.0,3.0,"b"]]},"fb":{"vecs":[[0.0,0.0,5.0,12.0,"a"],[0.0,0.0,12.0,5.0,"b"]]}},{"l":2,"qa":"იპოვეთ კუთხე $\\vec a(1;\\,0)$ და $\\vec b(1;\\sqrt3)$ ვექტორებს შორის.","qb":"იპოვეთ კუთხე $\\vec a(1;\\,1)$ და $\\vec b(0;\\,3)$ ვექტორებს შორის.","fa":{"vecs":[[0.0,0.0,1.0,0.0,"a"],[0.0,0.0,1.0,1.732,"b"]]},"fb":{"vecs":[[0.0,0.0,1.0,1.0,"a"],[0.0,0.0,0.0,3.0,"b"]]}},{"l":2,"qa":"$|\\vec a|=5$, $|\\vec b|=3$. იპოვეთ $(\\vec a+\\vec b)\\cdot(\\vec a-\\vec b)$.","qb":"$|\\vec a|=7$, $|\\vec b|=4$. იპოვეთ $(\\vec a+\\vec b)\\cdot(\\vec a-\\vec b)$."},{"l":2,"qa":"$|\\vec a|=3$, $|\\vec b|=5$, კუთხე მათ შორის $60^\\circ$. იპოვეთ $|\\vec a+\\vec b|$.","qb":"$|\\vec a|=5$, $|\\vec b|=3$, კუთხე მათ შორის $60^\\circ$. იპოვეთ $|\\vec a+\\vec b|$."},{"l":2,"qa":"სხეულზე მოქმედებს ძალა $\\vec F(4;\\,3)$ (ნიუტონი) და ის გადაადგილდება $\\vec s(5;\\,0)$ (მეტრი) ვექტორით. იპოვეთ ძალის მიერ შესრულებული მუშაობა.","qb":"სხეულზე მოქმედებს ძალა $\\vec F(6;\\,-2)$ (ნიუტონი) და ის გადაადგილდება $\\vec s(4;\\,5)$ (მეტრი) ვექტორით. იპოვეთ ძალის მიერ შესრულებული მუშაობა."},{"l":1,"qa":"$\\vec a(2;-3)\\parallel\\vec b(k;6)$. იპოვეთ $k$.","qb":"$\\vec a(3;-2)\\parallel\\vec b(k;4)$. იპოვეთ $k$.","fa":{"vecs":[[0.0,0.0,2.0,-3.0,"a"],[0.0,0.0,-4.0,6.0,"b"]]},"fb":{"vecs":[[0.0,0.0,3.0,-2.0,"a"],[0.0,0.0,-6.0,4.0,"b"]]}},{"l":1,"qa":"$\\vec a(3;k)\\perp\\vec b(4;-6)$. იპოვეთ $k$.","qb":"$\\vec a(k;4)\\perp\\vec b(6;-3)$. იპოვეთ $k$."},{"l":2,"qa":"$\\vec a(3;-2;1)\\perp\\vec b(2;x;-2)$. იპოვეთ $x$.","qb":"$\\vec a(2;x;-3)\\perp\\vec b(4;-1;1)$. იპოვეთ $x$."},{"l":2,"qa":"$A(1;\\,2)$, $B(3;\\,5)$, $C(5;y)$ ერთ წრფეზეა. იპოვეთ $y$.","qb":"$A(1;\\,1)$, $B(3;\\,4)$, $C(5;y)$ ერთ წრფეზეა. იპოვეთ $y$.","fa":{"pts":[["A",1.0,2.0],["B",3.0,5.0],["C",5.0,8.0]],"segs":[["A","C",false]]},"fb":{"pts":[["A",1.0,1.0],["B",3.0,4.0],["C",5.0,7.0]],"segs":[["A","C",false]]}},{"l":2,"qa":"$A(0;\\,0)$, $B(3;\\,1)$, $C(4;\\,-2)$. რომელი წვეროა მართი კუთხის წვერო?","qb":"$A(0;\\,0)$, $B(4;\\,2)$, $C(1;\\,-2)$. რომელი წვეროა მართი კუთხის წვერო?","fa":{"pts":[["A",0.0,0.0],["B",3.0,1.0],["C",4.0,-2.0]],"poly":["A","B","C"]},"fb":{"pts":[["A",0.0,0.0],["B",4.0,2.0],["C",1.0,-2.0]],"poly":["A","B","C"]}},{"l":2,"qa":"დაამტკიცეთ, რომ $A(1;\\,1)$, $B(3;\\,2)$, $C(7;\\,4)$ წერტილები ერთ წრფეზეა.","qb":"დაამტკიცეთ, რომ $A(0;\\,2)$, $B(2;\\,3)$, $C(6;\\,5)$ წერტილები ერთ წრფეზეა.","fa":{"pts":[["A",1.0,1.0],["B",3.0,2.0],["C",7.0,4.0]],"segs":[["A","C",false]]},"fb":{"pts":[["A",0.0,2.0],["B",2.0,3.0],["C",6.0,5.0]],"segs":[["A","C",false]]}},{"l":2,"qa":"დაამტკიცეთ, რომ $A(1;\\,1)$, $B(4;\\,1)$, $C(4;\\,5)$, $D(1;\\,5)$ წვეროებიანი ოთხკუთხედი მართკუთხედია.","qb":"დაამტკიცეთ, რომ $A(0;\\,0)$, $B(4;\\,2)$, $C(3;\\,4)$, $D(-1;\\,2)$ წვეროებიანი ოთხკუთხედი მართკუთხედია.","fa":{"pts":[["A",1.0,1.0],["B",4.0,1.0],["C",4.0,5.0],["D",1.0,5.0]],"poly":["A","B","C","D"]},"fb":{"pts":[["A",0.0,0.0],["B",4.0,2.0],["C",3.0,4.0],["D",-1.0,2.0]],"poly":["A","B","C","D"]}},{"l":3,"qa":"$\\vec a(k;2;-1)\\perp\\vec b(2;k;3)$. იპოვეთ $k$.","qb":"$\\vec a(k;2;-3)\\perp\\vec b(k;-5;2)$. იპოვეთ $k$."},{"l":3,"qa":"იპოვეთ $\\vec a(3;\\,4)$ ვექტორის მართობული ორი ერთეულოვანი ვექტორი.","qb":"იპოვეთ $\\vec a(5;\\,12)$ ვექტორის მართობული ორი ერთეულოვანი ვექტორი.","fb":{"vecs":[[0.0,0.0,5.0,12.0,"a"],[0.0,0.0,0.9230769230769231,-0.38461538461538464,"e1"],[0.0,0.0,-0.9230769230769231,0.38461538461538464,"e2"]]}}],"pr":[{"l":1,"q":"იპოვეთ $\\vec a(3;\\,4)$ და $\\vec b(-4;\\,3)$ ვექტორების სკალარული ნამრავლი. რას ნიშნავს მიღებული შედეგი?","f":{"vecs":[[0.0,0.0,3.0,4.0,"a"],[0.0,0.0,-4.0,3.0,"b"]]}},{"l":1,"q":"$\\vec a(3;\\,-4)$. იპოვეთ $\\vec a\\cdot\\vec a$ და შეადარეთ $|\\vec a|^2$-ს."},{"l":1,"q":"$|\\vec a|=10$, $|\\vec b|=12$, კუთხე მათ შორის $45^\\circ$. იპოვეთ $\\vec a\\cdot\\vec b$."},{"l":1,"q":"$|\\vec a|=2$, $|\\vec b|=3$, კუთხე მათ შორის $135^\\circ$. იპოვეთ $\\vec a\\cdot\\vec b$."},{"l":2,"q":"იპოვეთ კუთხე $\\vec a(2;\\,2)$ და $\\vec b(-3;\\,0)$ ვექტორებს შორის.","f":{"vecs":[[0.0,0.0,2.0,2.0,"a"],[0.0,0.0,-3.0,0.0,"b"]]}},{"l":2,"q":"$\\vec a(-3;\\,2)$ და $\\vec b(4;\\,5)$ ვექტორებს შორის კუთხე მახვილია, მართი თუ ბლაგვი?","f":{"vecs":[[0.0,0.0,-3.0,2.0,"a"],[0.0,0.0,4.0,5.0,"b"]]}},{"l":2,"q":"იპოვეთ $\\vec b(5;\\,0)$ ვექტორის გეგმილი $\\vec a(3;\\,4)$ ვექტორზე."},{"l":2,"q":"$\\vec a(k;\\,3)$, $\\vec b(2;\\,-4)$ და $\\vec a\\cdot\\vec b=10$. იპოვეთ $k$."},{"l":2,"q":"$|\\vec a|=3$, $|\\vec b|=2$, კუთხე მათ შორის $60^\\circ$. იპოვეთ $\\vec a\\cdot(\\vec a+\\vec b)$."},{"l":2,"q":"$\\vec a(1;\\,-2;\\,2)$ და $\\vec b(2;\\,2;\\,1)$. იპოვეთ $\\vec a\\cdot\\vec b$ და თქვით, მართობულია თუ არა ეს ვექტორები."},{"l":3,"q":"სამკუთხედის წვეროებია $A(0;\\,0;\\,0)$, $B(2;\\,2;\\,1)$, $C(2;\\,-1;\\,2)$. იპოვეთ $\\cos A$."},{"l":3,"q":"იპოვეთ $A(0;\\,0)$, $B(4;\\,0)$, $C(2;\\,2)$ წვეროებიანი სამკუთხედის ყველა კუთხე.","f":{"pts":[["A",0.0,0.0],["B",4.0,0.0],["C",2.0,2.0]],"poly":["A","B","C"]}},{"l":3,"q":"$|\\vec a|=2$, $|\\vec b|=3$, $\\vec a\\cdot\\vec b=1$. იპოვეთ $(2\\vec a-\\vec b)\\cdot(\\vec a+3\\vec b)$."},{"l":3,"q":"$|\\vec a|=2$, $|\\vec b|=3$, კუთხე მათ შორის $60^\\circ$. იპოვეთ $|2\\vec a-\\vec b|$."},{"l":3,"q":"$|\\vec a|=4$, $|\\vec b|=6$, კუთხე მათ შორის $120^\\circ$. იპოვეთ $|\\vec a+\\vec b|$."},{"l":1,"q":"$\\vec a(4;-2)$ ვექტორის პარალელურია: $\\vec b_1(2;-1)$, $\\vec b_2(-8;4)$, $\\vec b_3(1;2)$ ვექტორებიდან რომელი?"},{"l":1,"q":"$\\vec a(1;2)$ ვექტორის მართობულია: $\\vec c_1(2;-1)$, $\\vec c_2(-2;1)$, $\\vec c_3(2;1)$ ვექტორებიდან რომელი?"},{"l":1,"q":"$\\vec a(2;-1;3)\\parallel\\vec b(-4;m;n)$. იპოვეთ $m$ და $n$."},{"l":1,"q":"$\\vec a(2;-1)\\perp\\vec b(-3;m)$. იპოვეთ $m$."},{"l":2,"q":"იპოვეთ $\\vec a(3;\\,4)$ ვექტორის მართობული ორი ვექტორი, რომელთა სიგრძე $10$-ია.","f":{"vecs":[[0.0,0.0,3.0,4.0,"a"],[0.0,0.0,-8.0,6.0,"b1"],[0.0,0.0,8.0,-6.0,"b2"]]}},{"l":2,"q":"$\\vec a(2;m)\\parallel\\vec b(m;8)$. იპოვეთ $m$."},{"l":2,"q":"$\\vec a(m;1)\\perp\\vec b(m;-9)$. იპოვეთ $m$."},{"l":3,"q":"დაამტკიცეთ, რომ $A(0;\\,0)$, $B(6;\\,0)$, $C(4;\\,3)$, $D(1;\\,3)$ წვეროებიანი ოთხკუთხედი ტრაპეციაა.","f":{"pts":[["A",0.0,0.0],["B",6.0,0.0],["C",4.0,3.0],["D",1.0,3.0]],"poly":["A","B","C","D"]}},{"l":3,"q":"$\\vec a(3;-2;6)\\parallel\\vec b(-1;y;z)$. იპოვეთ $y$ და $z$."},{"l":3,"q":"$ABCD$ პარალელოგრამია: $A(0;\\,0)$, $B(3;\\,4)$, $D(4;\\,3)$. იპოვეთ $C$ და დაამტკიცეთ, რომ ის რომბია, რომლის დიაგონალები ერთმანეთის მართობულია.","f":{"pts":[["A",0.0,0.0],["B",3.0,4.0],["C",7.0,7.0],["D",4.0,3.0]],"segs":[["A","C",false],["B","D",false]],"poly":["A","B","C","D"]}}]},"s8":{"ex":[{"l":1,"qa":"იპოვეთ $\\vec a(2;\\,-1;\\,2)$ ვექტორის სიგრძე.","qb":"იპოვეთ $\\vec a(4;\\,-4;\\,7)$ ვექტორის სიგრძე."},{"l":1,"qa":"იპოვეთ მანძილი $A(1;\\,2;\\,3)$ და $B(3;\\,4;\\,4)$ წერტილებს შორის.","qb":"იპოვეთ მანძილი $A(2;\\,1;\\,0)$ და $B(4;\\,5;\\,4)$ წერტილებს შორის."},{"l":1,"qa":"იპოვეთ $\\vec a(1;\\,-2;\\,2)$ და $\\vec b(2;\\,1;\\,-2)$ ვექტორების სკალარული ნამრავლი.","qb":"იპოვეთ $\\vec a(2;\\,-3;\\,1)$ და $\\vec b(4;\\,1;\\,-5)$ ვექტორების სკალარული ნამრავლი."},{"l":2,"qa":"იპოვეთ $\\cos\\varphi$ $\\vec a(1;\\,2;\\,2)$ და $\\vec b(3;\\,0;\\,4)$ ვექტორებს შორის.","qb":"იპოვეთ $\\cos\\varphi$ $\\vec a(2;\\,3;\\,6)$ და $\\vec b(0;\\,3;\\,4)$ ვექტორებს შორის."},{"l":2,"qa":"$\\vec a(2;1;-1)\\perp\\vec b(1;x;3)$. იპოვეთ $x$.","qb":"$\\vec a(1;x;2)\\perp\\vec b(4;2;-3)$. იპოვეთ $x$."},{"l":3,"qa":"მართკუთხა პარალელეპიპედში $A(0;0;0)$, $B(3;0;0)$, $D(0;4;0)$, $A_1(0;0;12)$. იპოვეთ $AC_1$ დიაგონალის სიგრძე და $\\cos$ კუთხისა $\\overrightarrow{AC_1}$-სა და $\\overrightarrow{AB}$-ს შორის.","qb":"მართკუთხა პარალელეპიპედში $A(0;0;0)$, $B(2;0;0)$, $D(0;3;0)$, $A_1(0;0;6)$. იპოვეთ $AC_1$ დიაგონალის სიგრძე და $\\cos$ კუთხისა $\\overrightarrow{AC_1}$-სა და $\\overrightarrow{AB}$-ს შორის."},{"l":3,"qa":"$Oz$ ღერძზე იპოვეთ წერტილი, რომელიც $A(1;\\,0;\\,2)$ და $B(0;\\,3;\\,1)$ წერტილებიდან ერთნაირად არის დაშორებული.","qb":"$Oz$ ღერძზე იპოვეთ წერტილი, რომელიც $A(2;\\,1;\\,0)$ და $B(0;\\,3;\\,4)$ წერტილებიდან ერთნაირად არის დაშორებული."}],"pr":[{"l":1,"q":"$\\vec a(1;\\,2;\\,3)$, $\\vec b(2;\\,0;\\,-1)$. იპოვეთ $\\vec a+\\vec b$ და $\\vec a-\\vec b$."},{"l":1,"q":"იპოვეთ $AB$ მონაკვეთის შუაწერტილი, თუ $A(2;\\,-4;\\,6)$, $B(-2;\\,0;\\,2)$."},{"l":1,"q":"იპოვეთ $AB$ მონაკვეთის შუაწერტილი, თუ $A(-1;\\,3;\\,2)$, $B(5;\\,-1;\\,4)$."},{"l":1,"q":"$A(1;\\,2;\\,3)$, $B(-1;\\,4;\\,7)$. იპოვეთ $\\overrightarrow{AB}$ და $|\\overrightarrow{AB}|$."},{"l":2,"q":"$\\vec a(1;\\,-1;\\,2)$, $\\vec b(0;\\,2;\\,-1)$. იპოვეთ $2\\vec a-3\\vec b$."},{"l":2,"q":"იპოვეთ $\\vec a(1;\\,4;\\,8)$ ვექტორის მიმართულების ერთეულოვანი ვექტორი."},{"l":2,"q":"იპოვეთ $A(1;\\,0;\\,0)$, $B(0;\\,1;\\,0)$, $C(0;\\,0;\\,1)$ წვეროებიანი სამკუთხედის პერიმეტრი. რა სახის სამკუთხედია ის?"},{"l":2,"q":"$\\vec a(1;-2;3)\\parallel\\vec b(-2;m;n)$. იპოვეთ $m$ და $n$."},{"l":3,"q":"$ABCDA_1B_1C_1D_1$ ერთეულოვანი კუბია: $A(0;0;0)$, $B(1;0;0)$, $D(0;1;0)$, $A_1(0;0;1)$. იპოვეთ კუთხე $AC$ და $AB_1$ წახნაგების დიაგონალებს შორის."},{"l":3,"q":"$A(1;\\,2;\\,3)$, $B(3;\\,5;\\,7)$, $C(5;8;z)$ ერთ წრფეზეა. იპოვეთ $z$."}]},"s9":{"ex":[{"l":1,"qa":"იპოვეთ $A(0;\\,0)$, $B(4;\\,1)$, $C(1;\\,3)$ წვეროებიანი სამკუთხედის ფართობი.","qb":"იპოვეთ $A(0;\\,0)$, $B(5;\\,1)$, $C(2;\\,4)$ წვეროებიანი სამკუთხედის ფართობი.","fa":{"pts":[["A",0.0,0.0],["B",4.0,1.0],["C",1.0,3.0]],"poly":["A","B","C"]},"fb":{"pts":[["A",0.0,0.0],["B",5.0,1.0],["C",2.0,4.0]],"poly":["A","B","C"]}},{"l":2,"qa":"დაამტკიცეთ, რომ $A(0;\\,1)$, $B(6;\\,9)$, $C(-8;\\,7)$ წვეროებიანი სამკუთხედი მართკუთხაა, და იპოვეთ მისი ფართობი.","qb":"დაამტკიცეთ, რომ $A(1;\\,2)$, $B(4;\\,6)$, $C(-3;\\,5)$ წვეროებიანი სამკუთხედი მართკუთხაა, და იპოვეთ მისი ფართობი.","fa":{"pts":[["A",0.0,1.0],["B",6.0,9.0],["C",-8.0,7.0]],"poly":["A","B","C"]},"fb":{"pts":[["A",1.0,2.0],["B",4.0,6.0],["C",-3.0,5.0]],"poly":["A","B","C"]}},{"l":2,"qa":"$ABCD$ პარალელოგრამია, $A(1;\\,1)$, $B(5;\\,2)$, $C(6;\\,5)$. იპოვეთ $D$ და პარალელოგრამის ფართობი.","qb":"$ABCD$ პარალელოგრამია, $A(0;\\,0)$, $B(4;\\,1)$, $C(7;\\,5)$. იპოვეთ $D$ და პარალელოგრამის ფართობი.","fa":{"pts":[["A",1.0,1.0],["B",5.0,2.0],["C",6.0,5.0],["D",2.0,4.0]],"poly":["A","B","C","D"]},"fb":{"pts":[["A",0.0,0.0],["B",4.0,1.0],["C",7.0,5.0],["D",3.0,4.0]],"poly":["A","B","C","D"]}},{"l":2,"qa":"იპოვეთ $\\angle ABC$, თუ $A(4;1)$, $B(1;1)$, $C(2;2)$.","qb":"იპოვეთ $\\angle ABC$, თუ $A(5;\\,1)$, $B(2;\\,1)$, $C(0;\\,3)$.","fa":{"pts":[["A",4.0,1.0],["B",1.0,1.0],["C",2.0,2.0]],"poly":["A","B","C"]},"fb":{"pts":[["A",5.0,1.0],["B",2.0,1.0],["C",0.0,3.0]],"poly":["A","B","C"]}},{"l":2,"qa":"დაამტკიცეთ, რომ $A(1;\\,-1)$, $B(4;\\,2)$, $C(10;\\,8)$ ერთ წრფეზეა და იპოვეთ $AB:BC$.","qb":"დაამტკიცეთ, რომ $A(0;\\,2)$, $B(3;\\,5)$, $C(8;\\,10)$ ერთ წრფეზეა და იპოვეთ $AB:BC$.","fa":{"pts":[["A",1.0,-1.0],["B",4.0,2.0],["C",10.0,8.0]],"segs":[["A","C",false]]},"fb":{"pts":[["A",0.0,2.0],["B",3.0,5.0],["C",8.0,10.0]],"segs":[["A","C",false]]}},{"l":3,"qa":"$Ox$ ღერძზე იპოვეთ ისეთი $D$ წერტილი, რომ $AD\\perp BD$, თუ $A(0;\\,2)$, $B(4;\\,-6)$.","qb":"$Ox$ ღერძზე იპოვეთ ისეთი $D$ წერტილი, რომ $AD\\perp BD$, თუ $A(0;\\,2)$, $B(8;\\,6)$.","fa":{"pts":[["A",0.0,2.0],["B",4.0,-6.0],["D",6.0,0.0],["D′",-2.0,0.0]],"segs":[["A","D",false],["B","D",false]]},"fb":{"pts":[["A",0.0,2.0],["B",8.0,6.0],["D",2.0,0.0],["D′",6.0,0.0]],"segs":[["A","D",false],["B","D",false]]}},{"l":3,"qa":"დაამტკიცეთ, რომ $A(0;\\,0)$, $B(4;\\,0)$, $C(5;\\,3)$, $D(1;\\,3)$ წვეროებიანი ოთხკუთხედი პარალელოგრამია და იპოვეთ მისი დიაგონალების სიგრძეები და მახვილი კუთხის კოსინუსი.","qb":"დაამტკიცეთ, რომ $A(0;\\,0)$, $B(6;\\,0)$, $C(7;\\,4)$, $D(1;\\,4)$ წვეროებიანი ოთხკუთხედი პარალელოგრამია და იპოვეთ მისი დიაგონალების სიგრძეები.","fa":{"pts":[["A",0.0,0.0],["B",4.0,0.0],["C",5.0,3.0],["D",1.0,3.0]],"segs":[["A","C",false],["B","D",false]],"poly":["A","B","C","D"]},"fb":{"pts":[["A",0.0,0.0],["B",6.0,0.0],["C",7.0,4.0],["D",1.0,4.0]],"segs":[["A","C",false],["B","D",false]],"poly":["A","B","C","D"]}}],"pr":[{"l":1,"q":"$A(2;\\,-1)$, $B(-2;\\,2)$. იპოვეთ $|\\overrightarrow{AB}|$ და $AB$-ს შუაწერტილი.","f":{"pts":[["A",2.0,-1.0],["B",-2.0,2.0]],"segs":[["A","B",true]]}},{"l":2,"q":"სამკუთხედის წვეროებია $A(0;\\,0)$, $B(6;\\,0)$, $C(0;\\,8)$. იპოვეთ გვერდების სიგრძეები, ფართობი და $BC$ გვერდზე გავლებული მედიანა.","f":{"pts":[["A",0.0,0.0],["B",6.0,0.0],["C",0.0,8.0],["D",3.0,4.0]],"segs":[["A","D",false]],"poly":["A","B","C"]}},{"l":2,"q":"დაშალეთ $\\vec a(5;\\,-1)$ ვექტორი $\\vec b(1;\\,1)$ და $\\vec c(2;\\,-1)$ ვექტორების მიმართ."},{"l":2,"q":"$A(-1;\\,2)$, $B(3;\\,5)$. იპოვეთ $\\overrightarrow{AB}$-ს მართობული ერთეულოვანი ვექტორები.","f":{"pts":[["A",-1.0,2.0],["B",3.0,5.0]],"segs":[["A","B",true]]}},{"l":2,"q":"$\\vec a(1;3)$, $\\vec b(2;-1)$. იპოვეთ $k$ ისე, რომ $(\\vec a+k\\vec b)\\perp\\vec a$."},{"l":3,"q":"იპოვეთ $C(1;\\,7)$ წვეროდან $AB$ გვერდზე დაშვებული სიმაღლის სიგრძე, თუ $A(0;\\,0)$, $B(4;\\,3)$.","f":{"pts":[["A",0.0,0.0],["B",4.0,3.0],["C",1.0,7.0]],"poly":["A","B","C"]}},{"l":3,"q":"$\\vec a(2;k)$ და $\\vec b(1;1)$ ვექტორებს შორის კუთხე $45^\\circ$-ია. იპოვეთ $k$."},{"l":3,"q":"სივრცეში $A(0;\\,0;\\,0)$, $B(2;\\,2;\\,1)$, $C(2;\\,-1;\\,-2)$. იპოვეთ სამკუთხედის გვერდები და განსაზღვრეთ მისი სახე."},{"l":3,"q":"$A(-2;\\,0)$, $B(4;\\,0)$. იპოვეთ $C$ წერტილი, რომლისთვისაც $\\overrightarrow{CA}\\perp\\overrightarrow{CB}$ და $CA=CB$.","f":{"pts":[["A",-2.0,0.0],["B",4.0,0.0],["C",1.0,3.0],["C′",1.0,-3.0]],"poly":["A","B","C"]}},{"l":3,"q":"$A(0;\\,0)$, $B(6;\\,0)$, $C(3;\\,3)$. იპოვეთ $\\overrightarrow{AB}\\cdot\\overrightarrow{AC}$ და $\\angle A$.","f":{"pts":[["A",0.0,0.0],["B",6.0,0.0],["C",3.0,3.0]],"poly":["A","B","C"]}}]}};</script>
+<script>
+(function () {
+'use strict';
+const NS = 'http://www.w3.org/2000/svg';
+const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MJ = { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }] };
+window.__typeset = function (el) { if (window.renderMathInElement) { try { window.renderMathInElement(el, MJ); } catch (e) {} } };
+const typeset = window.__typeset;
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+function mk(tag, attrs, parent) { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); if (parent) parent.appendChild(el); return el; }
+function fmt(n) { n = Math.abs(n) < 1e-9 ? 0 : n; const r = +n.toFixed(2); return String(r); }
+function V(x, y) { return '(' + fmt(x) + '; ' + fmt(y) + ')'; }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function el(html, cls) { const d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = html; return d; }
+
+// ---------------------------------------------------------------- state / progress
+let STATE = { visited: [], quiz: {} };
+try { const s = localStorage.getItem('vecBook2'); if (s) STATE = Object.assign(STATE, JSON.parse(s)); } catch (e) {}
+function save() { try { localStorage.setItem('vecBook2', JSON.stringify(STATE)); } catch (e) {} }
+const SECTIONS = $$('details.sec');
+function updateProgress() {
+  const n = STATE.visited.filter(v => SECTIONS.some(s => s.id === v)).length, t = SECTIONS.length;
+  $('#progBar').style.width = (100 * n / t) + '%';
+  $('#progTxt').textContent = n + ' / ' + t + ' თავი';
+  SECTIONS.forEach(sec => {
+    const v = STATE.visited.includes(sec.id);
+    $('.done', sec).classList.toggle('hidden', !v);
+    const tl = $('.toc-link[data-s="' + sec.id + '"]');
+    if (tl) { tl.classList.toggle('visited', v); }
+  });
+}
+function markVisited(id) { if (!STATE.visited.includes(id)) { STATE.visited.push(id); save(); updateProgress(); } }
+
+// ---------------------------------------------------------------- Plane helper
+function Plane(host, o) {
+  o = o || {};
+  const w = o.w || 560, h = o.h || 380, u = o.u || 40, xr = o.xr || 6, yr = o.yr || 4;
+  const svg = mk('svg', { viewBox: '0 0 ' + w + ' ' + h, class: 'w-full select-none rounded-xl bg-white border border-slate-200' });
+  host.appendChild(svg);
+  const ox = w / 2, oy = h / 2;
+  const P = { svg: svg, u: u, ox: ox, oy: oy, snap: true, markers: {} };
+  P.X = x => ox + u * x; P.Y = y => oy - u * y;
+  const defs = mk('defs', {}, svg);
+  for (let i = -xr; i <= xr; i++) mk('line', { x1: P.X(i), y1: 0, x2: P.X(i), y2: h, stroke: i ? '#e2e8f0' : '#94a3b8', 'stroke-width': i ? 1 : 1.5 }, svg);
+  for (let j = -yr; j <= yr; j++) mk('line', { x1: 0, y1: P.Y(j), x2: w, y2: P.Y(j), stroke: j ? '#e2e8f0' : '#94a3b8', 'stroke-width': j ? 1 : 1.5 }, svg);
+  for (let i = -xr; i <= xr; i++) if (i) mk('text', { x: P.X(i) - 3, y: oy + 14, fill: '#94a3b8', 'font-size': 10 }, svg).textContent = i;
+  for (let j = -yr; j <= yr; j++) if (j) mk('text', { x: ox + 4, y: P.Y(j) + 4, fill: '#94a3b8', 'font-size': 10 }, svg).textContent = j;
+  P.marker = function (color) {
+    if (!P.markers[color]) {
+      const id = 'mk' + Math.random().toString(36).slice(2, 8);
+      const m = mk('marker', { id: id, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6.5, markerHeight: 6.5, orient: 'auto' }, defs);
+      mk('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: color }, m);
+      P.markers[color] = 'url(#' + id + ')';
+    }
+    return P.markers[color];
+  };
+  P.arrow = function (color, width, dash) {
+    const a = { stroke: color, 'stroke-width': width || 4, 'marker-end': P.marker(color) };
+    if (dash) a['stroke-dasharray'] = dash;
+    const l = mk('line', a, svg); return l;
+  };
+  P.set = function (l, x1, y1, x2, y2) { l.setAttribute('x1', P.X(x1)); l.setAttribute('y1', P.Y(y1)); l.setAttribute('x2', P.X(x2)); l.setAttribute('y2', P.Y(y2)); };
+  P.text = function (txt, color, size) { const t = mk('text', { fill: color || '#334155', 'font-weight': 'bold', 'font-size': size || 14 }, svg); t.textContent = txt; return t; };
+  P.at = function (t, x, y, dx, dy) { t.setAttribute('x', P.X(x) + (dx || 0)); t.setAttribute('y', P.Y(y) + (dy || 0)); };
+  P.handle = function (x, y, color, cb) {
+    const H = { x: x, y: y };
+    const c = mk('circle', { r: 13, fill: 'white', stroke: color, 'stroke-width': 3, style: 'cursor:grab;touch-action:none' }, svg);
+    const place = () => { c.setAttribute('cx', P.X(H.x)); c.setAttribute('cy', P.Y(H.y)); };
+    H.set = (nx, ny) => { H.x = nx; H.y = ny; place(); };
+    place();
+    let drag = false;
+    const toXY = e => {
+      const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      const m = svg.getScreenCTM(); const p = m ? pt.matrixTransform(m.inverse()) : { x: ox, y: oy };
+      return [(p.x - ox) / u, (oy - p.y) / u];
+    };
+    c.addEventListener('pointerdown', e => { drag = true; try { c.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
+    c.addEventListener('pointermove', e => {
+      if (!drag) return;
+      let p = toXY(e), nx = p[0], ny = p[1];
+      if (P.snap) { nx = Math.round(nx); ny = Math.round(ny); }
+      nx = clamp(nx, -xr + 0.4, xr - 0.4); ny = clamp(ny, -yr + 0.4, yr - 0.4);
+      H.set(nx, ny); if (cb) cb(H);
+    });
+    const end = () => { drag = false; };
+    c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+    H.el = c; return H;
+  };
+  return P;
+}
+function panel(host, html, cls) { const d = el(html, cls || 'grid sm:grid-cols-2 gap-2 mt-3 text-sm'); host.appendChild(d); return d; }
+function chk(label, checked, cb, color) {
+  const l = document.createElement('label'); l.className = 'flex items-center gap-1.5 font-semibold text-sm ' + (color || 'text-slate-700');
+  const i = document.createElement('input'); i.type = 'checkbox'; i.checked = !!checked; i.addEventListener('change', () => cb(i.checked));
+  l.appendChild(i); l.appendChild(document.createTextNode(' ' + label)); return l;
+}
+function toolbar(host) { const d = document.createElement('div'); d.className = 'flex flex-wrap items-center gap-2 mt-2'; host.appendChild(d); return d; }
+function btn(txt, cls, cb) { const b = document.createElement('button'); b.textContent = txt; b.className = 'px-3 py-1.5 rounded-lg text-sm font-bold transition ' + cls; b.addEventListener('click', cb); return b; }
+
+// ---------------------------------------------------------------- widgets
+const BUILD = {};
+
+BUILD.coords = function (host) {
+  const P = Plane(host);
+  const legs = mk('polyline', { fill: 'none', stroke: '#94a3b8', 'stroke-width': 2, 'stroke-dasharray': '6,5' }, P.svg);
+  const ab = P.arrow('#0f766e', 4);
+  const mpt = mk('circle', { r: 5, fill: '#f59e0b' }, P.svg);
+  const tA = P.text('A', '#1d4ed8', 16), tB = P.text('B', '#1d4ed8', 16), tM = P.text('M', '#b45309', 14), tdx = P.text('', '#0f766e', 12), tdy = P.text('', '#0f766e', 12);
+  const out = panel(host, '<div class="p-2.5 rounded-xl bg-white border border-teal-200"><div id="cA" class="font-semibold"></div><div id="cB" class="font-semibold"></div></div><div class="p-2.5 rounded-xl bg-white border border-teal-200"><div id="cAB" class="font-bold text-teal-900"></div><div id="cL" class="text-slate-700"></div><div id="cM" class="text-amber-800"></div></div>');
+  const A = P.handle(-2, 1, '#1d4ed8', upd), B = P.handle(2, 4, '#1d4ed8', upd);
+  const tg = toolbar(host); tg.appendChild(chk('მთელი კოორდინატები', true, v => { P.snap = v; }));
+  function upd() {
+    const dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy);
+    P.set(ab, A.x, A.y, B.x, B.y);
+    legs.setAttribute('points', P.X(A.x) + ',' + P.Y(A.y) + ' ' + P.X(B.x) + ',' + P.Y(A.y) + ' ' + P.X(B.x) + ',' + P.Y(B.y));
+    const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+    mpt.setAttribute('cx', P.X(mx)); mpt.setAttribute('cy', P.Y(my));
+    P.at(tA, A.x, A.y, -22, 20); P.at(tB, B.x, B.y, 16, -12); P.at(tM, mx, my, 8, -8);
+    tdx.textContent = 'x₂−x₁ = ' + fmt(dx); P.at(tdx, (A.x + B.x) / 2, A.y, -30, dy >= 0 ? 16 : -8);
+    tdy.textContent = 'y₂−y₁ = ' + fmt(dy); P.at(tdy, B.x, (A.y + B.y) / 2, 8, 4);
+    $('#cA', out).textContent = 'A' + V(A.x, A.y); $('#cB', out).textContent = 'B' + V(B.x, B.y);
+    $('#cAB', out).textContent = 'AB = ' + V(dx, dy);
+    $('#cL', out).textContent = '|AB| = √(' + fmt(dx) + '² + ' + fmt(dy) + '²) = ' + fmt(L);
+    $('#cM', out).textContent = 'შუაწერტილი M' + V(mx, my);
+  }
+  upd();
+};
+
+BUILD.ops = function (host) {
+  const P = Plane(host);
+  let lam = 2;
+  const par = mk('path', { fill: 'rgba(168,85,247,0.08)', stroke: '#a855f7', 'stroke-width': 1.5, 'stroke-dasharray': '6,5', d: '' }, P.svg);
+  const la = P.arrow('#ea580c', 3.5), sm = P.arrow('#7e22ce', 4), df = P.arrow('#be123c', 4);
+  const aA = P.arrow('#1d4ed8', 4.5), aB = P.arrow('#15803d', 4.5);
+  const out = panel(host, '<div class="p-2.5 rounded-xl bg-white border border-purple-200"><div id="oA" class="font-semibold text-blue-800"></div><div id="oB" class="font-semibold text-green-800"></div></div><div class="p-2.5 rounded-xl bg-white border border-purple-200"><div id="oS" class="text-purple-900 font-semibold"></div><div id="oD" class="text-rose-800 font-semibold"></div><div id="oL" class="text-orange-800 font-semibold"></div></div>');
+  const A = P.handle(3, 1, '#1d4ed8', upd), B = P.handle(1, 3, '#15803d', upd);
+  const tg = toolbar(host); const show = { s: true, d: false, l: false };
+  tg.appendChild(chk('a + b', true, v => { show.s = v; upd(); }, 'text-purple-800'));
+  tg.appendChild(chk('a − b', false, v => { show.d = v; upd(); }, 'text-rose-800'));
+  tg.appendChild(chk('λ·a', false, v => { show.l = v; upd(); }, 'text-orange-800'));
+  const lab = document.createElement('label'); lab.className = 'flex items-center gap-2 text-sm font-semibold text-orange-800';
+  lab.innerHTML = 'λ = <input type="range" min="-3" max="3" step="0.5" value="2" class="w-32"><b class="w-8">2</b>';
+  const rg = $('input', lab), lv = $('b', lab);
+  rg.addEventListener('input', () => { lam = +rg.value; lv.textContent = lam; upd(); });
+  tg.appendChild(lab); tg.appendChild(chk('მთელი კოორდინატები', true, v => { P.snap = v; }));
+  function upd() {
+    P.set(aA, 0, 0, A.x, A.y); P.set(aB, 0, 0, B.x, B.y);
+    const sx = A.x + B.x, sy = A.y + B.y;
+    P.set(sm, 0, 0, sx, sy); sm.style.display = show.s ? '' : 'none';
+    par.setAttribute('d', 'M ' + P.X(0) + ' ' + P.Y(0) + ' L ' + P.X(A.x) + ' ' + P.Y(A.y) + ' L ' + P.X(sx) + ' ' + P.Y(sy) + ' L ' + P.X(B.x) + ' ' + P.Y(B.y) + ' Z'); par.style.display = show.s ? '' : 'none';
+    P.set(df, B.x, B.y, A.x, A.y); df.style.display = show.d ? '' : 'none';
+    P.set(la, 0, 0, lam * A.x, lam * A.y); la.style.display = show.l ? '' : 'none';
+    $('#oA', out).textContent = 'a' + V(A.x, A.y); $('#oB', out).textContent = 'b' + V(B.x, B.y);
+    $('#oS', out).textContent = 'a + b = ' + V(sx, sy); $('#oD', out).textContent = 'a − b = ' + V(A.x - B.x, A.y - B.y);
+    $('#oL', out).textContent = 'λa = ' + V(lam * A.x, lam * A.y) + ' (λ = ' + lam + ')';
+  }
+  upd();
+};
+
+BUILD.decomp = function (host) {
+  const P = Plane(host, { xr: 7, yr: 5 });
+  const b = [1, 2], c = [2, -1], T = [4, 3];
+  let lam = 0, mu = 0;
+  const tg = mk('line', { stroke: '#7e22ce', 'stroke-width': 4, 'stroke-dasharray': '8,6', 'marker-end': P.marker('#7e22ce') }, P.svg); P.set(tg, 0, 0, T[0], T[1]);
+  const tT = P.text('მიზანი a(4; 3)', '#7e22ce', 13); P.at(tT, T[0], T[1], 8, -8);
+  const lb = P.arrow('#15803d', 3.5), mc = P.arrow('#ea580c', 3.5), res = P.arrow('#1d4ed8', 5);
+  const bb = P.arrow('#86efac', 2.5, '4,4'), cc = P.arrow('#fdba74', 2.5, '4,4'); P.set(bb, 0, 0, b[0], b[1]); P.set(cc, 0, 0, c[0], c[1]);
+  const tb = P.text('b', '#15803d', 14), tc = P.text('c', '#ea580c', 14); P.at(tb, b[0], b[1], 8, -6); P.at(tc, c[0], c[1], 8, 14);
+  const wrap = document.createElement('div'); wrap.className = 'grid sm:grid-cols-2 gap-3 mt-3'; host.appendChild(wrap);
+  wrap.innerHTML = '<label class="p-2.5 rounded-xl bg-white border border-green-200 text-sm font-semibold text-green-900">λ = <b id="dl">0</b><input id="sl" type="range" min="-3" max="3" step="0.5" value="0" class="w-full"></label><label class="p-2.5 rounded-xl bg-white border border-orange-200 text-sm font-semibold text-orange-900">μ = <b id="dm">0</b><input id="sm" type="range" min="-3" max="3" step="0.5" value="0" class="w-full"></label>';
+  const msg = el('', 'mt-2 p-3 rounded-xl bg-white border border-slate-200 text-sm font-semibold'); host.appendChild(msg);
+  const tb2 = toolbar(host);
+  const hint = el('', 'hidden mt-2 p-3 rounded-xl bg-amber-50 border border-amber-300 text-sm');
+  hint.innerHTML = 'კოორდინატებით: $\\lambda+2\\mu=4$ და $2\\lambda-\\mu=3$. ამოხსნა: $\\lambda=2$, $\\mu=1$.'; 
+  tb2.appendChild(btn('მინიშნება', 'bg-amber-100 hover:bg-amber-200 text-amber-900', () => { hint.classList.toggle('hidden'); typeset(hint); }));
+  host.appendChild(hint);
+  function upd() {
+    lam = +$('#sl', wrap).value; mu = +$('#sm', wrap).value;
+    $('#dl', wrap).textContent = lam; $('#dm', wrap).textContent = mu;
+    P.set(lb, 0, 0, lam * b[0], lam * b[1]); P.set(mc, lam * b[0], lam * b[1], lam * b[0] + mu * c[0], lam * b[1] + mu * c[1]);
+    const rx = lam * b[0] + mu * c[0], ry = lam * b[1] + mu * c[1];
+    P.set(res, 0, 0, rx, ry);
+    const ok = Math.abs(rx - T[0]) < 1e-6 && Math.abs(ry - T[1]) < 1e-6;
+    msg.className = 'mt-2 p-3 rounded-xl border text-sm font-semibold ' + (ok ? 'bg-emerald-50 border-emerald-400 text-emerald-900' : 'bg-white border-slate-200 text-slate-800');
+    msg.textContent = 'λb + μc = ' + V(rx, ry) + (ok ? '  ✓ მიზანს მიაღწიე: a = 2b + c' : '  → სცადე კიდევ');
+  }
+  wrap.addEventListener('input', upd); upd();
+};
+
+BUILD.geo = function (host) {
+  const P = Plane(host, { xr: 7, yr: 4 });
+  let mode = 'cent';
+  const poly = mk('polygon', { fill: 'rgba(244,63,94,0.08)', stroke: '#e11d48', 'stroke-width': 2.5, points: '' }, P.svg);
+  const L1 = mk('line', { stroke: '#f59e0b', 'stroke-width': 2, 'stroke-dasharray': '6,4' }, P.svg), L2 = mk('line', { stroke: '#f59e0b', 'stroke-width': 2, 'stroke-dasharray': '6,4' }, P.svg), L3 = mk('line', { stroke: '#f59e0b', 'stroke-width': 2, 'stroke-dasharray': '6,4' }, P.svg);
+  const D1 = mk('line', { stroke: '#7e22ce', 'stroke-width': 2, 'stroke-dasharray': '6,4' }, P.svg), D2 = mk('line', { stroke: '#7e22ce', 'stroke-width': 2, 'stroke-dasharray': '6,4' }, P.svg);
+  const G = mk('circle', { r: 6, fill: '#16a34a' }, P.svg), Dp = mk('circle', { r: 6, fill: '#e11d48' }, P.svg);
+  const tl = ['A', 'B', 'C'].map(n => P.text(n, '#9f1239', 16)), tG = P.text('G', '#15803d', 15), tD = P.text('D', '#e11d48', 15);
+  const out = panel(host, '<div class="p-2.5 rounded-xl bg-white border border-rose-200 sm:col-span-2"><div id="gA" class="font-semibold"></div><div id="gR" class="font-bold text-rose-900"></div><div id="gR2" class="text-slate-700"></div></div>');
+  const A = P.handle(-4, -2, '#e11d48', upd), B = P.handle(4, -1, '#e11d48', upd), C = P.handle(0, 3, '#e11d48', upd);
+  const tg = toolbar(host);
+  const bC = btn('ცენტროიდი', 'bg-green-600 text-white', () => { mode = 'cent'; setB(); upd(); });
+  const bP = btn('პარალელოგრამი', 'bg-rose-100 text-rose-900', () => { mode = 'par'; setB(); upd(); });
+  tg.appendChild(bC); tg.appendChild(bP); tg.appendChild(chk('მთელი კოორდინატები', true, v => { P.snap = v; }));
+  function setB() { bC.className = 'px-3 py-1.5 rounded-lg text-sm font-bold transition ' + (mode === 'cent' ? 'bg-green-600 text-white' : 'bg-green-100 text-green-900'); bP.className = 'px-3 py-1.5 rounded-lg text-sm font-bold transition ' + (mode === 'par' ? 'bg-rose-600 text-white' : 'bg-rose-100 text-rose-900'); }
+  const sl = (l, p, q) => { l.setAttribute('x1', P.X(p[0])); l.setAttribute('y1', P.Y(p[1])); l.setAttribute('x2', P.X(q[0])); l.setAttribute('y2', P.Y(q[1])); };
+  function upd() {
+    const a = [A.x, A.y], b = [B.x, B.y], c = [C.x, C.y];
+    [A, B, C].forEach((h, i) => P.at(tl[i], h.x, h.y, 14, -12));
+    $('#gA', out).textContent = 'A' + V(a[0], a[1]) + '  B' + V(b[0], b[1]) + '  C' + V(c[0], c[1]);
+    if (mode === 'cent') {
+      poly.setAttribute('points', [a, b, c].map(p => P.X(p[0]) + ',' + P.Y(p[1])).join(' '));
+      const mab = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], mbc = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2], mca = [(c[0] + a[0]) / 2, (c[1] + a[1]) / 2];
+      sl(L1, a, mbc); sl(L2, b, mca); sl(L3, c, mab); [L1, L2, L3].forEach(l => l.style.display = ''); D1.style.display = D2.style.display = 'none';
+      const g = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3];
+      G.style.display = ''; Dp.style.display = 'none'; tD.style.display = 'none'; tG.style.display = '';
+      G.setAttribute('cx', P.X(g[0])); G.setAttribute('cy', P.Y(g[1])); P.at(tG, g[0], g[1], 8, -8);
+      $('#gR', out).textContent = 'G = ((' + fmt(a[0]) + '+' + fmt(b[0]) + '+' + fmt(c[0]) + ')/3 ; (' + fmt(a[1]) + '+' + fmt(b[1]) + '+' + fmt(c[1]) + ')/3) = ' + V(g[0], g[1]);
+      $('#gR2', out).textContent = 'მედიანები G წერტილში იკვეთება და ყოველი მათგანი 2:1 შეფარდებით იყოფა.';
+    } else {
+      const d = [a[0] + c[0] - b[0], a[1] + c[1] - b[1]];
+      poly.setAttribute('points', [a, b, c, d].map(p => P.X(p[0]) + ',' + P.Y(p[1])).join(' '));
+      [L1, L2, L3].forEach(l => l.style.display = 'none'); D1.style.display = D2.style.display = '';
+      sl(D1, a, c); sl(D2, b, d);
+      const o = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2];
+      G.style.display = ''; G.setAttribute('cx', P.X(o[0])); G.setAttribute('cy', P.Y(o[1])); tG.style.display = ''; tG.textContent = 'O'; P.at(tG, o[0], o[1], 8, -8);
+      Dp.style.display = ''; Dp.setAttribute('cx', P.X(d[0])); Dp.setAttribute('cy', P.Y(d[1])); tD.style.display = ''; P.at(tD, d[0], d[1], 12, -10);
+      $('#gR', out).textContent = 'AB = DC  ⇒  D = A + C − B = ' + V(d[0], d[1]);
+      $('#gR2', out).textContent = 'დიაგონალების გადაკვეთა O' + V(o[0], o[1]) + ' ორივე დიაგონალის შუაწერტილია.';
+    }
+    if (mode === 'cent') tG.textContent = 'G';
+  }
+  setB(); upd();
+};
+
+BUILD.dot = function (host) {
+  const svg = mk('svg', { viewBox: '0 0 340 200', class: 'w-full max-w-lg mx-auto rounded-xl bg-white border border-slate-200' }, host);
+  const defs = mk('defs', {}, svg);
+  [['da', '#1d4ed8'], ['db', '#15803d']].forEach(m => { const mm = mk('marker', { id: m[0], viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' }, defs); mk('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: m[1] }, mm); });
+  mk('line', { x1: 120, y1: 170, x2: 280, y2: 170, stroke: '#1d4ed8', 'stroke-width': 4, 'marker-end': 'url(#da)' }, svg);
+  const dash = mk('line', { stroke: '#94a3b8', 'stroke-width': 2, 'stroke-dasharray': '6,5' }, svg);
+  const proj = mk('line', { y1: 184, y2: 184, x1: 120, stroke: '#c2410c', 'stroke-width': 5 }, svg);
+  const right = mk('polyline', { fill: 'none', stroke: '#64748b', 'stroke-width': 1.8 }, svg);
+  const lb = mk('line', { x1: 120, y1: 170, stroke: '#15803d', 'stroke-width': 4, 'marker-end': 'url(#db)' }, svg);
+  const arc = mk('path', { fill: 'none', stroke: '#7e22ce', 'stroke-width': 2.5, d: '' }, svg);
+  const tphi = mk('text', { fill: '#7e22ce', 'font-weight': 'bold', 'font-size': 17 }, svg); tphi.textContent = 'φ';
+  mk('text', { x: 284, y: 176, fill: '#1d4ed8', 'font-weight': 'bold', 'font-size': 17 }, svg).textContent = 'a';
+  const tb = mk('text', { fill: '#15803d', 'font-weight': 'bold', 'font-size': 17 }, svg); tb.textContent = 'b';
+  mk('text', { x: 20, y: 197, fill: '#c2410c', 'font-weight': 'bold', 'font-size': 12 }, svg).textContent = 'გეგმილი pr b';
+  const ctl = el('<label class="flex items-center gap-2 text-sm font-semibold"><span>φ</span><input type="range" min="0" max="180" value="40" class="flex-1"><b class="w-12 text-right text-indigo-800">40°</b></label><div class="mt-2 text-sm space-y-1"><div>$|\\vec a|=5,\\ |\\vec b|=3{,}5\\ \\Rightarrow\\ \\cos\\varphi=$ <b class="cs"></b></div><div>$\\vec a\\cdot\\vec b=5\\cdot3{,}5\\cdot\\cos\\varphi=$ <b class="vl text-indigo-900"></b></div><div class="chip inline-block px-3 py-1 rounded-full border-2 font-bold"></div></div>', 'max-w-lg mx-auto mt-3');
+  host.appendChild(ctl); typeset(ctl);
+  const rg = $('input', ctl);
+  function upd() {
+    const deg = +rg.value, phi = deg * Math.PI / 180, B = 112, bx = 120 + B * Math.cos(phi), by = 170 - B * Math.sin(phi);
+    lb.setAttribute('x2', bx); lb.setAttribute('y2', by);
+    dash.setAttribute('x1', bx); dash.setAttribute('y1', by); dash.setAttribute('x2', bx); dash.setAttribute('y2', 170);
+    proj.setAttribute('x2', bx); tb.setAttribute('x', bx + (Math.cos(phi) >= 0 ? 6 : -16)); tb.setAttribute('y', by - 6);
+    if (Math.abs(bx - 120) > 12 && by < 160) { const sg = bx > 120 ? -1 : 1; right.setAttribute('points', (bx + 10 * sg) + ',170 ' + (bx + 10 * sg) + ',160 ' + bx + ',160'); } else right.setAttribute('points', '');
+    if (deg > 1) { const r = 36; arc.setAttribute('d', 'M ' + (120 + r) + ' 170 A ' + r + ' ' + r + ' 0 0 0 ' + (120 + r * Math.cos(phi)) + ' ' + (170 - r * Math.sin(phi))); const m = phi / 2; tphi.setAttribute('x', 120 + 50 * Math.cos(m) - 5); tphi.setAttribute('y', 170 - 50 * Math.sin(m) + 6); tphi.style.opacity = 1; } else { arc.setAttribute('d', ''); tphi.style.opacity = 0; }
+    const c = Math.cos(phi);
+    $('b', $('label', ctl)).textContent = deg + '°';
+    $('.cs', ctl).textContent = (Math.abs(c) < 1e-9 ? 0 : c).toFixed(3); $('.vl', ctl).textContent = (Math.abs(17.5 * c) < 1e-9 ? 0 : 17.5 * c).toFixed(2);
+    const chip = $('.chip', ctl); let t, k;
+    if (deg === 0) { t = 'თანამიმართული • მაქსიმუმი'; k = 'bg-red-100 border-red-400 text-red-900'; }
+    else if (deg === 180) { t = 'საპირისპირო • მინიმუმი'; k = 'bg-red-100 border-red-400 text-red-900'; }
+    else if (deg === 90) { t = 'მართობული • a·b = 0'; k = 'bg-rose-100 border-rose-500 text-rose-900'; }
+    else if (deg < 90) { t = 'მახვილი კუთხე • a·b > 0'; k = 'bg-slate-100 border-slate-300 text-slate-700'; }
+    else { t = 'ბლაგვი კუთხე • a·b < 0'; k = 'bg-slate-100 border-slate-300 text-slate-700'; }
+    chip.textContent = t; chip.className = 'chip inline-block px-3 py-1 rounded-full border-2 font-bold ' + k;
+  }
+  rg.addEventListener('input', upd); upd();
+};
+
+BUILD.lab = function (host) {
+  const P = Plane(host);
+  const par = mk('path', { fill: 'rgba(168,85,247,0.08)', stroke: '#a855f7', 'stroke-width': 1.5, 'stroke-dasharray': '6,5', d: '' }, P.svg); par.style.display = 'none';
+  const arc = mk('path', { fill: 'rgba(250,204,21,0.28)', stroke: '#ca8a04', 'stroke-width': 2, d: '' }, P.svg);
+  const rt = mk('polyline', { fill: 'none', stroke: '#be123c', 'stroke-width': 2, points: '' }, P.svg);
+  const aA = P.arrow('#1d4ed8', 4.5), aB = P.arrow('#15803d', 4.5);
+  const out = panel(host, '<div class="p-2.5 rounded-xl bg-white border border-red-200"><div id="lA" class="font-semibold text-blue-800"></div><div id="lB" class="font-semibold text-green-800"></div><div id="lD" class="mt-1"></div><div id="lC"></div></div><div class="p-2.5 rounded-xl bg-white border border-red-200"><div id="lK" class="font-semibold"></div><div class="flex gap-2 mt-1"><span id="cp" class="px-3 py-1 rounded-full border-2 font-bold">a ∥ b</span><span id="cq" class="px-3 py-1 rounded-full border-2 font-bold">a ⊥ b</span></div><div id="lM" class="mt-1 text-slate-700"></div></div>');
+  const A = P.handle(3, 1, '#1d4ed8', upd), B = P.handle(1, 3, '#15803d', upd);
+  const tg = toolbar(host);
+  const presets = { par: [[2, 1], [4, 2]], perp: [[2, 1], [-1, 2]], acute: [[3, 1], [1, 3]], obtuse: [[3, 1], [-2, 2]], opp: [[2, 1], [-4, -2]] };
+  const names = { par: ['პარალელური', 'bg-red-100 hover:bg-red-200 text-red-900'], perp: ['მართობული', 'bg-rose-100 hover:bg-rose-200 text-rose-900'], acute: ['მახვილი', 'bg-emerald-100 hover:bg-emerald-200 text-emerald-900'], obtuse: ['ბლაგვი', 'bg-orange-100 hover:bg-orange-200 text-orange-900'], opp: ['საპირისპირო', 'bg-slate-200 hover:bg-slate-300 text-slate-800'] };
+  let tw = 0;
+  function tween(a1, b1) {
+    const id = ++tw, a0 = [A.x, A.y], b0 = [B.x, B.y], t0 = performance.now(), ms = REDUCED ? 1 : 600;
+    (function step(now) { if (tw !== id) return; const t = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - t, 3); A.set(a0[0] + (a1[0] - a0[0]) * e, a0[1] + (a1[1] - a0[1]) * e); B.set(b0[0] + (b1[0] - b0[0]) * e, b0[1] + (b1[1] - b0[1]) * e); upd(); if (t < 1) requestAnimationFrame(step); })(t0);
+  }
+  Object.keys(presets).forEach(k => tg.appendChild(btn(names[k][0], names[k][1], () => tween(presets[k][0], presets[k][1]))));
+  tg.appendChild(chk('მთელი კოორდინატები', true, v => { P.snap = v; }));
+  function upd() {
+    const a = [A.x, A.y], b = [B.x, B.y];
+    P.set(aA, 0, 0, a[0], a[1]); P.set(aB, 0, 0, b[0], b[1]);
+    const la = Math.hypot(a[0], a[1]), lb = Math.hypot(b[0], b[1]), dot = a[0] * b[0] + a[1] * b[1], cr = a[0] * b[1] - a[1] * b[0];
+    $('#lA', out).textContent = 'a' + V(a[0], a[1]) + ',  |a| = ' + fmt(la); $('#lB', out).textContent = 'b' + V(b[0], b[1]) + ',  |b| = ' + fmt(lb);
+    $('#lD', out).textContent = 'a·b = ' + fmt(a[0]) + '·' + fmt(b[0]) + ' + ' + fmt(a[1]) + '·' + fmt(b[1]) + ' = ' + fmt(dot);
+    $('#lK', out).textContent = 'a₁b₂ − a₂b₁ = ' + fmt(cr);
+    let p = false, q = false, msg = '';
+    if (la < 1e-9 || lb < 1e-9) { $('#lC', out).textContent = 'cos φ — განუსაზღვრელია'; arc.setAttribute('d', ''); rt.setAttribute('points', ''); msg = 'ნულოვანი ვექტორისთვის კუთხე არ განისაზღვრება.'; }
+    else {
+      const c = clamp(dot / (la * lb), -1, 1), phi = Math.acos(c), sn = Math.abs(cr) / (la * lb);
+      p = sn < 0.012; q = Math.abs(c) < 0.012;
+      $('#lC', out).textContent = 'cos φ = ' + (Math.abs(c) < 1e-9 ? '0' : c.toFixed(3)) + '  ⇒  φ = ' + (phi * 180 / Math.PI).toFixed(1) + '°';
+      const ta = Math.atan2(a[1], a[0]), tb = Math.atan2(b[1], b[0]); let d = tb - ta; while (d > Math.PI) d -= 2 * Math.PI; while (d <= -Math.PI) d += 2 * Math.PI;
+      const r = 30, O = [P.X(0), P.Y(0)], pt = t => [O[0] + r * Math.cos(t), O[1] - r * Math.sin(t)];
+      if (phi > 0.02 && phi < Math.PI - 0.02 && !q) { const p1 = pt(ta), p2 = pt(ta + d); arc.setAttribute('d', 'M ' + O[0] + ' ' + O[1] + ' L ' + p1[0] + ' ' + p1[1] + ' A ' + r + ' ' + r + ' 0 0 ' + (d > 0 ? 0 : 1) + ' ' + p2[0] + ' ' + p2[1] + ' Z'); rt.setAttribute('points', ''); }
+      else if (q) { const s = 16, ua = [Math.cos(ta), -Math.sin(ta)], ub = [Math.cos(tb), -Math.sin(tb)]; const p1 = [O[0] + s * ua[0], O[1] + s * ua[1]], p3 = [O[0] + s * ub[0], O[1] + s * ub[1]], p2 = [p1[0] + s * ub[0], p1[1] + s * ub[1]]; rt.setAttribute('points', p1.join(',') + ' ' + p2.join(',') + ' ' + p3.join(',')); arc.setAttribute('d', ''); }
+      else { arc.setAttribute('d', ''); rt.setAttribute('points', ''); }
+      msg = p ? (c > 0 ? 'თანამიმართული: b = λa, λ > 0.' : 'საპირისპირო: b = λa, λ < 0.') : q ? 'a·b = 0, ამიტომ ვექტორები მართობულია.' : c > 0 ? 'მახვილი კუთხე: a·b > 0.' : 'ბლაგვი კუთხე: a·b < 0.';
+    }
+    $('#cp', out).className = 'px-3 py-1 rounded-full border-2 font-bold ' + (p ? 'bg-red-100 border-red-500 text-red-900' : 'bg-slate-100 border-slate-300 text-slate-500');
+    $('#cq', out).className = 'px-3 py-1 rounded-full border-2 font-bold ' + (q ? 'bg-rose-100 border-rose-500 text-rose-900' : 'bg-slate-100 border-slate-300 text-slate-500');
+    $('#lM', out).textContent = msg;
+  }
+  upd();
+};
+
+BUILD.space = function (host) {
+  const svg = mk('svg', { viewBox: '0 0 360 320', class: 'w-full max-w-md mx-auto rounded-xl bg-white border border-slate-200' }, host);
+  const defs = mk('defs', {}, svg);
+  [['sx', '#64748b'], ['sa', '#1d4ed8'], ['si', '#c2410c'], ['sj', '#15803d'], ['sk', '#7e22ce']].forEach(m => { const mm = mk('marker', { id: m[0], viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' }, defs); mk('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: m[1] }, mm); });
+  const A = [3, 3, 2], U = 26, E = 25 * Math.PI / 180, CX = 180, CY = 225, LEN = 3.8; let theta = -30;
+  const proj = (x, y, z) => { const t = theta * Math.PI / 180, x1 = x * Math.cos(t) - y * Math.sin(t), y1 = x * Math.sin(t) + y * Math.cos(t); return [CX + U * y1, CY - U * (z * Math.cos(E) - x1 * Math.sin(E))]; };
+  const edges = []; for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) { const dd = i ^ j; if ((dd & (dd - 1)) === 0 && i !== 0) edges.push([i, j, mk('line', { stroke: '#94a3b8', 'stroke-width': 1.6, 'stroke-dasharray': '5,4' }, svg)]); }
+  const axes = [[LEN, 0, 0, 'x'], [0, LEN, 0, 'y'], [0, 0, LEN - 0.3, 'z']].map(a => ({ v: a, l: mk('line', { stroke: '#64748b', 'stroke-width': 2, 'marker-end': 'url(#sx)' }, svg), t: (() => { const t = mk('text', { fill: '#475569', 'font-weight': 'bold', 'font-size': 16 }, svg); t.textContent = a[3]; return t; })() }));
+  const units = [[1, 0, 0, 'i', '#c2410c', 'si'], [0, 1, 0, 'j', '#15803d', 'sj'], [0, 0, 1, 'k', '#7e22ce', 'sk']].map(a => ({ v: a, l: mk('line', { stroke: a[4], 'stroke-width': 4, 'marker-end': 'url(#' + a[5] + ')' }, svg), t: (() => { const t = mk('text', { fill: a[4], 'font-weight': 'bold', 'font-size': 15 }, svg); t.textContent = a[3]; return t; })() }));
+  const vec = mk('line', { stroke: '#1d4ed8', 'stroke-width': 4.5, 'marker-end': 'url(#sa)' }, svg), vt = mk('text', { fill: '#1d4ed8', 'font-weight': 'bold', 'font-size': 16 }, svg); vt.textContent = 'a';
+  const ticks = [0, 1, 2].map(k => { const t = mk('text', { fill: '#475569', 'font-weight': 'bold', 'font-size': 13 }, svg); t.textContent = 'a' + ['₁', '₂', '₃'][k]; return t; });
+  const ctl = el('<div class="grid grid-cols-3 gap-2"></div><div class="mt-2 flex items-center gap-2 text-sm"><label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" checked class="auto"> ბრუნვა</label><input type="range" class="rot flex-1" min="-180" max="180" value="-30"></div><div class="info mt-2 p-3 rounded-xl bg-white border border-emerald-200 text-sm font-semibold text-emerald-900"></div>', 'max-w-md mx-auto mt-3');
+  host.appendChild(ctl);
+  const g = $('.grid', ctl);
+  ['a₁', 'a₂', 'a₃'].forEach((n, k) => { const l = document.createElement('label'); l.className = 'p-2 rounded-xl bg-white border border-emerald-200 text-sm font-semibold'; l.innerHTML = n + ' = <b>' + A[k] + '</b><input type="range" min="0" max="4" step="1" value="' + A[k] + '" class="w-full">'; $('input', l).addEventListener('input', e => { A[k] = +e.target.value; $('b', l).textContent = A[k]; render(); }); g.appendChild(l); });
+  $('.rot', ctl).addEventListener('input', e => { theta = +e.target.value; render(); });
+  function render() {
+    const O = proj(0, 0, 0), S = (l, p, q) => { l.setAttribute('x1', p[0]); l.setAttribute('y1', p[1]); l.setAttribute('x2', q[0]); l.setAttribute('y2', q[1]); };
+    edges.forEach(e => { const v = n => proj((n & 4) ? A[0] : 0, (n & 2) ? A[1] : 0, (n & 1) ? A[2] : 0); S(e[2], v(e[0]), v(e[1])); });
+    axes.forEach(a => { const e = proj(a.v[0], a.v[1], a.v[2]); S(a.l, O, e); a.t.setAttribute('x', e[0] + 6); a.t.setAttribute('y', e[1] + 4); });
+    units.forEach(u => { const e = proj(u.v[0], u.v[1], u.v[2]); S(u.l, O, e); u.t.setAttribute('x', e[0] + (e[0] >= O[0] ? 6 : -14)); u.t.setAttribute('y', e[1] + 14); });
+    const tip = proj(A[0], A[1], A[2]); S(vec, O, tip); vt.setAttribute('x', tip[0] + 8); vt.setAttribute('y', tip[1] - 6);
+    [[A[0], 0, 0], [0, A[1], 0], [0, 0, A[2]]].forEach((p, k) => { const q = proj(p[0], p[1], p[2]); ticks[k].setAttribute('x', q[0] + 6); ticks[k].setAttribute('y', q[1] + 14); });
+    const L2 = A[0] * A[0] + A[1] * A[1] + A[2] * A[2], L = Math.sqrt(L2);
+    $('.info', ctl).textContent = 'a(' + A.join('; ') + '),  |a| = √(' + A.map(v => v * v).join(' + ') + ') = √' + L2 + ' ≈ ' + L.toFixed(3) + (L > 0 ? ('   e = (' + A.map(v => fmt(v / L)).join('; ') + ')') : '');
+  }
+  render();
+  let last = performance.now(), run = true;
+  (function loop(now) {
+    if (!run) return; const dt = now - last; last = now;
+    const sec = host.closest('details');
+    if (sec && sec.open && !REDUCED && $('.auto', ctl).checked) { theta += dt * 0.02; if (theta > 180) theta -= 360; $('.rot', ctl).value = Math.round(theta); render(); }
+    requestAnimationFrame(loop);
+  })(last);
+};
+
+// lazy-build widgets when their section is opened
+function buildWidgetsIn(sec) {
+  $$('.widget', sec).forEach(w => {
+    if (w.dataset.built) return;
+    const f = BUILD[w.dataset.w]; if (!f) return;
+    w.dataset.built = '1'; f(w); typeset(w);
+  });
+}
+
+// ---------------------------------------------------------------- quizzes
+const Q = String.raw;
+const QUIZ = {
+  s1: [
+    { q: 'რომელია ვექტორული სიდიდე?', o: ['ტემპერატურა', 'მასა', 'სიჩქარე', 'ფართობი'], a: 2, e: 'სიჩქარეს აქვს როგორც რიცხვითი მნიშვნელობა, ისე მიმართულება.' },
+    { q: Q`$ABCD$ პარალელოგრამია. რომელი ვექტორია $\overrightarrow{AB}$-ს ტოლი?`, o: [Q`$\overrightarrow{CD}$`, Q`$\overrightarrow{DC}$`, Q`$\overrightarrow{BC}$`, Q`$\overrightarrow{DA}$`], a: 1, e: Q`$AB\parallel DC$, $AB=DC$ და ორივე ერთ მხარეს არის მიმართული, ამიტომ $\overrightarrow{AB}=\overrightarrow{DC}$.` }
+  ],
+  s2: [
+    { q: Q`$A(2;-1)$, $B(5;3)$. იპოვეთ $\overrightarrow{AB}$.`, o: ['(3; 4)', '(−3; −4)', '(7; 2)', '(3; 2)'], a: 0, e: 'ბოლო მინუს სათავე: (5−2; 3−(−1)) = (3; 4).' },
+    { q: Q`რისი ტოლია $|\overrightarrow{AB}|$ წინა ამოცანაში?`, o: ['7', '5', '25', '√7'], a: 1, e: Q`$\sqrt{3^2+4^2}=5$.` }
+  ],
+  s3: [
+    { q: Q`$\vec a(2;-1)$, $\vec b(-3;4)$. იპოვეთ $2\vec a-\vec b$.`, o: ['(7; −6)', '(1; 3)', '(−1; 2)', '(7; 6)'], a: 0, e: '2a = (4; −2); 2a − b = (4+3; −2−4) = (7; −6).' },
+    { q: Q`$\vec a(3;4)$, $\lambda=-2$. რისი ტოლია $|\lambda\vec a|$?`, o: ['−10', '10', '5', '14'], a: 1, e: Q`$|\lambda\vec a|=|\lambda|\cdot|\vec a|=2\cdot5=10$ (სიგრძე არასოდეს არის უარყოფითი).` }
+  ],
+  s4: [
+    { q: Q`იპოვეთ $\vec a(6;-8)$-ის მიმართულების ერთეულოვანი ვექტორი.`, o: [Q`$\left(\frac35;-\frac45\right)$`, Q`$\left(\frac45;-\frac35\right)$`, Q`$(6;-8)$`, Q`$\left(\frac{3}{10};-\frac{4}{10}\right)$`], a: 0, e: Q`$|\vec a|=10$, ამიტომ $\vec e=\left(\frac{6}{10};-\frac{8}{10}\right)=\left(\frac35;-\frac45\right)$.` },
+    { q: Q`$\vec a(4;3)=\lambda\vec b+\mu\vec c$, $\vec b(1;2)$, $\vec c(2;-1)$. იპოვეთ $\lambda$ და $\mu$.`, o: [Q`$\lambda=1,\ \mu=2$`, Q`$\lambda=2,\ \mu=1$`, Q`$\lambda=3,\ \mu=0$`, Q`$\lambda=2,\ \mu=-1$`], a: 1, e: Q`$\lambda+2\mu=4$ და $2\lambda-\mu=3$ სისტემიდან $\lambda=2$, $\mu=1$.` }
+  ],
+  s5: [
+    { q: Q`$A(-2;4)$, $B(6;-2)$. იპოვეთ $AB$-ს შუაწერტილი.`, o: ['(2; 1)', '(4; 2)', '(−4; 3)', '(8; −6)'], a: 0, e: '((−2+6)/2; (4+(−2))/2) = (2; 1).' },
+    { q: Q`$A(0;0)$, $B(6;0)$, $C(0;9)$. იპოვეთ ცენტროიდი.`, o: ['(3; 4,5)', '(2; 3)', '(6; 9)', '(2; 4,5)'], a: 1, e: '((0+6+0)/3; (0+0+9)/3) = (2; 3).' }
+  ],
+  s6: [
+    { q: Q`$\vec a(2;3)$, $\vec b(6;-4)$. რისი ტოლია $\vec a\cdot\vec b$ და რას ნიშნავს ეს?`, o: ['0 — ვექტორები მართობულია', '24 — მახვილი კუთხე', '−24 — ბლაგვი კუთხე', '0 — ვექტორები პარალელურია'], a: 0, e: '2·6 + 3·(−4) = 12 − 12 = 0, ე.ი. ვექტორები მართობულია.' },
+    { q: Q`თუ $\vec a\cdot\vec b<0$, მაშინ კუთხე ვექტორებს შორის:`, o: ['მახვილია', 'მართია', 'ბლაგვია', 'ნულია'], a: 2, e: Q`$\cos\varphi<0$, ამიტომ $\varphi\in(90^\circ;180^\circ]$.` }
+  ],
+  s7: [
+    { q: Q`$\vec a(1;m;-2)\parallel\vec b(2;-4;n)$. იპოვეთ $m$ და $n$.`, o: [Q`$m=2,\ n=-4$`, Q`$m=-2,\ n=-4$`, Q`$m=-2,\ n=4$`, Q`$m=2,\ n=4$`], a: 1, e: Q`$\lambda=\frac21=2$; $-4=2m\Rightarrow m=-2$; $n=2\cdot(-2)=-4$.` },
+    { q: Q`$\vec a(2;-1;3)\perp\vec b(1;5;x)$. იპოვეთ $x$.`, o: ['x = 1', 'x = −1', 'x = 3', 'x = 0'], a: 0, e: '2 − 5 + 3x = 0 ⇒ x = 1.' }
+  ],
+  s8: [
+    { q: Q`$\vec a(2;-2;1)$-ის სიგრძეა:`, o: ['1', '3', '5', '√5'], a: 1, e: Q`$\sqrt{4+4+1}=3$.` },
+    { q: Q`$A(1;2;3)$, $B(3;4;4)$. იპოვეთ $|AB|$.`, o: ['3', '9', '√13', '5'], a: 0, e: Q`$\overrightarrow{AB}(2;2;1)$, $|AB|=\sqrt{4+4+1}=3$.` }
+  ]
+};
+const EXAM = [
+  { q: Q`$A(1;-2)$, $B(4;2)$. იპოვეთ $\overrightarrow{AB}$.`, o: ['(3; 4)', '(5; 0)', '(−3; −4)', '(3; −4)'], a: 0, e: '(4−1; 2−(−2)) = (3; 4).' },
+  { q: Q`იპოვეთ $\vec a(3;-4)$-ის სიგრძე.`, o: ['1', '7', '5', '25'], a: 2, e: '√(9+16) = 5.' },
+  { q: Q`$\vec a(1;2)$, $\vec b(-1;3)$. იპოვეთ $3\vec a+2\vec b$.`, o: ['(1; 12)', '(5; 0)', '(1; 0)', '(5; 12)'], a: 0, e: '(3; 6) + (−2; 6) = (1; 12).' },
+  { q: Q`$A(-3;5)$, $B(7;1)$. იპოვეთ $AB$-ს შუაწერტილი.`, o: ['(2; 3)', '(4; 6)', '(5; 3)', '(2; 6)'], a: 0, e: '((−3+7)/2; (5+1)/2) = (2; 3).' },
+  { q: Q`$\vec a(2;1)\perp\vec b(-1;k)$. იპოვეთ $k$.`, o: ['k = −2', 'k = 2', 'k = 1/2', 'k = −1/2'], a: 1, e: '−2 + k = 0 ⇒ k = 2.' },
+  { q: Q`$\vec a(1;k)\parallel\vec b(3;-9)$. იპოვეთ $k$.`, o: ['k = 3', 'k = −3', 'k = 1/3', 'k = −1/3'], a: 1, e: Q`$\frac13=\frac{k}{-9}\Rightarrow k=-3$.` },
+  { q: Q`იპოვეთ $\cos\varphi$ $\vec a(1;1)$ და $\vec b(1;0)$ ვექტორებს შორის.`, o: [Q`$\frac{\sqrt2}{2}$`, Q`$\frac12$`, '1', '0'], a: 0, e: Q`$\cos\varphi=\frac{1}{\sqrt2\cdot1}=\frac{\sqrt2}{2}$, $\varphi=45^\circ$.` },
+  { q: Q`$ABCD$ პარალელოგრამია: $A(0;0)$, $B(3;1)$, $C(4;4)$. იპოვეთ $D$.`, o: ['(1; 3)', '(7; 5)', '(3; 1)', '(−1; 3)'], a: 0, e: Q`$\overrightarrow{AB}=\overrightarrow{DC}$: $(3;1)=(4-x;4-y)\Rightarrow D(1;3)$.` },
+  { q: Q`იპოვეთ $\vec a(1;-2;2)$-ის სიგრძე.`, o: ['1', '3', '5', '9'], a: 1, e: '√(1+4+4) = 3.' },
+  { q: Q`$A(0;0)$, $B(6;3)$, $C(3;6)$. იპოვეთ სამკუთხედის ცენტროიდი.`, o: ['(3; 3)', '(4,5; 4,5)', '(9; 9)', '(2; 2)'], a: 0, e: '((0+6+3)/3; (0+3+6)/3) = (3; 3).' }
+];
+function confetti() {
+  if (REDUCED || !document.body.animate) return;
+  const cols = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'];
+  for (let i = 0; i < 44; i++) {
+    const d = document.createElement('div'); d.style.cssText = 'position:fixed;top:-10px;left:' + (Math.random() * 100) + 'vw;width:9px;height:14px;z-index:60;pointer-events:none;background:' + cols[i % 5];
+    document.body.appendChild(d);
+    const a = d.animate([{ transform: 'translateY(0) rotate(0)', opacity: 1 }, { transform: 'translateY(' + (60 + Math.random() * 40) + 'vh) rotate(' + (360 + Math.random() * 360) + 'deg)', opacity: 0.9 }], { duration: 1600 + Math.random() * 1400, easing: 'cubic-bezier(.2,.7,.4,1)' });
+    a.onfinish = () => d.remove();
+  }
+}
+function renderQuiz(host, id, items) {
+  items = items.map(shuf);
+  const body = $('.qbody', host); body.innerHTML = '';
+  let done = 0, ok = 0;
+  items.forEach((it, qi) => {
+    const box = el('<div class="font-semibold mb-2">' + (qi + 1) + '. ' + it.q + '</div><div class="grid sm:grid-cols-2 gap-2 opts"></div><div class="exp hidden mt-2 p-2.5 rounded-xl text-sm"></div>');
+    const opts = $('.opts', box);
+    it.o.forEach((t, oi) => {
+      const b = document.createElement('button'); b.className = 'text-left px-3 py-2 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-300 transition'; b.innerHTML = t;
+      b.addEventListener('click', () => {
+        if (box.dataset.done) return; box.dataset.done = '1'; done++;
+        const good = oi === it.a; if (good) ok++;
+        $$('button', opts).forEach((bb, k) => { bb.disabled = true; if (k === it.a) bb.className = 'text-left px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50'; });
+        if (!good) b.className = 'text-left px-3 py-2 rounded-xl border-2 border-red-400 bg-red-50';
+        const ex = $('.exp', box); ex.classList.remove('hidden'); ex.className = 'exp mt-2 p-2.5 rounded-xl text-sm ' + (good ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-900'); ex.innerHTML = (good ? '✓ სწორია. ' : '✕ არა. ') + it.e; typeset(ex);
+        if (done === items.length) { STATE.quiz[id] = ok; save(); const f = el('<b>თავის შედეგი: ' + ok + ' / ' + items.length + '</b>', 'mt-1 text-indigo-800'); body.appendChild(f); }
+      });
+      opts.appendChild(b);
+    });
+    body.appendChild(box);
+  });
+  typeset(body);
+}
+function initExam() {
+  const host = $('#exam'); if (!host) return;
+  let i = 0, score = 0, E = EXAM.map(shuf);
+  function show() {
+    if (i >= E.length) {
+      const pct = Math.round(100 * score / E.length);
+      const msg = score >= 9 ? 'შესანიშნავია! თემა ძალიან კარგად იცი.' : score >= 7 ? 'კარგი შედეგია! გაიმეორე შეცდომები.' : score >= 5 ? 'საშუალოა — დაუბრუნდი თავებს და ლაბორატორიებს.' : 'ნუ დაიდარდებ — გადაიკითხე თეორია და სცადე თავიდან.';
+      host.innerHTML = '<div class="text-center space-y-3"><div class="text-5xl font-extrabold text-fuchsia-800">' + score + ' / ' + E.length + '</div><div class="text-lg font-semibold">' + pct + '% • ' + msg + '</div></div>';
+      const again = btn('თავიდან დაწყება', 'bg-fuchsia-600 hover:bg-fuchsia-500 text-white mt-3', () => { i = 0; score = 0; E = EXAM.map(shuf); show(); });
+      host.firstChild.appendChild(again);
+      STATE.exam = score; save(); if (score >= 8) confetti();
+      return;
+    }
+    const it = E[i];
+    host.innerHTML = '<div class="flex items-center justify-between text-sm font-bold text-fuchsia-900 mb-2"><span>კითხვა ' + (i + 1) + ' / ' + E.length + '</span><span>ქულა: ' + score + '</span></div><div class="h-2 rounded-full bg-fuchsia-100 mb-3 overflow-hidden"><div class="h-full bg-fuchsia-500 transition-all" style="width:' + (100 * i / E.length) + '%"></div></div><div class="font-semibold mb-3 q">' + it.q + '</div><div class="grid sm:grid-cols-2 gap-2 opts"></div><div class="exp hidden mt-3 p-3 rounded-xl text-sm"></div><div class="nx mt-3"></div>';
+    const opts = $('.opts', host); let locked = false;
+    it.o.forEach((t, oi) => {
+      const b = document.createElement('button'); b.className = 'text-left px-3 py-2 rounded-xl border-2 border-slate-200 bg-white hover:border-fuchsia-300 transition'; b.innerHTML = t;
+      b.addEventListener('click', () => {
+        if (locked) return; locked = true; const good = oi === it.a; if (good) score++;
+        $$('button', opts).forEach((bb, k) => { bb.disabled = true; if (k === it.a) bb.className = 'text-left px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50'; });
+        if (!good) b.className = 'text-left px-3 py-2 rounded-xl border-2 border-red-400 bg-red-50';
+        const ex = $('.exp', host); ex.className = 'exp mt-3 p-3 rounded-xl text-sm ' + (good ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-900'); ex.innerHTML = (good ? '✓ სწორია. ' : '✕ არა. ') + it.e; typeset(ex);
+        $('.nx', host).appendChild(btn(i === E.length - 1 ? 'შედეგის ნახვა' : 'შემდეგი →', 'bg-fuchsia-600 hover:bg-fuchsia-500 text-white', () => { i++; show(); }));
+      });
+      opts.appendChild(b);
+    });
+    typeset(host);
+  }
+  show();
+}
+
+// ---------------------------------------------------------------- flip cards, reveal, toc
+function initFlip() { $$('.flip').forEach(f => { const t = () => f.classList.toggle('on'); f.addEventListener('click', t); f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }); }); }
+function initReveal() {
+  const els = $$('.reveal');
+  if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.08 });
+  els.forEach((e, k) => { e.style.transitionDelay = (k % 4) * 70 + 'ms'; io.observe(e); });
+}
+function showSec(id, scroll) {
+  const s = document.getElementById(id); if (!s) return;
+  STATE.cur = id; save();
+  SECTIONS.forEach(x => x.classList.toggle('sec-hide', x !== s));
+  s.open = true;
+  $$('.toc-link').forEach(l => l.classList.toggle('active', l.dataset.s === id));
+  const sel = $('#chSel'); if (sel) sel.value = id;
+  if (scroll !== false) { const t = $('#chTop'); if (t) t.scrollIntoView({ behavior: 'auto', block: 'start' }); }
+}
+function initToc() {
+  $$('.toc-link').forEach(a => a.addEventListener('click', e => { e.preventDefault(); showSec(a.dataset.s); }));
+  const nm = s => { const e = $('summary .flex-1 .block', s); return e ? e.textContent.trim() : s.id; };
+  const main = $('#chTop');
+  const wrap = document.createElement('div'); wrap.className = 'lg:hidden no-print';
+  wrap.innerHTML = '<label class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">სარჩევი — აირჩიე თავი</label><select id="chSel" class="w-full rounded-xl border-2 border-slate-300 bg-white px-3 py-2 font-bold text-slate-800">' + SECTIONS.map((s, i) => '<option value="' + s.id + '">' + (i + 1) + '. ' + nm(s) + '</option>').join('') + '</select>';
+  main.insertBefore(wrap, main.firstChild);
+  $('#chSel').addEventListener('change', e => showSec(e.target.value));
+  SECTIONS.forEach((s, i) => {
+    const body = $('.sec-body', s) || s, nav = document.createElement('div');
+    nav.className = 'no-print flex flex-wrap justify-between gap-3 pt-5 mt-2 border-t border-slate-200';
+    nav.innerHTML = (i > 0 ? '<button type="button" data-go="' + SECTIONS[i - 1].id + '" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">← წინა: ' + nm(SECTIONS[i - 1]) + '</button>' : '<span></span>') +
+      (i < SECTIONS.length - 1 ? '<button type="button" data-go="' + SECTIONS[i + 1].id + '" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">შემდეგი: ' + nm(SECTIONS[i + 1]) + ' →</button>' : '<span></span>');
+    nav.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) showSec(b.dataset.go); });
+    body.appendChild(nav);
+  });
+  const start = (STATE.cur && document.getElementById(STATE.cur)) ? STATE.cur : SECTIONS[0].id;
+  showSec(start, false);
+}
+
+
+// ================================================================ practice problems + wow visuals
+STATE.solved3 = STATE.solved3 || {};
+const PROB = window.PROB || {};
+const LV = {
+  1: { n: 'მარტივი', stars: '★', chip: 'bg-emerald-100 text-emerald-800 border-emerald-300', num: 'from-emerald-500 to-teal-600', border: 'border-emerald-200' },
+  2: { n: 'საშუალო', stars: '★★', chip: 'bg-amber-100 text-amber-800 border-amber-300', num: 'from-amber-500 to-orange-600', border: 'border-amber-200' },
+  3: { n: 'რთული', stars: '★★★', chip: 'bg-rose-100 text-rose-800 border-rose-300', num: 'from-rose-500 to-fuchsia-600', border: 'border-rose-200' }
+};
+const FCOL = ['#1d4ed8', '#15803d', '#c2410c', '#7e22ce', '#be123c', '#0f766e'];
+let FIGID = 0;
+
+function shuf(it) {
+  const idx = it.o.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
+  return Object.assign({}, it, { o: idx.map(i => it.o[i]), a: idx.indexOf(it.a) });
+}
+
+function miniFig(f) {
+  const W = 320, H = 210, m = 28, id = 'pf' + (++FIGID);
+  const pts = {}; (f.pts || []).forEach(p => { pts[p[0]] = [p[1], p[2]]; });
+  const xs = [0], ys = [0];
+  Object.keys(pts).forEach(k => { xs.push(pts[k][0]); ys.push(pts[k][1]); });
+  (f.vecs || []).forEach(v => { xs.push(v[0], v[2]); ys.push(v[1], v[3]); });
+  let x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+  let sx = (x1 - x0) || 1, sy = (y1 - y0) || 1;
+  x0 -= sx * 0.06; x1 += sx * 0.06; y0 -= sy * 0.06; y1 += sy * 0.06; sx = x1 - x0; sy = y1 - y0;
+  const sc = Math.min((W - 2 * m) / sx, (H - 2 * m) / sy);
+  const ox = (W - sc * sx) / 2, oy = (H - sc * sy) / 2;
+  const X = x => ox + (x - x0) * sc, Y = y => H - oy - (y - y0) * sc;
+  const span = Math.max(sx, sy), step = span <= 9 ? 1 : span <= 20 ? 2 : 5;
+  let g = '';
+  for (let x = Math.ceil(x0 / step) * step; x <= x1; x += step) g += '<line x1="' + X(x) + '" y1="' + Y(y0) + '" x2="' + X(x) + '" y2="' + Y(y1) + '" stroke="' + (x === 0 ? '#94a3b8' : '#e2e8f0') + '" stroke-width="' + (x === 0 ? 1.6 : 1) + '"/>';
+  for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) g += '<line x1="' + X(x0) + '" y1="' + Y(y) + '" x2="' + X(x1) + '" y2="' + Y(y) + '" stroke="' + (y === 0 ? '#94a3b8' : '#e2e8f0') + '" stroke-width="' + (y === 0 ? 1.6 : 1) + '"/>';
+  for (let x = Math.ceil(x0 / step) * step; x <= x1; x += step) if (x !== 0) g += '<text x="' + (X(x) - 3) + '" y="' + (Y(0) + 11) + '" font-size="8.5" fill="#94a3b8">' + x + '</text>';
+  for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) if (y !== 0) g += '<text x="' + (X(0) + 3) + '" y="' + (Y(y) + 3) + '" font-size="8.5" fill="#94a3b8">' + y + '</text>';
+  let defs = '<defs>';
+  FCOL.forEach((c, k) => { defs += '<marker id="' + id + 'm' + k + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1L10 5L0 9z" fill="' + c + '"/></marker>'; });
+  defs += '</defs>';
+  let body = '';
+  if (f.poly) body += '<polygon points="' + f.poly.map(n => X(pts[n][0]) + ',' + Y(pts[n][1])).join(' ') + '" fill="rgba(99,102,241,.10)" stroke="#6366f1" stroke-width="2" stroke-linejoin="round"/>';
+  let ci = 0;
+  (f.segs || []).forEach(s => {
+    const a = pts[s[0]], b = pts[s[1]]; if (!a || !b) return;
+    if (s[2]) { const k = ci++ % FCOL.length; body += '<line x1="' + X(a[0]) + '" y1="' + Y(a[1]) + '" x2="' + X(b[0]) + '" y2="' + Y(b[1]) + '" stroke="' + FCOL[k] + '" stroke-width="2.6" marker-end="url(#' + id + 'm' + k + ')"/>'; }
+    else body += '<line x1="' + X(a[0]) + '" y1="' + Y(a[1]) + '" x2="' + X(b[0]) + '" y2="' + Y(b[1]) + '" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,4"/>';
+  });
+  (f.vecs || []).forEach(v => {
+    const k = ci++ % FCOL.length, x2 = X(v[2]), y2 = Y(v[3]), dx = x2 - X(v[0]), dy = y2 - Y(v[1]), L = Math.hypot(dx, dy) || 1;
+    body += '<line x1="' + X(v[0]) + '" y1="' + Y(v[1]) + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + FCOL[k] + '" stroke-width="3" marker-end="url(#' + id + 'm' + k + ')"/>';
+    if (v[4]) body += '<text x="' + (x2 + dx / L * 8 - 4) + '" y="' + (y2 + dy / L * 8 + 4) + '" font-size="13" font-weight="700" font-style="italic" fill="' + FCOL[k] + '">' + v[4] + '</text>';
+  });
+  const names = Object.keys(pts);
+  let cx = 0, cy = 0; names.forEach(n => { cx += X(pts[n][0]); cy += Y(pts[n][1]); }); if (names.length) { cx /= names.length; cy /= names.length; }
+  names.forEach(n => {
+    const px = X(pts[n][0]), py = Y(pts[n][1]); let dx = px - cx, dy = py - cy; const L = Math.hypot(dx, dy) || 1; dx = dx / L; dy = dy / L; if (L < 1) { dx = 0.7; dy = -0.7; }
+    body += '<circle cx="' + px + '" cy="' + py + '" r="4.2" fill="#fff" stroke="#312e81" stroke-width="2"/><text x="' + clampN(px + dx * 12 - 4, 2, W - 14) + '" y="' + clampN(py + dy * 12 + 4, 12, H - 3) + '" font-size="13" font-weight="800" fill="#1e1b4b">' + n + '</text>';
+  });
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">' + defs + g + body + '</svg>';
+}
+function clampN(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+// ================================================================ practice view (separate full-screen page)
+const PV = { id: null, y: 0 };
+function pvKey(t, i) { return t + i; }
+function pvSet(id) { STATE.solved3[id] = STATE.solved3[id] || []; return new Set(STATE.solved3[id]); }
+function pvTotal(id) { const d = PROB[id]; return d ? d.ex.length * 2 + d.pr.length : 0; }
+function pvDone(id) { const d = PROB[id]; if (!d) return 0; const ok = new Set(); d.ex.forEach((_, i) => { ok.add('a' + i); ok.add('b' + i); }); d.pr.forEach((_, i) => ok.add('p' + i)); return (STATE.solved3[id] || []).filter(k => ok.has(k)).length; }
+function chNum(id) { const e = document.getElementById(id); const i = e ? SECTIONS.indexOf(e) : -1; return i + 1; }
+function chName(id) { const e = document.querySelector('#' + id + ' summary .flex-1 .block'); return e ? e.textContent.trim() : ''; }
+
+function pvChk(key) {
+  return '<button type="button" class="psolve no-print flex items-center gap-2 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-indigo-100 text-slate-700 transition" data-k="' + key + '"><span class="box inline-flex w-4 h-4 rounded border-2 border-slate-400 items-center justify-center text-[10px] bg-white"></span><span class="lbl">ამოვხსენი</span></button>';
+}
+function pvPart(lab, tag, q, f, key, tone) {
+  return '<div class="pv-part pv-' + tone + ' rounded-xl p-3 sm:p-4" data-k="' + key + '">' +
+    '<div class="flex items-start gap-3"><div class="pv-lab shrink-0 w-9 h-9 rounded-lg font-extrabold flex items-center justify-center text-lg">' + lab + '</div>' +
+    '<div class="min-w-0 flex-1"><div class="pv-tag no-print-tag text-[11px] font-bold uppercase tracking-wide mb-0.5">' + tag + '</div>' +
+    '<div class="ptext leading-relaxed text-slate-800">' + q + '</div></div>' +
+    (f ? '<div class="pfig pfig-d pfig-wrap rounded-xl border border-slate-200 bg-white p-1 w-[200px] sm:w-[250px] shrink-0 hidden sm:block">' + miniFig(f) + '</div>' : '') +
+    '</div>' +
+    (f ? '<div class="pfig pfig-m pfig-wrap rounded-xl border border-slate-200 bg-white p-1 mt-2 max-w-xs mx-auto sm:hidden">' + miniFig(f) + '</div>' : '') +
+    '<div class="mt-2">' + pvChk(key) + '</div></div>';
+}
+function pvHead(it, num, kind) {
+  const L = LV[it.l];
+  return '<div class="flex items-center gap-2 mb-2"><div class="pnum shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br ' + L.num + ' text-white font-extrabold flex items-center justify-center text-lg shadow">' + num + '</div>' +
+    '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ' + L.chip + '">' + L.stars + ' ' + L.n + '</span><span class="text-sm font-extrabold text-slate-500">' + kind + '</span></div>';
+}
+function pvEx(it, i) {
+  return '<article class="pcard pv-card rounded-2xl border-2 ' + LV[it.l].border + ' bg-white p-3 sm:p-4" data-l="' + it.l + '" data-g="e' + i + '" style="animation-delay:' + Math.min(i, 10) * 45 + 'ms">' +
+    pvHead(it, i + 1, 'მაგალითი') +
+    '<div class="pv-pair grid gap-2.5">' + pvPart('ა)', '🏫 კლასში', it.qa, it.fa, 'a' + i, 'a') + pvPart('ბ)', '🏠 სახლში', it.qb, it.fb, 'b' + i, 'b') + '</div></article>';
+}
+function pvPr(it, i) {
+  return '<article class="pcard pv-card rounded-2xl border-2 ' + LV[it.l].border + ' bg-white p-3 sm:p-4" data-l="' + it.l + '" data-g="p' + i + '" style="animation-delay:' + Math.min(i, 10) * 45 + 'ms">' +
+    pvHead(it, i + 1, 'ამოცანა') +
+    '<div class="pv-part pv-p rounded-xl p-3 sm:p-4" data-k="p' + i + '"><div class="flex items-start gap-3"><div class="min-w-0 flex-1"><div class="ptext leading-relaxed text-slate-800">' + it.q + '</div></div>' +
+    (it.f ? '<div class="pfig pfig-d pfig-wrap rounded-xl border border-slate-200 bg-white p-1 w-[200px] sm:w-[250px] shrink-0 hidden sm:block">' + miniFig(it.f) + '</div>' : '') + '</div>' +
+    (it.f ? '<div class="pfig pfig-m pfig-wrap rounded-xl border border-slate-200 bg-white p-1 mt-2 max-w-xs mx-auto sm:hidden">' + miniFig(it.f) + '</div>' : '') +
+    '<div class="mt-2">' + pvChk('p' + i) + '</div></div></article>';
+}
+
+function pvBuild(id) {
+  const d = PROB[id], host = $('#pvBody'), C = 2 * Math.PI * 22;
+  const nm = chName(id), n = chNum(id);
+  $('#pvTitle').textContent = 'თემა ' + n + ' · ' + nm;
+  const total = pvTotal(id);
+  const lv = { 1: 0, 2: 0, 3: 0 }; d.ex.forEach(e => { lv[e.l]++; }); d.pr.forEach(e => { lv[e.l]++; });
+  host.innerHTML =
+    '<div class="pv-print-title hidden"><h1>ვექტორები · თემა ' + n + ' · ' + nm + '</h1></div>' +
+    '<div class="pctl no-print rounded-2xl p-3 sm:p-4 bg-gradient-to-br from-indigo-50 via-white to-fuchsia-50 border border-indigo-200">' +
+    '<div class="flex flex-wrap items-center gap-4"><div class="relative w-[60px] h-[60px] shrink-0"><svg viewBox="0 0 56 56" class="w-full h-full -rotate-90"><circle cx="28" cy="28" r="22" fill="none" stroke="#e0e7ff" stroke-width="7"/><circle class="ring-fg" cx="28" cy="28" r="22" fill="none" stroke="url(#pvg)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/><defs><linearGradient id="pvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#d946ef"/></linearGradient></defs></svg><div class="ring-t absolute inset-0 flex items-center justify-center font-extrabold text-indigo-900 text-xs"></div></div>' +
+    '<div class="flex-1 min-w-[150px]"><div class="font-extrabold text-indigo-950 text-lg">შენი პროგრესი</div><div class="prog-sub text-sm text-slate-600"></div></div>' +
+    '<div class="flex flex-wrap gap-2"><button type="button" class="rnd px-3 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white hover:opacity-90 shine">🎲 შემთხვევითი</button><button type="button" class="clr px-3 py-2 rounded-xl text-sm font-bold bg-white border border-slate-300 text-slate-600 hover:bg-slate-100">გასუფთავება</button></div></div>' +
+    '<div class="flex flex-wrap gap-2 mt-3 pills"></div><div class="done-msg hidden mt-3 p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 font-bold text-center">🎉 ყოჩაღ! ამ თემის ყველა ამოცანა შენი გახდა!</div></div>' +
+    '<h2 class="pv-sec mt-6 mb-1 text-2xl font-extrabold text-indigo-900">I. მაგალითები</h2><p class="pv-sub text-sm text-slate-600 mb-3 no-print">ა) ამოიხსნება კლასში, ბ) მიეცემა საშინაოდ — იგივე იდეა, ახალი მონაცემებით.</p>' +
+    '<div class="grid gap-4 pv-list pv-list-e">' + d.ex.map(pvEx).join('') + '</div>' +
+    '<h2 class="pv-sec mt-8 mb-1 text-2xl font-extrabold text-indigo-900">II. ამოცანები</h2><p class="pv-sub text-sm text-slate-600 mb-3 no-print">დამოუკიდებელი მუშაობისთვის — მარტივიდან რთულისკენ.</p>' +
+    '<div class="grid gap-4 pv-list pv-list-p">' + d.pr.map(pvPr).join('') + '</div>';
+  const pills = $('.pills', host); PV.flt = 'all';
+  [['all', 'ყველა', total], [1, '★ მარტივი', null], [2, '★★ საშუალო', null], [3, '★★★ რთული', null], ['todo', 'ამოუხსნელი', null]].forEach(df => {
+    if (typeof df[0] === 'number' && !lv[df[0]]) return;
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.f = df[0];
+    b.className = 'fpill px-3 py-1.5 rounded-full border border-indigo-200 bg-white text-indigo-900 text-sm font-bold hover:bg-indigo-100 transition';
+    b.textContent = df[1]; pills.appendChild(b);
+  });
+  pvApply(); typeset(host);
+}
+
+function pvApply() {
+  const id = PV.id, d = PROB[id], host = $('#pvBody'), S = pvSet(id), C = 2 * Math.PI * 22, total = pvTotal(id);
+  $$('.pv-part', host).forEach(p => {
+    const k = p.dataset.k, on = S.has(k), bt = $('.psolve', p);
+    p.classList.toggle('solved', on);
+    $('.lbl', bt).textContent = on ? 'ამოხსნილია' : 'ამოვხსენი';
+    const bx = $('.box', bt); bx.textContent = on ? '✓' : ''; bx.className = 'box inline-flex w-4 h-4 rounded border-2 items-center justify-center text-[10px] ' + (on ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white border-slate-400');
+  });
+  $$('.pv-card', host).forEach(c => {
+    const keys = $$('.pv-part', c).map(p => p.dataset.k), alld = keys.every(k => S.has(k)), anyTodo = keys.some(k => !S.has(k)), l = +c.dataset.l;
+    const show = PV.flt === 'all' || (PV.flt === 'todo' ? anyTodo : l === PV.flt);
+    c.classList.toggle('hidden', !show); c.classList.toggle('all-solved', alld);
+  });
+  $$('.fpill', host).forEach(b => { b.classList.toggle('pill-on', String(b.dataset.f) === String(PV.flt)); });
+  const n = pvDone(id);
+  $('.ring-fg', host).style.strokeDashoffset = C * (1 - n / total);
+  $('.ring-t', host).textContent = Math.round(100 * n / total) + '%';
+  $('.prog-sub', host).textContent = n + ' / ' + total + ' ამოცანა ამოხსნილია';
+  $('.done-msg', host).classList.toggle('hidden', n < total);
+  $('#pvCount').textContent = n + ' / ' + total;
+}
+
+function pvOpen(id) {
+  if (!PROB[id]) return;
+  PV.id = id; PV.y = window.scrollY || 0; pvBuild(id);
+  const pv = $('#practiceView'); pv.classList.add('open'); document.body.classList.add('pv-open'); pv.scrollTop = 0;
+  try { history.pushState({ pv: id }, '', '#practice-' + id); } catch (e) {}
+  setTimeout(() => { const b = $('#pvBack'); if (b) b.focus({ preventScroll: true }); }, 50);
+}
+function pvClose(fromPop) {
+  const pv = $('#practiceView'); if (!pv || !pv.classList.contains('open')) return;
+  pv.classList.remove('open'); document.body.classList.remove('pv-open'); window.scrollTo(0, PV.y); updGlobal();
+  if (!fromPop) { try { if (history.state && history.state.pv) history.back(); } catch (e) {} }
+}
+function pvDownload(compact) {
+  const pv = $('#practiceView'), was = pv.classList.contains('pv-compact'), old = document.title;
+  pv.classList.toggle('pv-compact', !!compact);
+  document.title = 'ვექტორები - თემა ' + chNum(PV.id) + ' - პრაქტიკული' + (compact ? ' - კომპაქტური' : '');
+  const back = () => { document.title = old; pv.classList.toggle('pv-compact', was); window.removeEventListener('afterprint', back); };
+  window.addEventListener('afterprint', back); setTimeout(() => window.print(), 60);
+}
+function pvSetCompact(on) {
+  const pv = $('#practiceView'); pv.classList.toggle('pv-compact', on); STATE.pvCompact = on; save();
+  const b = $('#pvCompact'); if (b) b.textContent = on ? '▤ ჩვეულებრივი ხედი' : '▦ კომპაქტური ხედი';
+}
+function toggleFS() {
+  const d = document;
+  if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); }
+  else { const e = d.documentElement; (e.requestFullscreen || e.webkitRequestFullscreen || function () {}).call(e); }
+}
+function syncFS() {
+  const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  $$('.fs-btn').forEach(b => { b.textContent = on ? '✕ სრული ეკრანიდან გამოსვლა' : '⛶ სრული ეკრანი'; });
+}
+
+function initPV() {
+  const pv = document.createElement('div'); pv.id = 'practiceView';
+  pv.innerHTML = '<div class="pv-bar no-print"><div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center gap-2 sm:gap-3">' +
+    '<button type="button" id="pvBack" class="px-3 py-2 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 transition">← უკან თემაზე</button>' +
+    '<div class="flex-1 min-w-[140px]"><div id="pvTitle" class="font-extrabold text-slate-900 leading-tight"></div><div class="text-xs text-indigo-700 font-semibold">ამოხსნილია: <span id="pvCount"></span></div></div>' +
+    '<div class="flex flex-wrap gap-2 text-sm font-bold"><button type="button" id="pvCompact" class="px-3 py-2 rounded-xl bg-violet-100 text-violet-900 hover:bg-violet-200 transition"></button>' +
+    '<button type="button" id="pvFs" class="fs-btn px-3 py-2 rounded-xl bg-slate-200 text-slate-800 hover:bg-slate-300 transition">⛶ სრული ეკრანი</button>' +
+    '<button type="button" id="pvPdf" class="px-3 py-2 rounded-xl bg-white border-2 border-indigo-300 text-indigo-800 hover:bg-indigo-50 transition">⬇ PDF — ჩვეულებრივი</button>' +
+    '<button type="button" id="pvPdfC" class="px-3 py-2 rounded-xl bg-white border-2 border-violet-300 text-violet-800 hover:bg-violet-50 transition">⬇ PDF — კომპაქტური</button></div></div></div>' +
+    '<div id="pvWrap" class="max-w-5xl mx-auto px-3 sm:px-4 pb-16 pt-4"><div id="pvBody"></div>' +
+    '<div class="no-print mt-8 text-center"><button type="button" id="pvBack2" class="px-5 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition">← უკან თემაზე</button></div></div>';
+  document.body.appendChild(pv);
+  $('#pvBack').addEventListener('click', () => pvClose(false)); $('#pvBack2').addEventListener('click', () => pvClose(false));
+  $('#pvPdf').addEventListener('click', () => pvDownload(false)); $('#pvPdfC').addEventListener('click', () => pvDownload(true));
+  $('#pvCompact').addEventListener('click', () => pvSetCompact(!pv.classList.contains('pv-compact'))); pvSetCompact(!!STATE.pvCompact);
+  $('#pvFs').addEventListener('click', toggleFS); const hf = $('#fsBtn'); if (hf) hf.addEventListener('click', toggleFS);
+  if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $$('.fs-btn').forEach(b => { b.classList.add('hidden'); });
+  document.addEventListener('fullscreenchange', syncFS); document.addEventListener('webkitfullscreenchange', syncFS);
+  pv.addEventListener('click', e => {
+    const b = e.target.closest('.psolve'), f = e.target.closest('.fpill');
+    if (b) {
+      const id = PV.id, S = pvSet(id), k = b.dataset.k; if (S.has(k)) S.delete(k); else S.add(k);
+      STATE.solved3[id] = Array.from(S); save(); const before = pvDone(id); pvApply(); updGlobal();
+      if (S.has(k) && before === pvTotal(id)) confetti();
+    } else if (f) { PV.flt = f.dataset.f === 'all' ? 'all' : (f.dataset.f === 'todo' ? 'todo' : +f.dataset.f); pvApply(); }
+    else if (e.target.closest('.rnd')) {
+      const S = pvSet(PV.id), vis = $$('.pv-card', pv).filter(c => !c.classList.contains('hidden') && !c.classList.contains('all-solved'));
+      if (!vis.length) { PV.flt = 'all'; pvApply(); return; }
+      const c = vis[Math.floor(Math.random() * vis.length)]; c.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' });
+      c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
+    } else if (e.target.closest('.clr')) { STATE.solved3[PV.id] = []; save(); pvApply(); updGlobal(); }
+  });
+  document.addEventListener('click', e => { const b = e.target.closest('.pv-open-btn'); if (b) pvOpen(b.closest('.practice-entry').dataset.p); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') pvClose(false); });
+  window.addEventListener('popstate', e => { if (pv.classList.contains('open') && !(e.state && e.state.pv)) pvClose(true); });
+}
+
+function updGlobal() {
+  let s = 0, t = 0;
+  Object.keys(PROB).forEach(k => { s += pvDone(k); t += pvTotal(k); });
+  const e = $('#solvTxt'); if (e) e.textContent = 'ამოცანები: ' + s + ' / ' + t;
+  $$('.practice-entry').forEach(d => { const k = d.dataset.p, c = $('.pc-count', d); if (c && PROB[k]) c.textContent = pvDone(k) + ' / ' + pvTotal(k); });
+}
+
+
+// ---------------------------------------------------------------- hero vector field
+function initHero() {
+  const hero = $('#hero'), cv = $('#heroField'); if (!hero || !cv || REDUCED || !cv.getContext) return;
+  const ctx = cv.getContext('2d'); let W = 0, H = 0, mx = -9999, my = -9999, tx = -9999, ty = -9999, run = false, raf = 0;
+  function size() { const r = hero.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d); ctx.setTransform(d, 0, 0, d, 0, 0); }
+  function aLerp(a, b, k) { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * k; }
+  function arrow(x, y, a, l, col, w) {
+    const ex = x + Math.cos(a) * l, ey = y + Math.sin(a) * l, hx = Math.cos(a), hy = Math.sin(a), h = Math.min(6, l * 0.45);
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x - hx * l * 0.5, y - hy * l * 0.5); ctx.lineTo(ex - hx * l * 0.5, ey - hy * l * 0.5); ctx.stroke();
+    const px = ex - hx * l * 0.5, py = ey - hy * l * 0.5; ctx.beginPath(); ctx.moveTo(px + hx * h, py + hy * h); ctx.lineTo(px - hx * h * 0.2 - hy * h * 0.7, py - hy * h * 0.2 + hx * h * 0.7); ctx.lineTo(px - hx * h * 0.2 + hy * h * 0.7, py - hy * h * 0.2 - hx * h * 0.7); ctx.closePath(); ctx.fill();
+  }
+  function frame(now) {
+    if (!run) return; const t = now / 1000; mx += (tx - mx) * 0.18; my += (ty - my) * 0.18;
+    ctx.clearRect(0, 0, W, H); const S = 36;
+    for (let y = S / 2; y < H; y += S) for (let x = S / 2; x < W; x += S) {
+      let a = (Math.sin(x * 0.012 + t * 0.7) + Math.cos(y * 0.014 - t * 0.55)) * 1.3, l = 9 + 3 * Math.sin((x + y) * 0.01 + t), al = 0.16;
+      const dx = mx - x, dy = my - y, d = Math.hypot(dx, dy), k = Math.exp(-d / 190);
+      let col;
+      if (k > 0.03) { a = aLerp(a, Math.atan2(dy, dx), Math.min(1, k * 1.6)); l += 15 * k; al = 0.16 + 0.7 * k; col = 'rgba(253,230,138,' + al + ')'; }
+      else col = 'rgba(191,219,254,' + al + ')';
+      arrow(x, y, a, l, col, 1.6);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function start() { if (run) return; run = true; size(); raf = requestAnimationFrame(frame); }
+  function stop() { run = false; cancelAnimationFrame(raf); }
+  hero.addEventListener('pointermove', e => { const r = hero.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; if (mx < -9000) { mx = tx; my = ty; } });
+  hero.addEventListener('pointerleave', () => { tx = -9999; ty = -9999; mx = -9999; my = -9999; });
+  window.addEventListener('resize', () => { if (run) size(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? start() : stop()), { threshold: 0.05 }).observe(hero); else start();
+}
+
+
+// ---------------------------------------------------------------- init
+SECTIONS.forEach(sec => {
+  sec.addEventListener('toggle', () => { if (sec.open) { markVisited(sec.id); buildWidgetsIn(sec); } });
+  if (sec.open) { buildWidgetsIn(sec); }
+});
+$$('.quiz').forEach(q => { const id = q.dataset.q; if (QUIZ[id]) renderQuiz(q, id, QUIZ[id]); });
+$('#printBtn').addEventListener('click', () => window.print());
+window.addEventListener('beforeprint', () => { SECTIONS.forEach(s => { s.open = true; s.classList.remove('sec-hide'); }); $$('details.mini').forEach(m => { m.open = true; }); });
+window.addEventListener('afterprint', () => { if (STATE.cur) showSec(STATE.cur, false); });
+initFlip(); initReveal(); initToc(); initExam(); updateProgress();
+initPV(); updGlobal(); initHero();
+if (SECTIONS[0] && SECTIONS[0].open) markVisited(SECTIONS[0].id);
+})();
+
+</script>
+</body>
+</html>
