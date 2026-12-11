@@ -109,6 +109,14 @@
 </head>
 <body class="h-screen w-screen flex flex-col text-slate-800">
 
+    <!-- Fullscreen Toggle (top-right corner) -->
+    <button onclick="toggleFullscreen()" title="მთელ ეკრანზე გაშლა" style="position:fixed; top:12px; right:12px; z-index:100;" class="p-2.5 rounded-xl bg-white/90 hover:bg-white text-slate-700 font-bold transition flex items-center gap-1.5 text-sm shadow-md border border-slate-300">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+        <span class="hidden lg:inline">მთელი ეკრანი</span>
+    </button>
+
     <!-- Top Progress Bar -->
     <div class="w-full h-1.5 bg-slate-200 z-50 shrink-0">
         <div id="progressBar" class="h-full bg-gradient-to-r from-blue-600 via-purple-600 to-emerald-500 transition-all duration-300" style="width: 10%;"></div>
@@ -1404,15 +1412,8 @@
             </button>
         </div>
 
-        <!-- Fullscreen Toggle -->
-        <div>
-            <button onclick="toggleFullscreen()" title="მთელ ეკრანზე გაშლა" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition flex items-center gap-1.5 text-sm">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
-                </svg>
-                <span class="hidden lg:inline">მთელი ეკრანი</span>
-            </button>
-        </div>
+        <!-- Fullscreen button moved to the top-right corner; spacer keeps the footer layout -->
+        <div style="width:44px"></div>
     </footer>
 
     <script>
