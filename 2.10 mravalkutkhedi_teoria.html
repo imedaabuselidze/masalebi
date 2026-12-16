@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>მრავალკუთხედის კუთხეების ჯამი — თეორია</title>
+<meta name="claude:search" content="Interactive slide presentation for 8th-grade geometry on the sum of a polygon's angles, in Georgian. Step-by-step animated diagrams explain why interior angles sum to 180°(n−2), why exterior angles sum to 360°, regular polygons and diagonal counts. Ends with a summary and a five-question multiple-choice quiz with scoring.">
+<style>
+:root{
+  --bg:#f6f3ec; --card:#fffdf8; --ink:#1c2333; --muted:#6b7280; --line:#dcd5c4;
+  --teal:#0f766e; --amber:#d97706; --blue:#2563eb; --green:#15803d; --rose:#be123c; --violet:#7c3aed;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#10141d;overflow:hidden;color:var(--ink);
+  font-family:'Sylfaen','Noto Sans Georgian','BPG Nino Mtavruli','DejaVu Sans',system-ui,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:var(--bg);overflow:hidden;user-select:none}
+i{font-family:'Cambria Math','Times New Roman',Georgia,serif;font-style:italic;font-size:1.06em}
+sub{font-size:.7em;line-height:0}
+b{font-weight:800}
+.hi{color:var(--amber);font-weight:800}
+
+.slide{position:absolute;inset:0;display:none}
+.slide.active{display:block;animation:sin .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes sin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.9)}60%{transform:scale(1.04)}100%{opacity:1;transform:none}}
+
+.body{position:absolute;left:44px;right:44px;top:20px;bottom:60px;display:flex;flex-direction:column;gap:14px}
+.head{display:flex;align-items:center;gap:14px;height:40px;flex:none}
+.badge{background:var(--teal);color:#fff;border-radius:999px;padding:3px 18px;font-weight:800;font-size:21px}
+.topic{font-size:23px;color:var(--muted);font-weight:700}
+.problem{flex:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 22px;font-size:21.5px;line-height:1.5;box-shadow:0 2px 0 rgba(0,0,0,.03)}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:1fr 560px;gap:26px}
+.steps{display:flex;flex-direction:column;gap:9px;min-height:0}
+.step{display:none;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:12px;padding:8px 14px;font-size:20px;line-height:1.42}
+.step.show{display:flex;animation:rise .5s ease both}
+.step.cur{border-left-color:var(--teal);background:#eef9f6}
+.step .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.ans{display:none;background:#fff3d6;border:2px solid var(--amber);border-radius:14px;padding:9px 18px;font-size:24px;font-weight:800;line-height:1.35}
+.ans.show{display:block;animation:pop .55s ease both}
+.ans::before{content:'✓  ';color:var(--amber)}
+.dense .problem{font-size:20px;padding:11px 20px;line-height:1.45}
+.dense .step{font-size:18.5px;padding:6px 12px;line-height:1.38;gap:10px}
+.dense .step .n{width:25px;height:25px;font-size:14px}
+.dense .ans{font-size:22px;padding:7px 16px}
+.dense .steps{gap:7px}
+.figcard{background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:0;overflow:hidden}
+.figcard svg{width:100%;height:100%;display:block}
+
+.ln{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.ln.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s ease,opacity .5s ease}
+.ln.draw.on{stroke-dashoffset:0}
+.ln.dashl{stroke-dasharray:7 6;stroke-width:2.2}
+.ln.arc{stroke:var(--teal);stroke-width:2.4}
+.ln.tk{stroke-width:2.2}
+.ln.hl{stroke-width:5}
+.ln.thin{stroke-width:2}
+.ln.a{stroke:var(--amber)} .ln.b{stroke:var(--blue)} .ln.g{stroke:var(--green)} .ln.r{stroke:var(--rose)} .ln.v{stroke:var(--violet)}
+.sh{opacity:0;transition:opacity .55s ease}
+.sh.on{opacity:1}
+.fl{stroke:none;fill:rgba(15,118,110,.12)}
+.fl.a{fill:rgba(217,119,6,.20)} .fl.b{fill:rgba(37,99,235,.15)} .fl.g{fill:rgba(21,128,61,.17)} .fl.r{fill:rgba(190,18,60,.15)} .fl.v{fill:rgba(124,58,237,.16)}
+.wd{stroke:#fff;stroke-width:1.5;opacity:0;transition:opacity .55s ease}
+.wd.on{opacity:.9}
+.wd.c0{fill:#d97706}.wd.c1{fill:#2563eb}.wd.c2{fill:#15803d}.wd.c3{fill:#be123c}.wd.c4{fill:#7c3aed}.wd.c5{fill:#0f766e}
+.go{transition:transform 1.6s cubic-bezier(.4,0,.2,1)}
+.go.on{transform:translate(var(--gx),var(--gy))}
+.dt{fill:var(--ink)}
+.dt.a{fill:var(--amber)} .dt.g{fill:var(--green)} .dt.r{fill:var(--rose)}
+.lbl{font-family:'Cambria Math','Times New Roman',Georgia,serif;font-style:italic;font-size:25px;fill:var(--ink);
+  paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.lbl.num{font-style:normal;font-weight:800;font-size:19px;font-family:'Sylfaen','DejaVu Sans',sans-serif}
+.lbl.cap{font-style:normal;font-weight:800;font-size:21px;font-family:'Sylfaen','Noto Sans Georgian','DejaVu Sans',sans-serif}
+.lbl.big{font-size:26px}
+.lbl.a{fill:var(--amber)} .lbl.b{fill:var(--blue)} .lbl.g{fill:var(--green)} .lbl.r{fill:var(--rose)} .lbl.t{fill:var(--teal)} .lbl.v{fill:var(--violet)} .lbl.m{fill:var(--muted)}
+
+#bar{position:absolute;left:0;top:0;width:100%;height:5px;background:#e6e0d1;z-index:5}
+#barfill{height:100%;width:0;background:var(--teal);transition:width .5s ease}
+#foot{position:absolute;left:0;right:0;bottom:0;height:54px;display:flex;align-items:center;justify-content:center;gap:12px;z-index:5}
+#foot button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;line-height:1;cursor:pointer;color:var(--ink)}
+#foot button:hover{background:#e8f4f1}
+#dots{display:flex;gap:9px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;background:#cfc8b8;cursor:pointer;transition:transform .2s,background .2s}
+.dot.on{background:var(--teal);transform:scale(1.35)}
+#foot #fs{position:absolute;right:136px;width:auto;height:36px;border-radius:999px;padding:0 16px 0 12px;font-size:15px;font-weight:800;font-family:inherit;display:flex;align-items:center;gap:8px;background:var(--teal);color:#fff;border:none}
+#foot #fs:hover{background:#0b5f58}
+#fs svg{width:18px;height:18px;flex:none}
+#hint{position:absolute;left:44px;font-size:15px;color:var(--muted)}
+#count{position:absolute;right:44px;font-size:18px;color:var(--muted);font-weight:800}
+
+.tl{position:absolute;inset:0;background:linear-gradient(135deg,#f6f3ec 0%,#e7f2ef 100%)}
+.tl .txt{position:absolute;left:80px;top:170px;width:620px}
+.tl .kick{font-size:24px;font-weight:800;color:var(--teal);letter-spacing:.04em}
+.tl h1{font-size:54px;line-height:1.18;margin:14px 0 18px;font-weight:800}
+.tl p{font-size:24px;color:var(--muted);margin:0 0 30px;line-height:1.5}
+.tl .go2{display:inline-block;background:var(--teal);color:#fff;font-weight:800;font-size:22px;padding:12px 30px;border-radius:999px;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
+.tl svg{position:absolute;right:40px;top:100px;width:520px;height:520px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinr{to{transform:rotate(-360deg)}}
+.sp1{transform-origin:260px 260px;animation:spin 18s linear infinite}
+.sp2{transform-origin:260px 260px;animation:spinr 26s linear infinite}
+.sp3{transform-origin:260px 260px;animation:spin 34s linear infinite}
+
+.sum h2{margin:0;font-size:36px}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:9px 14px;cursor:pointer;display:flex;flex-direction:column;gap:5px;opacity:0;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-4px);border-color:var(--teal)}
+.slide.active .card{animation:rise .55s ease both}
+.card .cn{font-weight:800;color:var(--teal);font-size:17px}
+.card .ct{font-size:15px;color:var(--muted);font-weight:700}
+.card .ca{font-size:16.5px;font-weight:800;line-height:1.38;margin-top:auto}
+
+#rot{position:fixed;inset:0;z-index:99;background:#10141dee;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;font-weight:700;font-size:1.15rem}
+#rot.show{display:flex}
+#rot .ph{font-size:64px;display:inline-block;animation:rotph 2.2s ease-in-out infinite}
+@keyframes rotph{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+#rot button{background:#0f766e;color:#fff;border:0;border-radius:999px;padding:12px 22px;font:inherit;font-size:1rem}
+#rot .skip{background:transparent;border:1px solid #fff6;font-size:.85rem;padding:8px 16px}
+.quiz .qtext{flex:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 26px;font-size:27px;font-weight:800;line-height:1.45}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:16px;flex:none}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 20px;font:inherit;font-size:22px;line-height:1.4;color:var(--ink);cursor:pointer;transition:transform .15s,border-color .2s,background .2s}
+.opt:hover{transform:translateY(-2px);border-color:var(--teal)}
+.opt .L{flex:none;width:38px;height:38px;border-radius:50%;background:#e6e0d1;color:var(--ink);font-weight:800;display:flex;align-items:center;justify-content:center}
+.opt.ok{background:#e7f6ec;border-color:var(--green)} .opt.ok .L{background:var(--green);color:#fff}
+.opt.bad{background:#fdecef;border-color:var(--rose)} .opt.bad .L{background:var(--rose);color:#fff}
+.quiz.done .opt{cursor:default} .quiz.done .opt:hover{transform:none}
+.quiz.done .opt:not(.ok):not(.bad){opacity:.55}
+.expl{display:none;border-radius:14px;padding:12px 20px;font-size:21px;line-height:1.45;border:2px solid var(--amber);background:#fff3d6}
+.expl.show{display:block;animation:pop .5s ease both}
+.expl b.r{color:var(--rose)} .expl b.g{color:var(--green)}
+.qhint{font-size:17px;color:var(--muted);text-align:center}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.opts.shake{animation:shake .35s ease}
+.res{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;height:100%}
+.res .big{font-size:96px;font-weight:800;color:var(--teal);line-height:1}
+.res .msg{font-size:30px;font-weight:800}
+.res .det{font-size:20px;color:var(--muted)}
+.res button{background:var(--teal);color:#fff;border:0;border-radius:999px;padding:14px 32px;font:inherit;font-size:22px;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="rot"><div class="ph">📱</div><div>სლაიდები ჰორიზონტალურად უკეთ ჩანს.<br>თუ ტელეფონის ბრუნვა გამორთულია, დააჭირე „ეკრანის გადაბრუნებას“ და ტელეფონი ხელით გადაატრიალე</div><button id="rotTurn">↻ ეკრანის გადაბრუნება</button><button id="rotFs">⛶ სრული ეკრანი</button><button class="skip" id="rotSkip">ასე გავაგრძელებ</button></div>
+<div id="stage">
+  <div id="bar"><div id="barfill"></div></div>
+  <div id="slides"></div>
+  <div id="foot">
+    <button id="fs" title="სრული ეკრანი (F)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" id="fsico"></svg><span id="fstxt">სრული ეკრანი</span></button>
+    <span id="hint">← → ან Space · F — სრული ეკრანი</span>
+    <button id="prev" title="უკან">‹</button>
+    <div id="dots"></div>
+    <button id="next" title="წინ">›</button>
+    <span id="count"></span>
+  </div>
+</div>
+
+<script>
+/* =====================  helpers  ===================== */
+const SVGNS='http://www.w3.org/2000/svg';
+function E(tag,attrs,parent){const e=document.createElementNS(SVGNS,tag);for(const k in (attrs||{}))e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function H(tag,cls,html,parent){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;if(parent)parent.appendChild(e);return e;}
+function M(t){
+  return t.replace(/([A-Za-z]+)_(\d)|([A-Za-z]+)/g,(m,a,b,c)=>a?`<i>${a}</i><sub>${b}</sub>`:`<i>${c}</i>`)
+          .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\{\{(.+?)\}\}/g,'<span class="hi">$1</span>');
+}
+function fillText(e,str){
+  const re=/_(\d)/g;let last=0,m;
+  while((m=re.exec(str))){
+    e.appendChild(document.createTextNode(str.slice(last,m.index)));
+    const t=E('tspan',{'baseline-shift':'sub','font-size':'70%'});t.textContent=m[1];e.appendChild(t);last=re.lastIndex;
+  }
+  e.appendChild(document.createTextNode(str.slice(last)));
+}
+const rad=d=>d*Math.PI/180;
+const mid=(a,b,t=.5)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub2=(a,b)=>[a[0]-b[0],a[1]-b[1]];
+const unit=v=>{const l=Math.hypot(v[0],v[1]);return [v[0]/l,v[1]/l];};
+const cen=ps=>[ps.reduce((s,p)=>s+p[0],0)/ps.length,ps.reduce((s,p)=>s+p[1],0)/ps.length];
+function regPoly(n,c,R,rot){const r=[];for(let k=0;k<n;k++){const a=rad(rot+360*k/n);r.push([c[0]+R*Math.cos(a),c[1]+R*Math.sin(a)]);}return r;}
+
+/* მათემატიკური კოორდინატები: x მარჯვნივ, y ზემოთ; ნახაზი 480×420 */
+class Fig{
+  constructor(svg){
+    this.svg=svg;this.L={};
+    ['fill','line','mark','pt','txt'].forEach(n=>this.L[n]=E('g',{},svg));
+  }
+  X(p){return [p[0],420-p[1]];}
+  reg(e,o){if(o.s!=null)e.setAttribute('data-s',o.s);if(o.e!=null)e.setAttribute('data-e',o.e);return e;}
+  seg(a,b,o={}){
+    const [x1,y1]=this.X(a),[x2,y2]=this.X(b);
+    const cls='ln '+(o.dash?'dashl sh':'draw')+(o.c?' '+o.c:'')+(o.hl?' hl':'')+(o.thin?' thin':'');
+    const e=E('path',{d:`M${x1} ${y1}L${x2} ${y2}`,class:cls},this.L[o.layer||'line']);
+    if(!o.dash)e.setAttribute('pathLength','1');
+    return this.reg(e,o);
+  }
+  shape(pts,o={}){
+    const d='M'+pts.map(p=>this.X(p).join(' ')).join('L')+'Z';
+    const e=E('path',{d,class:'ln draw'+(o.c?' '+o.c:'')+(o.hl?' hl':''),pathLength:1},this.L[o.layer||'line']);
+    return this.reg(e,o);
+  }
+  fill(pts,o={}){
+    const d='M'+pts.map(p=>this.X(p).join(' ')).join('L')+'Z';
+    const e=E('path',{d,class:'fl sh'+(o.c?' '+o.c:'')},this.L.fill);return this.reg(e,o);
+  }
+  dot(p,o={}){
+    const [x,y]=this.X(p);
+    const e=E('circle',{cx:x,cy:y,r:o.r||4.6,class:'dt sh'+(o.c?' '+o.c:'')},this.L.pt);
+    return this.reg(e,o);
+  }
+  lab(text,p,dx,dy,o={}){
+    const [x,y]=this.X(p);
+    const e=E('text',{x:x+(dx||0),y:y+(dy||0),'text-anchor':o.anchor||'middle','dominant-baseline':'central',
+      class:'lbl sh'+(o.num?' num':'')+(o.cap?' cap':'')+(o.big?' big':'')+(o.c?' '+o.c:'')},this.L.txt);
+    fillText(e,text);
+    return this.reg(e,o);
+  }
+  arcpts(v,a1,d,rr){const pts=[];for(let i=0;i<=40;i++){const a=a1+d*i/40;pts.push([v[0]+Math.cos(a)*rr,v[1]+Math.sin(a)*rr]);}return pts;}
+  arc(v,p1,p2,r,o={}){
+    const a1=Math.atan2(p1[1]-v[1],p1[0]-v[0]),a2=Math.atan2(p2[1]-v[1],p2[0]-v[0]);
+    let d=a2-a1;
+    if(o.reflex){while(d<0)d+=2*Math.PI;if(d<Math.PI)d-=2*Math.PI;}
+    else{while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;}
+    const n=o.n||1;
+    for(let k=0;k<n;k++){
+      const pts=this.arcpts(v,a1,d,r+k*5);
+      const e=E('path',{d:'M'+pts.map(p=>this.X(p).join(' ')).join('L'),class:'ln draw arc'+(o.c?' '+o.c:''),pathLength:1},this.L.mark);
+      this.reg(e,o);
+    }
+    if(o.t!=null){
+      const am=a1+d/2,rr=r+(n-1)*5+(o.lr==null?18:o.lr);
+      this.lab(o.t,[v[0]+Math.cos(am)*rr,v[1]+Math.sin(am)*rr],0,0,{...o,num:1,c:o.tc||o.c});
+    }
+  }
+  sector(v,dir1,degs,r,cls,o={}){ // ფერადი სექტორი v წვეროსთან dir1 მიმართულებიდან degs გრადუსით (საათის ისრის საწინააღმდეგოდ)
+    const a1=Math.atan2(dir1[1],dir1[0]);
+    const pts=[v,...this.arcpts(v,a1,rad(degs),r)];
+    const e=E('path',{d:'M'+pts.map(p=>this.X(p).join(' ')).join('L')+'Z',class:'wd '+cls},o.parent||this.L.fill);
+    return this.reg(e,o);
+  }
+  rt(v,p1,p2,size,o={}){
+    const V=this.X(v),A=this.X(p1),B=this.X(p2);
+    const u=(P)=>{const dx=P[0]-V[0],dy=P[1]-V[1],l=Math.hypot(dx,dy);return [dx/l,dy/l];};
+    const u1=u(A),u2=u(B),s=size||12;
+    const p=[[V[0]+u1[0]*s,V[1]+u1[1]*s],[V[0]+(u1[0]+u2[0])*s,V[1]+(u1[1]+u2[1])*s],[V[0]+u2[0]*s,V[1]+u2[1]*s]];
+    const e=E('path',{d:'M'+p.map(q=>q.join(' ')).join('L'),class:'ln draw thin'+(o.c?' '+o.c:''),pathLength:1},this.L.mark);
+    return this.reg(e,o);
+  }
+  tick(a,b,n,o={}){
+    const A=this.X(a),B=this.X(b),mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;
+    const dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy),tx=dx/l,ty=dy/l,nx=-ty,ny=tx;
+    n=n||1;
+    for(let i=0;i<n;i++){
+      const off=(i-(n-1)/2)*6,cx=mx+tx*off,cy=my+ty*off;
+      const e=E('path',{d:`M${cx+nx*7} ${cy+ny*7}L${cx-nx*7} ${cy-ny*7}`,class:'ln tk sh'+(o.c?' '+o.c:'')},this.L.mark);
+      this.reg(e,o);
+    }
+  }
+}
+/* წვეროების ასოები ცენტრიდან გარეთ */
+function names(f,pts,ls,o={}){const c=cen(pts);pts.forEach((p,i)=>{const u=unit(sub2(p,c));f.lab(ls[i],add(p,[u[0]*(o.d||20),u[1]*(o.d||20)]),0,0,{s:o.s==null?0:o.s});});}
+/* შიგა კუთხის რკალი k წვეროსთან */
+function iarc(f,pts,k,r,o){const n=pts.length;f.arc(pts[k],pts[(k+n-1)%n],pts[(k+1)%n],r,o);}
+
+/* =====================  slides  ===================== */
+const P=[];
+
+/* ---- 1. ამოზნექილი ფიგურა ---- */
+P.push({
+  badge:'განმარტება',topic:'ამოზნექილი ფიგურა',
+  text:'ფიგურას ეწოდება **ამოზნექილი**, თუ მისი ნებისმიერი ორი წერტილის შემაერთებელი მონაკვეთი მთლიანად ამ ფიგურაში მდებარეობს.',
+  steps:[
+    'ხუთკუთხედში ავიღოთ ნებისმიერი ორი წერტილი და შევაერთოთ — მონაკვეთი მთლიანად შიგნითაა.',
+    'სხვა წერტილებიც რომ ავიღოთ, შედეგი იგივეა. ეს ხუთკუთხედი **ამოზნექილია**.',
+    'ამ ფიგურას „ჩაზნექილი“ კუთხე აქვს. ავიღოთ ორი წერტილი — მათი შემაერთებელი მონაკვეთის ნაწილი ფიგურის **გარეთ** გადის.',
+    'საკმარისია ერთი ასეთი წყვილი — ფიგურა **არაამოზნექილია**.'
+  ],
+  ans:'ამოზნექილში ყველა მონაკვეთი შიგნით რჩება.',
+  sum:'ამოზნექილია, თუ ნებისმიერი ორი წერტილის შემაერთებელი მონაკვეთი ფიგურაშია.',
+  fig(f){
+    const pen=regPoly(5,[120,235],95,90);
+    f.fill(pen,{s:0,c:'g'});f.shape(pen,{s:0});
+    const P1=[80,280],P2=[165,190],P3=[70,200],P4=[170,275];
+    f.dot(P1,{s:1,c:'g'});f.dot(P2,{s:1,c:'g'});f.seg(P1,P2,{s:1,c:'g',hl:1,layer:'mark'});
+    f.dot(P3,{s:2,c:'g'});f.dot(P4,{s:2,c:'g'});f.seg(P3,P4,{s:2,c:'g',hl:1,layer:'mark'});
+    f.lab('ამოზნექილი',[120,95],0,0,{s:2,cap:1,c:'g'});
+    const dart=[[290,350],[460,240],[290,130],[350,240]];
+    f.fill(dart,{s:0,c:'r'});f.shape(dart,{s:0});
+    const Q1=[330,300],Q2=[330,180];
+    f.dot(Q1,{s:3,c:'r'});f.dot(Q2,{s:3,c:'r'});
+    f.seg(Q1,[330,277],{s:3,c:'g',hl:1,layer:'mark'});f.seg([330,203],Q2,{s:3,c:'g',hl:1,layer:'mark'});
+    f.seg([330,277],[330,203],{s:3,c:'r',hl:1,layer:'mark'});
+    f.lab('გარეთ!',[330,240],-38,0,{s:3,cap:1,c:'r'});
+    f.lab('არაამოზნექილი',[370,95],0,0,{s:4,cap:1,c:'r'});
+  }
+});
+
+/* ---- 2. ოთხკუთხედი ---- */
+P.push({
+  badge:'გავიხსენოთ',topic:'ოთხკუთხედის კუთხეების ჯამი',
+  text:'რატომ არის ამოზნექილი ოთხკუთხედის კუთხეების ჯამი **360°**? დავყოთ ის სამკუთხედებად — სამკუთხედის კუთხეების ჯამი ხომ ვიცით.',
+  steps:[
+    'AC დიაგონალი ოთხკუთხედს ორ სამკუთხედად ყოფს: ABC და ACD.',
+    'ABC სამკუთხედის კუთხეების ჯამი 180°-ია (ლურჯი რკალები).',
+    'ACD სამკუთხედის კუთხეების ჯამიც 180°-ია (ნარინჯისფერი რკალები).',
+    'A და C კუთხეები ორ ნაწილად გაიყო, მაგრამ ყველა ნაწილი ერთად ზუსტად ოთხკუთხედის ოთხ კუთხეს ქმნის: 180° + 180° = 360°.'
+  ],
+  ans:'∠A + ∠B + ∠C + ∠D = 2 · 180° = 360°.',
+  sum:'ოთხკუთხედი = 2 სამკუთხედი, ჯამი 360°.',
+  fig(f){
+    const A=[50,90],B=[130,340],C=[400,310],D=[440,70];
+    f.shape([A,B,C,D],{s:0});names(f,[A,B,C,D],['A','B','C','D']);
+    f.seg(A,C,{s:1,c:'r',hl:1,layer:'mark'});
+    f.fill([A,B,C],{s:2,c:'b'});
+    f.arc(A,C,B,36,{s:2,c:'b'});f.arc(B,A,C,30,{s:2,c:'b'});f.arc(C,B,A,36,{s:2,c:'b'});
+    f.lab('180°',cen([A,B,C]),0,0,{s:2,cap:1,c:'b'});
+    f.fill([A,C,D],{s:3,c:'a'});
+    f.arc(A,D,C,48,{s:3,c:'a'});f.arc(C,A,D,48,{s:3,c:'a'});f.arc(D,C,A,30,{s:3,c:'a'});
+    f.lab('180°',cen([A,C,D]),0,0,{s:3,cap:1,c:'a'});
+    f.lab('180° + 180° = 360°',[240,30],0,0,{s:4,cap:1,big:1,c:'t'});
+  }
+});
+
+/* ---- 3. რატომ n-2 სამკუთხედი ---- */
+P.push({
+  badge:'იდეა',topic:'ერთი წვეროდან — n − 2 სამკუთხედი',
+  text:'ამოზნექილი n-კუთხედის ერთი წვეროდან გავავლოთ ყველა დიაგონალი. რამდენ სამკუთხედად დაიყოფა მრავალკუთხედი?',
+  steps:[
+    'ხუთკუთხედი: A წვეროდან 2 დიაგონალი — 3 სამკუთხედი.',
+    'ექვსკუთხედი: A წვეროდან 3 დიაგონალი — 4 სამკუთხედი.',
+    'რატომ ყოველთვის 2-ით ნაკლები? თითო სამკუთხედი თითო გვერდს „ეყრდნობა“ — გარდა A-ს ორი მეზობელი გვერდისა (წითელი): ისინი უკვე სამკუთხედების გვერდებია.',
+    'ამიტომ n-კუთხედი იყოფა {{n − 2}} სამკუთხედად, და კუთხეების ჯამი იქნება 180° · (n − 2).'
+  ],
+  ans:'n-კუთხედი = (n − 2) სამკუთხედი.',
+  sum:'ერთი წვეროდან დიაგონალები n-კუთხედს n − 2 სამკუთხედად ყოფს.',
+  fig(f){
+    const pen=regPoly(5,[118,250],100,90),hex=regPoly(6,[360,250],105,90);
+    const cl=['b','a','g','v'];
+    f.shape(pen,{s:0});f.shape(hex,{s:0});
+    f.lab('A',pen[0],0,-20,{s:0});f.lab('A',hex[0],0,-20,{s:0});
+    for(let k=1;k<4;k++)f.fill([pen[0],pen[k],pen[k+1]],{s:1,c:cl[k-1]});
+    f.seg(pen[0],pen[2],{s:1,c:'r',thin:1,layer:'mark'});f.seg(pen[0],pen[3],{s:1,c:'r',thin:1,layer:'mark'});
+    f.lab('3 სამკუთხედი',[118,115],0,0,{s:1,cap:1,c:'b'});
+    for(let k=1;k<5;k++)f.fill([hex[0],hex[k],hex[k+1]],{s:2,c:cl[k-1]});
+    for(let k=2;k<5;k++)f.seg(hex[0],hex[k],{s:2,c:'r',thin:1,layer:'mark'});
+    f.lab('4 სამკუთხედი',[360,115],0,0,{s:2,cap:1,c:'b'});
+    f.seg(pen[0],pen[1],{s:3,c:'r',hl:1,layer:'mark'});f.seg(pen[0],pen[4],{s:3,c:'r',hl:1,layer:'mark'});
+    f.seg(hex[0],hex[1],{s:3,c:'r',hl:1,layer:'mark'});f.seg(hex[0],hex[5],{s:3,c:'r',hl:1,layer:'mark'});
+    f.lab('5 − 2 = 3',[118,70],0,0,{s:3,cap:1,c:'r'});f.lab('6 − 2 = 4',[360,70],0,0,{s:3,cap:1,c:'r'});
+    f.lab('n − 2 სამკუთხედი',[240,25],0,0,{s:4,cap:1,big:1,c:'t'});
+  }
+});
+
+/* ---- 4. თეორემა 1 ---- */
+P.push({
+  badge:'თეორემა 1',topic:'n-კუთხედის შიგა კუთხეების ჯამი',
+  text:'**ამოზნექილი n-კუთხედის შიგა კუთხეების ჯამი 180°(n − 2)-ის ტოლია.** დავამტკიცოთ წიგნის ხერხით — შიგნით აღებული O წერტილით.',
+  steps:[
+    'ავიღოთ O წერტილი მრავალკუთხედის შიგნით და შევაერთოთ ყველა წვეროსთან.',
+    'მივიღეთ n სამკუთხედი (აქ 6). მათი ყველა კუთხის ჯამია 180° · n.',
+    'მაგრამ ამ ჯამში შედის O-სთან მდებარე კუთხეებიც (წითელი) — ისინი ერთად სრულ კუთხეს ქმნის: 360°. ეს კუთხეები მრავალკუთხედის კუთხეები არ არის.',
+    'გამოვაკლოთ: 180° · n − 360° = 180° · n − 180° · 2 = 180°(n − 2).'
+  ],
+  ans:'შიგა კუთხეების ჯამი = 180°(n − 2).',
+  sum:'შიგა კუთხეების ჯამი = 180°(n − 2) (180°·n − 360°).',
+  fig(f){
+    const V=[[90,140],[230,70],[400,120],[440,260],[300,360],[110,320]],O=[250,215];
+    const cl=['b','a','g','v','b','a'];
+    f.shape(V,{s:0});
+    f.dot(O,{s:1});f.lab('O',O,14,16,{s:1});
+    V.forEach(p=>f.seg(O,p,{s:1,thin:1}));
+    V.forEach((p,i)=>f.fill([O,p,V[(i+1)%6]],{s:2,c:cl[i]}));
+    f.lab('6 · 180°',[240,30],0,0,{s:2,cap:1,c:'b'});
+    V.forEach((p,i)=>f.arc(O,p,V[(i+1)%6],24,{s:3,c:'r'}));
+    f.lab('360°',O,0,-45,{s:3,cap:1,c:'r'});
+    f.lab('6 · 180° − 360° = 720°',[240,30],0,0,{s:4,cap:1,big:1,c:'t'});
+  }
+});
+// მე-2 ნაბიჯის წარწერა მე-4 ნაბიჯზე ქრება
+P[P.length-1].after=(svg)=>{const t=[...svg.querySelectorAll('text')].find(e=>e.textContent==='6 · 180°');if(t)t.setAttribute('data-e',4);};
+
+/* ---- 5. ცხრილი ---- */
+P.push({
+  badge:'მაგალითები',topic:'რამდენია ჯამი სხვადასხვა n-ისთვის?',
+  text:'გამოვიყენოთ ფორმულა 180°(n − 2). დავაკვირდეთ, როგორ იცვლება ჯამი, როცა გვერდების რიცხვი 1-ით იზრდება.',
+  steps:[
+    'სამკუთხედი: 180° · 1 = 180°; ოთხკუთხედი: 180° · 2 = 360°.',
+    'ხუთკუთხედი: 180° · 3 = 540°; ექვსკუთხედი: 180° · 4 = 720°.',
+    'შვიდკუთხედი: 180° · 5 = 900°; რვაკუთხედი: 180° · 6 = 1080°.',
+    'ყოველი ახალი გვერდი ერთ ახალ სამკუთხედს ამატებს — ჯამი {{180°-ით}} იზრდება. ამიტომ ჯამი ყოველთვის 180°-ის ჯერადია (მაგ. 450° არ შეიძლება იყოს).'
+  ],
+  ans:'n-ის 1-ით გაზრდა → ჯამი +180°.',
+  sum:'180°, 360°, 540°, 720°, 900°, 1080° … ყოველ გვერდზე +180°.',
+  fig(f){
+    const rows=[[3,'180°'],[4,'360°'],[5,'540°'],[6,'720°'],[7,'900°'],[8,'1080°']];
+    f.lab('n',[70,385],0,0,{s:0});f.lab('ჯამი',[300,385],0,0,{s:0,cap:1,c:'m'});
+    f.seg([30,365],[450,365],{s:0,thin:1});
+    rows.forEach((r,i)=>{
+      const y=330-i*56,st=1+Math.floor(i/2);
+      const poly=regPoly(r[0],[150,y],22,90);
+      f.lab(String(r[0]),[70,y],0,0,{s:st,num:1});
+      f.shape(poly,{s:st,c:'b'});
+      f.lab(r[1],[300,y],0,0,{s:st,cap:1,c:'t'});
+      if(i>0)f.lab('+180°',[410,y+28],0,0,{s:4,cap:1,c:'a'});
+    });
+  }
+});
+
+/* ---- 6. რატომ ამოზნექილი ---- */
+P.push({
+  badge:'ყურადღება',topic:'რატომ წერია თეორემაში „ამოზნექილი“?',
+  text:'დამტკიცებაში ვიყენებდით, რომ დიაგონალები (ან O-სთან შემაერთებელი მონაკვეთები) **მრავალკუთხედის შიგნით** გადის. არაამოზნექილში ეს ყოველთვის ასე არ არის.',
+  steps:[
+    'ABCD ოთხკუთხედი არაამოზნექილია: D-სთან კუთხე 180°-ზე მეტია.',
+    'A წვეროდან AC დიაგონალი ოთხკუთხედის **გარეთ** გადის — A წვეროდან დაყოფა აქ აღარ მუშაობს.',
+    'ამიტომ თეორემა ჩამოყალიბებულია ამოზნექილი მრავალკუთხედისთვის — მისთვის დამტკიცება ყოველთვის სწორია.',
+    'შენიშვნა: ამ ოთხკუთხედს BD დიაგონალი მაინც ყოფს ორ სამკუთხედად, ამიტომ მისი ჯამიც 360°-ია (სავარჯიშო 13). მაგრამ ეს სხვა გზით მტკიცდება.'
+  ],
+  ans:'დამტკიცება ამოზნექილობას ეყრდნობა.',
+  sum:'თეორემა ამოზნექილი მრავალკუთხედისთვისაა: დიაგონალები შიგნით უნდა იყოს.',
+  fig(f){
+    const A=[60,350],B=[440,220],C=[60,90],D=[210,220];
+    f.fill([A,B,C,D],{s:0,c:'b'});f.shape([A,B,C,D],{s:0});
+    f.lab('A',A,-14,-10,{s:0});f.lab('B',B,18,0,{s:0});f.lab('C',C,-14,10,{s:0});f.lab('D',D,-22,0,{s:0});
+    f.arc(D,A,C,30,{s:1,c:'a',reflex:1});f.lab('> 180°',D,62,-34,{s:1,cap:1,c:'a'});
+    f.seg(A,C,{s:2,c:'r',hl:1,layer:'mark'});f.lab('გარეთ!',[60,220],12,0,{s:2,cap:1,c:'r',anchor:'start'});
+    f.seg(B,D,{s:4,c:'g',hl:1,layer:'mark'});
+    f.fill([A,B,D],{s:4,c:'a'});f.fill([B,C,D],{s:4,c:'g'});
+    f.lab('180° + 180° = 360°',[300,40],0,0,{s:4,cap:1,c:'g'});
+  }
+});
+
+/* ---- 7. გარე კუთხეები ---- */
+const PENT=[[130,110],[360,95],[420,250],[260,330],[95,245]];
+function extInfo(V){ // გარე კუთხე: წინა გვერდის გაგრძელება → შემდეგი გვერდი
+  const n=V.length;return V.map((p,k)=>{const pr=V[(k+n-1)%n],nx=V[(k+1)%n];
+    const d1=unit(sub2(p,pr)),d2=unit(sub2(nx,p));
+    let a=Math.atan2(d2[1],d2[0])-Math.atan2(d1[1],d1[0]);while(a<0)a+=2*Math.PI;
+    return {p,pr,nx,d1,d2,deg:a*180/Math.PI};});
+}
+P.push({
+  badge:'თეორემა 2',topic:'გარე კუთხეების ჯამი',
+  text:'**ამოზნექილი მრავალკუთხედის გარე კუთხეების ჯამი 360°-ია** — გვერდების რაოდენობაზე დამოკიდებული არ არის. (ყოველ წვეროსთან ვიღებთ ერთ გარე კუთხეს.)',
+  steps:[
+    'ყოველ წვეროსთან გარე კუთხე და შიგა კუთხე მოსაზღვრე კუთხეებია: მათი ჯამი 180°.',
+    'n წვეროა, ამიტომ ყველა შიგა და გარე კუთხე ერთად: 180° · n.',
+    'აქედან შიგა კუთხეების ჯამი (თეორემა 1) არის 180°(n − 2).',
+    'გარე კუთხეები: 180° · n − 180°(n − 2) = 180° · n − 180° · n + 360° = {{360°}}.'
+  ],
+  ans:'გარე კუთხეების ჯამი = 360°.',
+  sum:'გარე კუთხეების ჯამი = 360° ნებისმიერი n-ისთვის.',
+  fig(f){
+    const V=PENT;f.shape(V,{s:0});
+    const X=extInfo(V);
+    X.forEach((x,k)=>{
+      const st=k===1?1:2;
+      const e=add(x.p,[x.d1[0]*70,x.d1[1]*70]);
+      f.seg(x.p,e,{s:st,dash:1});
+      f.arc(x.p,e,x.nx,26,{s:st,c:'a'});
+      if(k===1){iarc(f,V,1,22,{s:1,c:'t'});f.lab('შიგა + გარე = 180°',[250,25],0,0,{s:1,e:2,cap:1,c:'t'});}
+    });
+    f.lab('n · 180° − 180°(n − 2) = 360°',[240,25],0,0,{s:4,cap:1,c:'a'});
+  }
+});
+
+/* ---- 8. გარე კუთხეები — ვიზუალურად ---- */
+P.push({
+  badge:'რატომ?',topic:'გარე კუთხეები სრულ წრეს ქმნის',
+  text:'ვნახოთ, რატომ არის გარე კუთხეების ჯამი 360° — ფორმულის გარეშე.',
+  steps:[
+    'ყოველ წვეროსთან გარე კუთხე ფერადად შევღებოთ.',
+    'წარმოვიდგინოთ, რომ მრავალკუთხედი იკუმშება და ერთ წერტილად იქცევა. გარე კუთხეები არ იცვლება — ისინი ერთ წერტილთან ხვდებიან.',
+    'ფერადმა სექტორებმა ერთად სრული წრე შეავსო — {{360°}}. ეს ნებისმიერი ამოზნექილი მრავალკუთხედისთვის ასეა.'
+  ],
+  ans:'გარე კუთხეები ერთად სრულ კუთხეს — 360°-ს ქმნის.',
+  sum:'იკუმშება → გარე კუთხეები ერთ წერტილთან სრულ წრეს ქმნის.',
+  fig(f){
+    const V=PENT,X=extInfo(V),C0=[240,210];
+    const poly=f.shape(V,{s:0,e:2});
+    X.forEach((x,k)=>{const e=add(x.p,[x.d1[0]*60,x.d1[1]*60]);f.seg(x.p,e,{s:0,e:2,dash:1});});
+    X.forEach((x,k)=>{
+      const g=E('g',{class:'go','data-s':2},f.L.mark);
+      const [vx,vy]=f.X(x.p),[cx,cy]=f.X(C0);
+      g.style.setProperty('--gx',(cx-vx)+'px');g.style.setProperty('--gy',(cy-vy)+'px');
+      f.sector(x.p,x.d1,x.deg,78,'c'+k,{s:1,parent:g});
+    });
+    f.lab('360°',C0,0,-108,{s:3,cap:1,big:1,c:'t'});
+  }
+});
+
+/* ---- 9. წესიერი მრავალკუთხედი ---- */
+P.push({
+  badge:'განმარტება',topic:'წესიერი მრავალკუთხედი',
+  text:'მრავალკუთხედს ეწოდება **წესიერი**, თუ მისი **ყველა გვერდი ტოლია და ყველა კუთხე ტოლია**. ორივე პირობა ერთად აუცილებელია!',
+  steps:[
+    'რომბი: ყველა გვერდი ტოლია, მაგრამ კუთხეები — არა. **წესიერი არ არის.**',
+    'მართკუთხედი: ყველა კუთხე ტოლია (90°), მაგრამ გვერდები — არა. **წესიერი არ არის.**',
+    'ოთხკუთხედებიდან წესიერია მხოლოდ კვადრატი, სამკუთხედებიდან — ტოლგვერდა სამკუთხედი.',
+    'წესიერ ექვსკუთხედს ყველა გვერდიც ტოლი აქვს და ყველა კუთხეც — **წესიერია.**'
+  ],
+  ans:'წესიერი = ტოლი გვერდები + ტოლი კუთხეები.',
+  sum:'წესიერია, თუ ყველა გვერდი და ყველა კუთხე ტოლია.',
+  fig(f){
+    const rh=[[85,330],[140,250],[85,170],[30,250]];
+    f.shape(rh,{s:0});
+    f.tick(rh[0],rh[1],1,{s:1,c:'g'});f.tick(rh[1],rh[2],1,{s:1,c:'g'});f.tick(rh[2],rh[3],1,{s:1,c:'g'});f.tick(rh[3],rh[0],1,{s:1,c:'g'});
+    f.arc(rh[0],rh[3],rh[1],18,{s:1,c:'r'});f.arc(rh[1],rh[0],rh[2],18,{s:1,c:'r',n:2});
+    f.lab('რომბი',[85,130],0,0,{s:0,cap:1});f.lab('✗',[85,95],0,0,{s:1,cap:1,big:1,c:'r'});
+    const re=[[185,310],[295,310],[295,190],[185,190]];
+    f.shape(re,{s:0});
+    re.forEach((p,k)=>f.rt(p,re[(k+3)%4],re[(k+1)%4],12,{s:2,c:'g'}));
+    f.tick(re[0],re[1],1,{s:2,c:'r'});f.tick(re[2],re[3],1,{s:2,c:'r'});f.tick(re[1],re[2],2,{s:2,c:'r'});f.tick(re[3],re[0],2,{s:2,c:'r'});
+    f.lab('მართკუთხედი',[240,130],0,0,{s:0,cap:1});f.lab('✗',[240,95],0,0,{s:2,cap:1,big:1,c:'r'});
+    const hx=regPoly(6,[400,250],68,0);
+    f.shape(hx,{s:0});
+    hx.forEach((p,k)=>{f.tick(p,hx[(k+1)%6],1,{s:4,c:'g'});iarc(f,hx,k,15,{s:4,c:'g'});});
+    f.lab('ექვსკუთხედი',[400,130],0,0,{s:0,cap:1});f.lab('✓',[400,95],0,0,{s:4,cap:1,big:1,c:'g'});
+    f.lab('წესიერია: კვადრატი,',[240,58],0,0,{s:3,cap:1,c:'t'});f.lab('ტოლგვერდა სამკუთხედი',[240,30],0,0,{s:3,cap:1,c:'t'});
+  }
+});
+
+/* ---- 10. წესიერი n-კუთხედის კუთხე ---- */
+P.push({
+  badge:'ფორმულა',topic:'წესიერი n-კუთხედის კუთხე',
+  text:'წესიერ n-კუთხედს n ტოლი კუთხე აქვს, მათი ჯამი 180°(n − 2). ამიტომ თითო კუთხე = **180°(n − 2) : n**, თითო გარე კუთხე = **360° : n**.',
+  steps:[
+    'წესიერი ექვსკუთხედი: კუთხეების ჯამი 180° · 4 = 720°.',
+    '6 ტოლი კუთხეა: თითო კუთხე 720° : 6 = 120°.',
+    'გარე კუთხე: 360° : 6 = 60°. შემოწმება: 120° + 60° = 180° ✓.',
+    'წესიერი რვაკუთხედი: გარე კუთხე 360° : 8 = 45°, შიგა 180° − 45° = 135°.',
+    'შებრუნებული ამოცანა: კუთხე 150°-ია → გარე კუთხე 30° → n = 360° : 30° = {{12}}.'
+  ],
+  ans:'შიგა = 180°(n − 2) : n,  გარე = 360° : n.',
+  sum:'წესიერი n-კუთხედის კუთხე 180°(n − 2) : n, გარე კუთხე 360° : n.',
+  fig(f){
+    const hx=regPoly(6,[230,215],125,90);
+    f.shape(hx,{s:0});
+    hx.forEach((p,k)=>f.tick(p,hx[(k+1)%6],1,{s:0}));
+    hx.forEach((p,k)=>iarc(f,hx,k,20,{s:1,c:'b'}));
+    f.lab('720°',[230,215],0,0,{s:1,e:2,cap:1,big:1,c:'b'});
+    iarc(f,hx,0,30,{s:2,c:'a',t:'120°',lr:22,tc:'a'});
+    f.lab('720° : 6 = 120°',[230,215],0,0,{s:2,cap:1,c:'b'});
+    const X=extInfo(hx)[5];const e=add(X.p,[X.d1[0]*80,X.d1[1]*80]);
+    f.seg(X.p,e,{s:3,dash:1});f.arc(X.p,e,X.nx,30,{s:3,c:'g',t:'60°',lr:22,tc:'g'});
+    f.lab('რვაკუთხედი: 135°',[230,30],0,0,{s:4,e:5,cap:1,c:'v'});
+    f.lab('150° → 30° → n = 12',[230,30],0,0,{s:5,cap:1,c:'r'});
+  }
+});
+
+/* ---- 11. დიაგონალები ---- */
+P.push({
+  badge:'დამატებით',topic:'რამდენი დიაგონალი აქვს n-კუთხედს?',
+  text:'დიაგონალი აერთებს ორ **არამეზობელ** წვეროს. ამოზნექილ n-კუთხედს აქვს **n(n − 3) : 2** დიაგონალი.',
+  steps:[
+    'A წვეროდან დიაგონალი არ გადის თავისკენ და ორი მეზობელი წვეროსკენ (იქ გვერდებია). ამიტომ ერთი წვეროდან გადის n − 3 დიაგონალი (აქ 6 − 3 = 3).',
+    'ყველა წვეროდან ერთად: 6 · 3 = 18. მაგრამ ყოველი დიაგონალი ორჯერ დავთვალეთ — ორივე ბოლოდან (მაგ. AC და CA).',
+    'ამიტომ ვყოფთ 2-ზე: 18 : 2 = 9 დიაგონალი. ზოგადად: n(n − 3) : 2.',
+    'წიგნის ამოცანა: n(n − 3) : 2 = 14 → n(n − 3) = 28 → n = 7. შიგა კუთხეების ჯამი 180° · 5 = {{900°}}.'
+  ],
+  ans:'დიაგონალები: n(n − 3) : 2.',
+  sum:'დიაგონალების რაოდენობა n(n − 3) : 2; ერთი წვეროდან n − 3.',
+  fig(f){
+    const hx=regPoly(6,[240,228],138,90),L=['A','B','C','D','E','F'];
+    f.shape(hx,{s:0});names(f,hx,L);
+    f.dot(hx[0],{s:1,c:'a',r:6});
+    f.seg(hx[0],hx[1],{s:1,c:'r',hl:1,layer:'mark'});f.seg(hx[0],hx[5],{s:1,c:'r',hl:1,layer:'mark'});
+    [2,3,4].forEach(k=>f.seg(hx[0],hx[k],{s:1,c:'a',hl:1,layer:'mark'}));
+    f.lab('n − 3 = 3',[240,25],0,0,{s:1,e:2,cap:1,c:'a'});
+    for(let i=1;i<6;i++)for(let j=i+2;j<6;j++)f.seg(hx[i],hx[j],{s:2,c:'b',thin:1});
+    f.lab('6 · 3 = 18 → 18 : 2 = 9',[240,25],0,0,{s:3,cap:1,c:'b'});
+  }
+});
+
+/* =====================  build slides  ===================== */
+const slides=[];
+const root=document.getElementById('slides');
+
+function buildTitle(){
+  const el=H('section','slide',null,root);
+  el.innerHTML=`
+  <div class="tl">
+    <div class="txt">
+      <div class="kick">VIII კლასი · გეომეტრია · თემა 2.10</div>
+      <h1>მრავალკუთხედის კუთხეების ჯამი</h1>
+      <p>რატომ არის შიგა კუთხეების ჯამი 180°(n − 2), გარე კუთხეებისა კი ყოველთვის 360° — ვიზუალურად</p>
+      <span class="go2">დაწყება →</span>
+    </div>
+    <svg viewBox="0 0 520 520">
+      <g class="sp3"><polygon points="${regPoly(8,[260,260],220,0).map(p=>p.join(',')).join(' ')}" fill="rgba(124,58,237,.07)" stroke="#7c3aed" stroke-width="3" stroke-dasharray="9 7"/></g>
+      <g class="sp2"><polygon points="${regPoly(6,[260,260],170,90).map(p=>p.join(',')).join(' ')}" fill="rgba(37,99,235,.09)" stroke="#2563eb" stroke-width="3.2"/></g>
+      <g class="sp1"><polygon points="${regPoly(5,[260,260],115,-90).map(p=>p.join(',')).join(' ')}" fill="rgba(217,119,6,.16)" stroke="#d97706" stroke-width="3.5"/></g>
+      <circle cx="260" cy="260" r="7" fill="#0f766e"/>
+      <text x="260" y="300" text-anchor="middle" font-size="30" font-weight="800" fill="#0f766e" font-family="Cambria Math,Times New Roman,serif">180°(n − 2)</text>
+    </svg>
+  </div>`;
+  slides.push({el,max:0,kind:'title'});
+}
+
+function buildProblem(p,idx){
+  const el=H('section','slide'+(p.steps.length>=5?' dense':''),null,root);
+  const body=H('div','body',null,el);
+  const head=H('div','head',null,body);
+  H('span','badge',p.badge,head);
+  H('span','topic',p.topic,head);
+  H('div','problem',M(p.text),body);
+  const cols=H('div','cols',null,body);
+  const stepsBox=H('div','steps',null,cols);
+  const stepEls=p.steps.map((t,k)=>H('div','step',`<span class="n">${k+1}</span><span class="t">${M(t)}</span>`,stepsBox));
+  const ans=H('div','ans',M(p.ans),stepsBox);
+  const card=H('div','figcard',null,cols);
+  const svg=E('svg',{viewBox:'0 0 480 420'},card);
+  const f=new Fig(svg);
+  p.fig(f);
+  if(p.after)p.after(svg);
+  slides.push({el,max:p.steps.length+1,kind:'problem',stepEls,ans,svg});
+}
+
+function buildSummary(){
+  const el=H('section','slide sum',null,root);
+  const body=H('div','body',null,el);
+  const head=H('div','head',null,body);
+  H('span','badge','შეჯამება',head);
+  H('span','topic','ძირითადი წესები — დააწკაპუნეთ ბარათზე, რომ დაბრუნდეთ',head);
+  const grid=H('div','grid',null,body);
+  P.forEach((p,i)=>{
+    const c=H('div','card',`<div class="cn">${p.badge}</div><div class="ct">${p.topic}</div><div class="ca">${M(p.sum||p.ans)}</div>`,grid);
+    c.style.animationDelay=(i*0.07)+'s';
+    c.addEventListener('click',e=>{e.stopPropagation();go(i+1,slides[i+1].max);});
+  });
+  slides.push({el,max:0,kind:'summary'});
+}
+
+
+/* =====================  ტესტი  ===================== */
+const Q=[
+  {q:'ამოზნექილი 9-კუთხედის შიგა კუთხეების ჯამია:',o:['1620°','1260°','1440°','1080°'],c:1,
+   e:'180° · (9 − 2) = 180° · 7 = 1260°. (1620° = 180° · 9 — „−2“ დაგავიწყდა.)'},
+  {q:'ამოზნექილი 12-კუთხედის გარე კუთხეების ჯამია (თითო წვეროსთან ერთი):',o:['1800°','30°','360°','2160°'],c:2,
+   e:'გარე კუთხეების ჯამი ნებისმიერი ამოზნექილი მრავალკუთხედისთვის 360°-ია — გვერდების რიცხვზე არ არის დამოკიდებული. (1800° შიგა კუთხეების ჯამია.)'},
+  {q:'მრავალკუთხედის შიგა კუთხეების ჯამია 1440°. რამდენი გვერდი აქვს?',o:['8','10','9','12'],c:1,
+   e:'180°(n − 2) = 1440° → n − 2 = 8 → n = 10. (8 სამკუთხედების რაოდენობაა, არა გვერდების.)'},
+  {q:'წესიერი მრავალკუთხედის კუთხე 140°-ია. რამდენი გვერდი აქვს?',o:['9','7','8','10'],c:0,
+   e:'გარე კუთხე: 180° − 140° = 40°. გარე კუთხეების ჯამი 360°, ამიტომ n = 360° : 40° = 9.'},
+  {q:'რატომ არის ამოზნექილი n-კუთხედის შიგა კუთხეების ჯამი 180°(n − 2)?',
+   o:['იმიტომ, რომ ყოველი კუთხე 180°-ზე ნაკლებია','იმიტომ, რომ ერთი წვეროდან გავლებული დიაგონალები მას n − 2 სამკუთხედად ყოფს','იმიტომ, რომ მას n − 2 დიაგონალი აქვს','იმიტომ, რომ გარე კუთხეების ჯამი 360°-ია'],c:1,
+   e:'n-კუთხედი ერთი წვეროდან n − 2 სამკუთხედად იყოფა, თითოეულის კუთხეების ჯამი 180°. (ერთი წვეროდან n − 3 დიაგონალი გადის და არა n − 2.)'}
+];
+const LET=['ა','ბ','გ','დ'];
+function buildQuiz(qq,k){
+  const el=H('section','slide quiz',null,root);
+  const body=H('div','body',null,el);
+  const head=H('div','head',null,body);
+  H('span','badge','ტესტი '+(k+1)+' / '+Q.length,head);
+  H('span','topic','შეამოწმე, გაიგე თუ არა თემა',head);
+  H('div','qtext',M(qq.q),body);
+  const box=H('div','opts',null,body);
+  const sl={el,max:1,kind:'quiz',q:qq,picked:null,box,opts:[]};
+  qq.o.forEach((t,i)=>{
+    const b=H('button','opt',`<span class="L">${LET[i]}</span><span>${M(t)}</span>`,box);
+    b.addEventListener('click',e=>{e.stopPropagation();answer(sl,i);});
+    sl.opts.push(b);
+  });
+  sl.expl=H('div','expl','',body);
+  H('div','qhint','აირჩიე პასუხი (დააწკაპუნე ან დააჭირე 1–4), შემდეგ გადადი წინ →',body);
+  slides.push(sl);
+}
+function answer(sl,i){
+  if(sl.picked!=null)return;
+  sl.picked=i;const ok=i===sl.q.c;
+  sl.el.classList.add('done');
+  sl.opts[sl.q.c].classList.add('ok');if(!ok)sl.opts[i].classList.add('bad');
+  sl.expl.innerHTML=(ok?'<b class="g">სწორია! </b>':'<b class="r">არასწორია. </b>')+M(sl.q.e);
+  sl.expl.classList.add('show');
+  step=1;ui();
+}
+function resetQuiz(){
+  slides.forEach(sl=>{if(sl.kind!=='quiz')return;sl.picked=null;sl.el.classList.remove('done');
+    sl.opts.forEach(b=>b.classList.remove('ok','bad'));sl.expl.classList.remove('show');});
+}
+function buildResult(){
+  const el=H('section','slide',null,root);
+  const body=H('div','body',null,el);
+  const res=H('div','res',null,body);
+  H('div','topic','ტესტის შედეგი',res);
+  const big=H('div','big','',res),msg=H('div','msg','',res),det=H('div','det','',res);
+  const btn=H('button','','↻ თავიდან',res);
+  btn.addEventListener('click',e=>{e.stopPropagation();resetQuiz();go(firstQuiz,0);});
+  slides.push({el,max:0,kind:'result',show(){
+    const qs=slides.filter(s=>s.kind==='quiz'),ok=qs.filter(s=>s.picked===s.q.c).length,ans=qs.filter(s=>s.picked!=null).length;
+    big.textContent=ok+' / '+qs.length;
+    msg.textContent=ok===qs.length?'შესანიშნავია! თემა კარგად გაიგე 🎉':ok>=3?'კარგია! გაიმეორე ის, სადაც შეცდი':'გაიმეორე თეორია და სცადე თავიდან';
+    det.textContent=ans<qs.length?('უპასუხო კითხვა: '+(qs.length-ans)):'';
+  }});
+}
+
+buildTitle();
+P.forEach(buildProblem);
+buildSummary();
+const firstQuiz=slides.length;
+Q.forEach(buildQuiz);
+buildResult();
+
+/* =====================  engine  ===================== */
+let cur=0,step=0;
+const dotsBox=document.getElementById('dots');
+slides.forEach((s,i)=>{const d=H('div','dot',null,dotsBox);d.addEventListener('click',e=>{e.stopPropagation();go(i,0);});});
+const dots=[...dotsBox.children];
+
+function applyStep(sl,st){
+  if(sl.kind!=='problem')return;
+  sl.svg.querySelectorAll('[data-s]').forEach(e=>{
+    const s=+e.getAttribute('data-s'),en=e.getAttribute('data-e');
+    e.classList.toggle('on',st>=s&&(en==null||st<+en));
+  });
+  sl.stepEls.forEach((e,k)=>{e.classList.toggle('show',k+1<=st);e.classList.toggle('cur',k+1===st);});
+  sl.ans.classList.toggle('show',st>=sl.max);
+}
+function enterAnim(sl){
+  if(sl.kind!=='problem')return;
+  const els=[...sl.svg.querySelectorAll('[data-s="0"]')];
+  els.forEach((e,i)=>{e.classList.remove('on');e.style.transitionDelay=(0.15+i*0.045)+'s';});
+  void sl.svg.getBoundingClientRect();
+  requestAnimationFrame(()=>els.forEach(e=>{const en=e.getAttribute('data-e');if(en==null||step<+en)e.classList.add('on');}));
+  setTimeout(()=>els.forEach(e=>{e.style.transitionDelay='';}),2600);
+}
+function ui(){
+  dots.forEach((d,i)=>d.classList.toggle('on',i===cur));
+  document.getElementById('count').textContent=(cur+1)+' / '+slides.length;
+  const total=slides.reduce((a,s)=>a+s.max,0)+slides.length-1;
+  let before=0;for(let i=0;i<cur;i++)before+=slides[i].max+1;
+  document.getElementById('barfill').style.width=((before+step)/total*100)+'%';
+  try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+}
+function go(i,st){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  const changed=i!==cur||!slides[i].el.classList.contains('active');
+  if(changed){
+    slides.forEach(s=>s.el.classList.remove('active'));
+    cur=i;slides[cur].el.classList.add('active');
+    step=0;applyStep(slides[cur],0);enterAnim(slides[cur]);
+    if(slides[cur].kind==='quiz'&&slides[cur].picked!=null)step=1;
+    if(slides[cur].show)slides[cur].show();
+    if(st>0&&slides[cur].kind!=='quiz')setTimeout(()=>{step=st;applyStep(slides[cur],step);ui();},60);
+  }else{step=st;applyStep(slides[cur],step);}
+  ui();
+}
+function next(){const sl=slides[cur];
+  if(sl.kind==='quiz'){if(sl.picked==null){sl.box.classList.remove('shake');void sl.box.offsetWidth;sl.box.classList.add('shake');return;}if(cur<slides.length-1)go(cur+1,0);return;}
+  if(step<sl.max){step++;applyStep(sl,step);ui();}else if(cur<slides.length-1)go(cur+1,0);}
+function prev(){const sl=slides[cur];if(sl.kind!=='quiz'&&step>0){step--;applyStep(sl,step);ui();}else if(cur>0){const pv=slides[cur-1];go(cur-1,pv.kind==='quiz'?0:pv.max);}}
+
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(/^[1-4]$/.test(e.key)&&slides[cur].kind==='quiz'){answer(slides[cur],+e.key-1);}
+  else if(e.key==='Home'){go(0,0);}
+  else if(e.key==='End'){go(slides.length-1,0);}
+  else if(e.key==='f'||e.key==='F'||e.key==='ფ'){toggleFS();}
+});
+const ICO_IN='<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',ICO_OUT='<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
+function isFS(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+function toggleFS(){
+  try{
+    if(!isFS()){const d=document.documentElement;const r=(d.requestFullscreen||d.webkitRequestFullscreen).call(d);const lock=()=>{try{screen.orientation.lock('landscape').catch(()=>{});}catch(e){}};if(r&&r.then)r.then(lock).catch(()=>{});else lock();}
+    else{try{screen.orientation.unlock();}catch(e){}(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
+  }catch(e){}
+}
+function syncFS(){
+  const on=isFS();
+  document.getElementById('fsico').innerHTML=on?ICO_OUT:ICO_IN;
+  document.getElementById('fstxt').textContent=on?'გასვლა':'სრული ეკრანი';
+  document.getElementById('fs').title=on?'სრული ეკრანიდან გასვლა (Esc)':'სრული ეკრანი (F)';
+  fit();
+}
+document.addEventListener('fullscreenchange',syncFS);document.addEventListener('webkitfullscreenchange',syncFS);
+document.getElementById('fs').addEventListener('click',e=>{e.stopPropagation();toggleFS();});
+document.getElementById('next').addEventListener('click',e=>{e.stopPropagation();next();});
+document.getElementById('prev').addEventListener('click',e=>{e.stopPropagation();prev();});
+document.getElementById('stage').addEventListener('click',e=>{
+  const r=e.currentTarget.getBoundingClientRect();
+  const f=(FORCE&&isPort())?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width;if(f<0.15)prev();else next();
+});
+let tx=null;
+const TC=e=>(FORCE&&isPort())?e.clientY:e.clientX;
+document.addEventListener('touchstart',e=>{tx=TC(e.touches[0]);},{passive:true});
+document.addEventListener('touchend',e=>{if(tx==null)return;const dx=TC(e.changedTouches[0])-tx;if(Math.abs(dx)>50){dx<0?next():prev();}tx=null;});
+
+let rotSkip=false,FORCE=false;
+function isPort(){return innerHeight>innerWidth&&innerWidth<820;}
+function chkRot(){document.getElementById('rot').classList.toggle('show',isPort()&&!rotSkip&&!FORCE);}
+function fit(){
+  chkRot();
+  const st=document.getElementById('stage');
+  if(FORCE&&isPort()){const s=Math.min(innerHeight/1280,innerWidth/720);st.style.transform=`translate(${innerWidth/2}px,${innerHeight/2}px) rotate(90deg) scale(${s}) translate(-640px,-360px)`;}
+  else{const s=Math.min(innerWidth/1280,innerHeight/720);st.style.transform=`translate(${(innerWidth-1280*s)/2}px,${(innerHeight-720*s)/2}px) scale(${s})`;}
+}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));
+document.getElementById('rotTurn').addEventListener('click',e=>{e.stopPropagation();FORCE=true;fit();});
+document.getElementById('rotFs').addEventListener('click',e=>{e.stopPropagation();toggleFS();});
+document.getElementById('rotSkip').addEventListener('click',e=>{e.stopPropagation();rotSkip=true;chkRot();});
+fit();syncFS();
+
+const h=parseInt(location.hash.slice(1));
+go(h>=1&&h<=slides.length?h-1:0,0);
+</script>
+</body>
+</html>
