@@ -104,25 +104,26 @@
 <div class="max-w-6xl w-full mx-auto flex flex-col gap-3 sm:gap-4">
 
   <!-- Header & Top-Level Part Switcher -->
-  <header class="bg-[#fcfaf5] border border-[#dcd5c4] rounded-2xl p-3 sm:p-5 shadow-sm flex flex-col gap-3">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-      <div class="flex items-center gap-2.5 sm:gap-3">
-        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#0f766e] text-white flex items-center justify-center font-bold text-lg sm:text-xl shadow-sm shrink-0">
-          <span class="math-italic">y</span>
-        </div>
-        <div>
-          <div class="text-[11px] sm:text-sm font-bold uppercase tracking-wider text-[#0f766e]">VIII კლასი · ალგებრა · ინტერაქტიული ლაბორატორია</div>
-          <h1 class="text-base sm:text-xl font-extrabold text-[#1c2333] leading-tight">წრფივი ფუნქცია (<span class="math-font"><var>y</var> = <var>kx</var> + <var>b</var></span>) და განტოლებათა სისტემები</h1>
-        </div>
+  <header class="bg-[#fcfaf5] border border-[#dcd5c4] rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col gap-2.5">
+    <div class="flex items-center justify-between gap-2">
+      <div class="text-xs sm:text-sm font-extrabold text-[#1c2333] truncate">
+        წრფივი ფუნქცია (<span class="math-font"><var>y</var> = <var>kx</var> + <var>b</var></span>) და განტოლებათა სისტემები
       </div>
-
-      <!-- Score Badge -->
-      <div class="flex items-center justify-between sm:justify-end gap-3 bg-[#f6f3eb] border border-[#dcd5c4] rounded-2xl px-3.5 py-2 self-start sm:self-auto w-full sm:w-auto">
-        <div class="text-xs font-semibold text-[#5a6578]">შესრულებული დავალება:</div>
-        <div class="flex items-center gap-1.5">
-          <span id="solvedCount" class="text-base sm:text-lg font-extrabold text-[#0f766e]">0</span>
+      <!-- Score Badge & Compact Fullscreen Icon -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 bg-[#f6f3eb] border border-[#dcd5c4] rounded-xl px-3 py-1.5">
+          <span class="text-xs font-semibold text-[#5a6578] hidden sm:inline">შესრულებული:</span>
+          <span id="solvedCount" class="text-sm sm:text-base font-extrabold text-[#0f766e]">0</span>
           <span class="text-xs font-bold text-[#5a6578]">ქულა</span>
         </div>
+        <button type="button" id="fullscreenBtn" title="სრულ ეკრანზე გაშლა" aria-label="სრულ ეკრანზე გაშლა" class="w-9 h-9 flex items-center justify-center bg-[#f6f3eb] hover:bg-[#0f766e] text-[#1c2333] hover:text-white border border-[#dcd5c4] hover:border-[#0f766e] rounded-xl transition cursor-pointer shrink-0">
+          <svg id="fsIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
       </div>
     </div>
 
@@ -1376,6 +1377,33 @@
     solvedCount += pts;
     solvedCountEl.textContent = solvedCount;
   }
+
+  // ==================== FULLSCREEN TOGGLE ====================
+  const fullscreenBtn = document.getElementById('fullscreenBtn');
+  const fsIcon = document.getElementById('fsIcon');
+
+  function updateFullscreenUI() {
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    fullscreenBtn.title = isFs ? 'სრული ეკრანიდან გამოსვლა' : 'სრულ ეკრანზე გაშლა';
+    fsIcon.innerHTML = isFs
+      ? '<polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line>'
+      : '<polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line>';
+  }
+
+  fullscreenBtn.addEventListener('click', () => {
+    const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    if (!isFs) {
+      const docEl = document.documentElement;
+      if (docEl.requestFullscreen) docEl.requestFullscreen().catch(() => {});
+      else if (docEl.webkitRequestFullscreen) docEl.webkitRequestFullscreen();
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }
+  });
+
+  document.addEventListener('fullscreenchange', updateFullscreenUI);
+  document.addEventListener('webkitfullscreenchange', updateFullscreenUI);
 
   // ==================== NAVIGATION & PART SWITCHING ====================
   let currentPart = 1;
