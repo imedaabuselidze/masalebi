@@ -111,6 +111,10 @@
   .board-mode #axesLayer text[font-style="italic"] { font-size: 23px; }
   .board-mode #pointsLayer text { font-size: 18px; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
   .board-mode #linesLayer line { stroke-width: 5px; }
+  .board-mode #linesLayer line.line-other { stroke-width: 2.3px; }
+  .board-mode #linesLayer line.line-selected { stroke-width: 9px; }
+  .board-mode #pointsLayer text:not(.point-selected) { font-size: 12.5px; }
+  .board-mode #pointsLayer text.point-selected { font-size: 21px; }
   .board-mode #coordSvg { max-width: min(100%, calc(100vh - 5rem)) !important; }
   @media (min-width: 1024px) {
     .board-mode #navPart1 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -355,7 +359,7 @@
         </div>
 
         <p class="text-xs sm:text-sm text-[#5a6578] leading-relaxed">
-          <strong class="text-[#1c2333]">ნაბიჯი 1:</strong> გამოთვალე <var class="math-var">y</var>-ის მნიშვნელობები თითოეული <var class="math-var">x</var>-ისთვის.<br>
+          <strong class="text-[#1c2333]">ნაბიჯი 1:</strong> შეარჩიე <var class="math-var">x</var>-ის სამი სხვადასხვა მთელი მნიშვნელობა და თითოეულისთვის გამოთვალე <var class="math-var">y</var>.<br>
           <strong class="text-[#1c2333]">ნაბიჯი 2:</strong> მონიშნე მიღებული წერტილები სიბრტყეზე და გაავლე წრფე.
         </p>
 
@@ -372,9 +376,9 @@
             <tbody class="bg-white text-center font-bold text-base">
               <tr>
                 <td class="p-2 border-b border-r border-[#dcd5c4] bg-[#f6f3eb] text-left text-sm math-italic">x</td>
-                <td id="tblX0" class="p-2 border-b border-r border-[#dcd5c4] text-[#0f766e]">−2</td>
-                <td id="tblX1" class="p-2 border-b border-r border-[#dcd5c4] text-[#0f766e]">0</td>
-                <td id="tblX2" class="p-2 border-b border-[#dcd5c4] text-[#0f766e]">2</td>
+                <td class="p-1.5 border-b border-r border-[#dcd5c4]"><input type="number" id="tblX0" placeholder="?" aria-label="x 1" class="w-16 text-center font-bold text-base text-[#0f766e] py-1.5 rounded-lg border-2 border-[#0f766e]/50 focus:border-[#0f766e] focus:outline-none transition" /></td>
+                <td class="p-1.5 border-b border-r border-[#dcd5c4]"><input type="number" id="tblX1" placeholder="?" aria-label="x 2" class="w-16 text-center font-bold text-base text-[#0f766e] py-1.5 rounded-lg border-2 border-[#0f766e]/50 focus:border-[#0f766e] focus:outline-none transition" /></td>
+                <td class="p-1.5 border-b border-[#dcd5c4]"><input type="number" id="tblX2" placeholder="?" aria-label="x 3" class="w-16 text-center font-bold text-base text-[#0f766e] py-1.5 rounded-lg border-2 border-[#0f766e]/50 focus:border-[#0f766e] focus:outline-none transition" /></td>
               </tr>
               <tr>
                 <td class="p-2 border-r border-[#dcd5c4] bg-[#f6f3eb] text-left text-sm math-italic">y</td>
@@ -1912,6 +1916,7 @@
 
     document.getElementById('readFeedback').classList.add('hidden');
     renderReadCanvas();
+    raiseSelectedLine();
   }
 
   function renderReadCanvas() {
@@ -1919,7 +1924,8 @@
     const lines = READ_SETS[readSetIdx];
     lines.forEach((ln, idx) => {
       const isSelected = idx === readLineIdx;
-      const width = isSelected ? 4 : 2.3;
+      const width = isSelected ? 8 : 2.3;
+      const firstPointEl = pointsLayer.childElementCount;
       if (ln.type === 'horizontal') {
         drawClippedLine(0, ln.constVal, ln.color, width, false);
       } else if (ln.type === 'vertical') {
@@ -1929,13 +1935,23 @@
       }
 
       ln.anchors.forEach(pt => {
-        drawPoint(pt.x, pt.y, ln.color, pt.label, isSelected ? 5.5 : 4.2, isSelected);
+        drawPoint(pt.x, pt.y, ln.color, pt.label, isSelected ? 8 : 4.2, isSelected);
       });
 
       (readSolvedPts[idx] || []).forEach(pt => {
         drawPoint(pt.x, pt.y, ln.color, `(${pt.x};${pt.y})`, 4.8, false);
       });
+
+      linesLayer.lastElementChild.classList.add(isSelected ? 'line-selected' : 'line-other');
+      if (isSelected) {
+        Array.from(pointsLayer.children).slice(firstPointEl).forEach(el => el.classList.add('point-selected'));
+      }
     });
+  }
+
+  function raiseSelectedLine() {
+    linesLayer.querySelectorAll('.line-selected').forEach(el => linesLayer.appendChild(el));
+    pointsLayer.querySelectorAll('.point-selected').forEach(el => pointsLayer.appendChild(el));
   }
 
   document.getElementById('newReadBtn').addEventListener('click', () => {
@@ -2062,13 +2078,10 @@
     };
 
     tableEquation.innerHTML = formatEquation(chosen.k, chosen.b);
-    tblX0.textContent = formatNum(chosen.xs[0]);
-    tblX1.textContent = formatNum(chosen.xs[1]);
-    tblX2.textContent = formatNum(chosen.xs[2]);
-    tblInputs.forEach(inp => {
+    [tblX0, tblX1, tblX2, ...tblInputs].forEach(inp => {
       inp.value = '';
       inp.disabled = false;
-      inp.classList.remove('border-[#16a34a]', 'bg-[#f0fdf4]', 'border-[#dc2626]', 'bg-[#fef2f2]');
+      inp.classList.remove('!border-[#16a34a]', 'bg-[#f0fdf4]', '!border-[#dc2626]', 'bg-[#fef2f2]');
     });
     tableFeedback.classList.add('hidden');
     tablePairsBox.classList.add('hidden');
@@ -2123,32 +2136,48 @@
 
   document.getElementById('newTableBtn').addEventListener('click', generateTableTask);
 
+  function markTableInput(inp, ok) {
+    inp.classList.toggle('!border-[#16a34a]', ok);
+    inp.classList.toggle('bg-[#f0fdf4]', ok);
+    inp.classList.toggle('!border-[#dc2626]', !ok);
+    inp.classList.toggle('bg-[#fef2f2]', !ok);
+  }
+
   document.getElementById('checkTableBtn').addEventListener('click', () => {
+    if (tableTask.tableVerified) return;
+    const xInputs = [tblX0, tblX1, tblX2];
+    const xs = xInputs.map(inp => inp.value === '' ? NaN : Number(inp.value));
+    const ys = xs.map(x => tableTask.k * x + tableTask.b);
+    let problem = '';
     let allOk = true;
-    tblInputs.forEach((inp, idx) => {
-      const val = parseFloat(inp.value);
-      if (!isNaN(val) && Math.abs(val - tableTask.ys[idx]) < 0.01) {
-        inp.classList.remove('border-[#dc2626]', 'bg-[#fef2f2]');
-        inp.classList.add('border-[#16a34a]', 'bg-[#f0fdf4]');
-        inp.disabled = true;
-      } else {
-        inp.classList.remove('border-[#16a34a]', 'bg-[#f0fdf4]');
-        inp.classList.add('border-[#dc2626]', 'bg-[#fef2f2]');
-        allOk = false;
-      }
+
+    xs.forEach((x, idx) => {
+      let xOk = false;
+      if (!Number.isInteger(x)) problem = problem || 'x-ის სამივე უჯრაში ჩაწერე მთელი რიცხვი.';
+      else if (xs.indexOf(x) !== idx) problem = problem || 'x-ის მნიშვნელობები ერთმანეთისგან განსხვავებული უნდა იყოს.';
+      else if (Math.abs(x) > RANGE || Math.abs(ys[idx]) > RANGE) problem = problem || `x = ${formatNum(x)}-ისთვის წერტილი ნახაზზე ვერ ეტევა. აირჩიე ნულთან უფრო ახლოს მყოფი რიცხვი.`;
+      else xOk = true;
+
+      const yOk = xOk && tblInputs[idx].value !== '' && Number(tblInputs[idx].value) === ys[idx];
+      markTableInput(xInputs[idx], xOk);
+      markTableInput(tblInputs[idx], yOk);
+      if (!yOk) allOk = false;
     });
 
     tableFeedback.classList.remove('hidden');
     if (allOk) {
+      tableTask.xs = xs;
+      tableTask.ys = ys;
       tableTask.tableVerified = true;
+      [...xInputs, ...tblInputs].forEach(inp => { inp.disabled = true; });
       tablePlottedStatus.classList.remove('hidden');
-      tablePlottedCount.textContent = `${tableTask.plotted.filter(Boolean).length} / 3`;
+      tablePlottedCount.textContent = '0 / 3';
       tableFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]';
       tableFeedback.textContent = 'ცხრილი სწორად არის შევსებული! ახლა მონიშნე სამივე წერტილი საკოორდინატო სიბრტყეზე.';
       renderTableBoard();
     } else {
       tableFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
-      tableFeedback.textContent = 'შეამოწმე წითლად მონიშნული უჯრები და ჩასვი x-ის მნიშვნელობები ფორმულაში.';
+      tableFeedback.textContent = problem || 'შეამოწმე წითლად მონიშნული უჯრები: ჩასვი x-ის მნიშვნელობა ფორმულაში.';
     }
   });
 
