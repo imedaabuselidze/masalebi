@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ka">
+<html lang="ka" class="board-mode">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -97,25 +97,48 @@
     padding: 2px 6px 0 6px;
     line-height: 1.15;
   }
+
+  /* სმარტ-დაფის რეჟიმი: ყველაფერი დიდია */
+  html.board-mode { font-size: clamp(18px, 1.3vw, 34px); }
+  .board-mode body > div { max-width: none !important; }
+  .board-mode .text-xs, .board-mode .text-\[11px\] { font-size: 0.95rem !important; line-height: 1.45 !important; }
+  .board-mode .text-sm, .board-mode .sm\:text-sm { font-size: 1.05rem !important; line-height: 1.5 !important; }
+  .board-mode .mode-tab { padding: 0.6rem !important; min-height: 3.6rem; }
+  .board-mode .mode-tab span:first-child { width: 1.7rem; height: 1.7rem; font-size: 0.9rem; }
+  .board-mode input { font-size: 1.3rem !important; min-height: 2.8rem; }
+  .board-mode button { min-height: 2.8rem; }
+  .board-mode #axesLayer text { font-size: 17px; }
+  .board-mode #axesLayer text[font-style="italic"] { font-size: 23px; }
+  .board-mode #pointsLayer text { font-size: 18px; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+  .board-mode #linesLayer line { stroke-width: 5px; }
+  .board-mode #coordSvg { max-width: min(100%, calc(100vh - 5rem)) !important; }
+  @media (min-width: 1024px) {
+    .board-mode #navPart1 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .board-mode #navPart2 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .board-mode #rightPanelWrapper { position: sticky; top: 0.5rem; }
+  }
 </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between p-2.5 sm:p-5 md:p-6">
+<body class="min-h-screen flex flex-col justify-between p-2 sm:p-3 lg:p-4">
 
-<div class="max-w-6xl w-full mx-auto flex flex-col gap-3 sm:gap-4">
+<div class="w-full max-w-[1680px] mx-auto flex flex-col gap-3 sm:gap-4">
 
   <!-- Header & Top-Level Part Switcher -->
   <header class="bg-[#fcfaf5] border border-[#dcd5c4] rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col gap-2.5">
     <div class="flex items-center justify-between gap-2">
-      <div class="text-xs sm:text-sm font-extrabold text-[#1c2333] truncate">
+      <div class="text-sm sm:text-base lg:text-lg font-extrabold text-[#1c2333] truncate">
         წრფივი ფუნქცია (<span class="math-font"><var>y</var> = <var>kx</var> + <var>b</var></span>) და განტოლებათა სისტემები
       </div>
-      <!-- Score Badge & Compact Fullscreen Icon -->
+      <!-- Score Badge, Smartboard Mode & Compact Fullscreen Icon -->
       <div class="flex items-center gap-2 shrink-0">
         <div class="flex items-center gap-1.5 bg-[#f6f3eb] border border-[#dcd5c4] rounded-xl px-3 py-1.5">
           <span class="text-xs font-semibold text-[#5a6578] hidden sm:inline">შესრულებული:</span>
           <span id="solvedCount" class="text-sm sm:text-base font-extrabold text-[#0f766e]">0</span>
           <span class="text-xs font-bold text-[#5a6578]">ქულა</span>
         </div>
+        <button type="button" id="boardModeBtn" title="სმარტ-დაფის რეჟიმი (დიდი შრიფტი)" aria-label="სმარტ-დაფის რეჟიმი" class="h-9 px-2.5 flex items-center justify-center bg-[#f6f3eb] hover:bg-[#0f766e] text-[#1c2333] hover:text-white border border-[#dcd5c4] hover:border-[#0f766e] rounded-xl transition cursor-pointer shrink-0 font-extrabold text-xs">
+          A+
+        </button>
         <button type="button" id="fullscreenBtn" title="სრულ ეკრანზე გაშლა" aria-label="სრულ ეკრანზე გაშლა" class="w-9 h-9 flex items-center justify-center bg-[#f6f3eb] hover:bg-[#0f766e] text-[#1c2333] hover:text-white border border-[#dcd5c4] hover:border-[#0f766e] rounded-xl transition cursor-pointer shrink-0">
           <svg id="fsIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 3 21 3 21 9"></polyline>
@@ -356,17 +379,22 @@
               <tr>
                 <td class="p-2 border-r border-[#dcd5c4] bg-[#f6f3eb] text-left text-sm math-italic">y</td>
                 <td class="p-1.5 border-r border-[#dcd5c4]">
-                  <input type="number" inputmode="numeric" id="tblInput0" placeholder="?" class="w-16 text-center font-bold text-base py-1.5 rounded-lg border-2 border-[#dcd5c4] focus:border-[#0f766e] focus:outline-none transition" />
+                  <input type="number" id="tblInput0" placeholder="?" class="w-16 text-center font-bold text-base py-1.5 rounded-lg border-2 border-[#dcd5c4] focus:border-[#0f766e] focus:outline-none transition" />
                 </td>
                 <td class="p-1.5 border-r border-[#dcd5c4]">
-                  <input type="number" inputmode="numeric" id="tblInput1" placeholder="?" class="w-16 text-center font-bold text-base py-1.5 rounded-lg border-2 border-[#dcd5c4] focus:border-[#0f766e] focus:outline-none transition" />
+                  <input type="number" id="tblInput1" placeholder="?" class="w-16 text-center font-bold text-base py-1.5 rounded-lg border-2 border-[#dcd5c4] focus:border-[#0f766e] focus:outline-none transition" />
                 </td>
                 <td class="p-1.5">
-                  <input type="number" inputmode="numeric" id="tblInput2" placeholder="?" class="w-16 text-center font-bold text-base py-1.5 rounded-lg border-2 border-[#dcd5c4] focus:border-[#0f766e] focus:outline-none transition" />
+                  <input type="number" id="tblInput2" placeholder="?" class="w-16 text-center font-bold text-base py-1.5 rounded-lg border-2 border-[#dcd5c4] focus:border-[#0f766e] focus:outline-none transition" />
                 </td>
               </tr>
             </tbody>
           </table>
+        </div>
+
+        <div id="tablePairsBox" class="hidden bg-[#eef9f6] border border-[#0f766e]/40 rounded-xl p-2.5 text-center">
+          <div class="text-[11px] font-bold text-[#0f766e] mb-1">მიღებული კოორდინატთა წყვილები:</div>
+          <div id="tablePairsList" class="flex flex-wrap items-center justify-center gap-2 text-sm font-extrabold text-[#1c2333] math-font"></div>
         </div>
 
         <div class="flex flex-wrap gap-2">
@@ -377,10 +405,12 @@
             2. წრფის გავლება
           </button>
         </div>
-
-        <div id="tablePlottedStatus" class="hidden bg-[#f6f3eb] border border-[#dcd5c4] rounded-xl p-3 text-xs sm:text-sm font-semibold text-[#1c2333] flex items-center justify-between">
-          <span>მონიშნული წერტილები სიბრტყეზე:</span>
-          <span id="tablePlottedCount" class="font-extrabold text-[#0f766e]">0 / 3</span>
+        <div id="tablePlottedStatus" class="hidden bg-[#f6f3eb] border border-[#dcd5c4] rounded-xl p-3 text-xs sm:text-sm font-semibold text-[#1c2333] flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span>მონიშნული წერტილები სიბრტყეზე:</span>
+            <span id="tablePlottedCount" class="font-extrabold text-[#0f766e]">0 / 3</span>
+          </div>
+          <div id="tableNextPointHint" class="text-xs font-extrabold text-[#0f766e] bg-white border border-[#0f766e]/30 rounded-lg px-2.5 py-1.5 text-center"></div>
         </div>
 
         <div id="tableFeedback" class="hidden rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed"></div>
@@ -571,7 +601,7 @@
             <span class="math-italic">y =</span>
             <input type="text" id="guessK" placeholder="k" class="w-16 text-center font-extrabold text-base py-1.5 rounded-xl border-2 border-[#0f766e] bg-white focus:outline-none" />
             <span class="math-italic">x +</span>
-            <input type="number" inputmode="numeric" id="guessB" placeholder="b" class="w-16 text-center font-extrabold text-base py-1.5 rounded-xl border-2 border-[#d97706] bg-white focus:outline-none" />
+            <input type="number" id="guessB" placeholder="b" class="w-16 text-center font-extrabold text-base py-1.5 rounded-xl border-2 border-[#d97706] bg-white focus:outline-none" />
           </div>
 
           <button type="button" id="checkGuessBtn" class="w-full py-2.5 px-4 rounded-xl bg-[#0f766e] hover:bg-[#0b5c55] text-white font-bold text-sm shadow-sm transition cursor-pointer">
@@ -605,7 +635,7 @@
             <div class="text-xs font-extrabold text-[#d97706]">1. <var class="math-var">Oy</var> ღერძთან (<var class="math-var">x</var> = 0):</div>
             <div class="flex items-center justify-center gap-1.5 mt-1.5 font-bold text-sm">
               <span>A( 0 ;</span>
-              <input type="number" inputmode="numeric" id="axesOyInput" placeholder="y" class="w-14 text-center font-extrabold py-1 rounded-lg border-2 border-[#d97706] focus:outline-none" />
+              <input type="number" id="axesOyInput" placeholder="y" class="w-14 text-center font-extrabold py-1 rounded-lg border-2 border-[#d97706] focus:outline-none" />
               <span>)</span>
             </div>
           </div>
@@ -614,7 +644,7 @@
             <div class="text-xs font-extrabold text-[#2563eb]">2. <var class="math-var">Ox</var> ღერძთან (<var class="math-var">y</var> = 0):</div>
             <div class="flex items-center justify-center gap-1.5 mt-1.5 font-bold text-sm">
               <span>B(</span>
-              <input type="number" inputmode="numeric" id="axesOxInput" placeholder="x" class="w-14 text-center font-extrabold py-1 rounded-lg border-2 border-[#2563eb] focus:outline-none" />
+              <input type="number" id="axesOxInput" placeholder="x" class="w-14 text-center font-extrabold py-1 rounded-lg border-2 border-[#2563eb] focus:outline-none" />
               <span>; 0 )</span>
             </div>
           </div>
@@ -733,9 +763,9 @@
 
         <div class="bg-white border border-[#dcd5c4] rounded-2xl p-3 flex items-center justify-center gap-2 font-extrabold text-base">
           <span>გადაკვეთა P(</span>
-          <input type="number" inputmode="numeric" id="sysReadX" placeholder="x" class="w-16 text-center font-extrabold py-1.5 rounded-xl border-2 border-[#2563eb] focus:outline-none" />
+          <input type="number" id="sysReadX" placeholder="x" class="w-16 text-center font-extrabold py-1.5 rounded-xl border-2 border-[#2563eb] focus:outline-none" />
           <span>;</span>
-          <input type="number" inputmode="numeric" id="sysReadY" placeholder="y" class="w-16 text-center font-extrabold py-1.5 rounded-xl border-2 border-[#2563eb] focus:outline-none" />
+          <input type="number" id="sysReadY" placeholder="y" class="w-16 text-center font-extrabold py-1.5 rounded-xl border-2 border-[#2563eb] focus:outline-none" />
           <span>)</span>
         </div>
 
@@ -785,9 +815,9 @@
           <div class="text-xs font-extrabold text-[#0f766e] text-center">ნაბიჯი 3: ჩაწერე გადაკვეთის წერტილი (სისტემის ამონახსნი):</div>
           <div class="flex items-center justify-center gap-2 font-extrabold text-base">
             <span>(</span>
-            <input type="number" inputmode="numeric" id="sysSolveAnsX" placeholder="x" class="w-14 text-center font-extrabold py-1 rounded-lg border-2 border-[#0f766e] focus:outline-none" />
+            <input type="number" id="sysSolveAnsX" placeholder="x" class="w-14 text-center font-extrabold py-1 rounded-lg border-2 border-[#0f766e] focus:outline-none" />
             <span>;</span>
-            <input type="number" inputmode="numeric" id="sysSolveAnsY" placeholder="y" class="w-14 text-center font-extrabold py-1 rounded-lg border-2 border-[#0f766e] focus:outline-none" />
+            <input type="number" id="sysSolveAnsY" placeholder="y" class="w-14 text-center font-extrabold py-1 rounded-lg border-2 border-[#0f766e] focus:outline-none" />
             <span>)</span>
           </div>
           <button type="button" id="checkSysSolveBtn" class="w-full py-2 px-4 rounded-xl bg-[#0f766e] hover:bg-[#0b5c55] text-white font-bold text-sm transition cursor-pointer">
@@ -860,9 +890,9 @@
 
         <div class="bg-white border border-[#dcd5c4] rounded-2xl p-3 flex items-center justify-center gap-2 font-extrabold text-base sm:text-lg">
           <span class="math-italic">y =</span>
-          <input type="number" inputmode="numeric" id="sysParK" placeholder="k" class="w-16 text-center font-extrabold py-1.5 rounded-xl border-2 border-[#2563eb] focus:outline-none" />
+          <input type="number" id="sysParK" placeholder="k" class="w-16 text-center font-extrabold py-1.5 rounded-xl border-2 border-[#2563eb] focus:outline-none" />
           <span class="math-italic">x +</span>
-          <input type="number" inputmode="numeric" id="sysParB" placeholder="b" class="w-16 text-center font-extrabold py-1.5 rounded-xl border-2 border-[#d97706] focus:outline-none" />
+          <input type="number" id="sysParB" placeholder="b" class="w-16 text-center font-extrabold py-1.5 rounded-xl border-2 border-[#d97706] focus:outline-none" />
         </div>
 
         <button type="button" id="checkSysParBtn" class="w-full py-2.5 px-4 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold text-sm shadow-sm transition cursor-pointer">
@@ -1121,7 +1151,7 @@
       </div>
 
       <div class="w-full flex items-center justify-center bg-white border border-[#dcd5c4] rounded-2xl p-1 sm:p-2 overflow-hidden">
-        <svg id="coordSvg" viewBox="0 0 560 560" class="w-full max-w-[360px] sm:max-w-[530px] h-auto aspect-square select-none touch-none cursor-crosshair" role="img" aria-label="საკოორდინატო სიბრტყე">
+        <svg id="coordSvg" viewBox="0 0 560 560" class="w-full max-w-[360px] sm:max-w-[560px] lg:max-w-[660px] xl:max-w-[700px] h-auto aspect-square select-none touch-none cursor-crosshair" role="img" aria-label="საკოორდინატო სიბრტყე">
           <g id="gridLayer"></g>
           <g id="axesLayer"></g>
           <g id="linesLayer"></g>
@@ -1191,16 +1221,17 @@
 
   function parseFractionOrNumber(raw) {
     if (!raw) return NaN;
-    const cleaned = raw.trim().replace(',', '.').replace('−', '-');
+    const cleaned = raw.replace(/\s/g, '').replace(/,/g, '.').replace(/−/g, '-');
+    if (!cleaned) return NaN;
     if (cleaned.includes('/')) {
       const parts = cleaned.split('/');
       if (parts.length !== 2) return NaN;
-      const num = parseFloat(parts[0]);
-      const den = parseFloat(parts[1]);
+      const num = parts[0] === '' ? NaN : Number(parts[0]);
+      const den = parts[1] === '' ? NaN : Number(parts[1]);
       if (isNaN(num) || isNaN(den) || den === 0) return NaN;
       return num / den;
     }
-    return parseFloat(cleaned);
+    return Number(cleaned);
   }
 
   function randInt(min, max) {
@@ -1247,7 +1278,7 @@
     }));
     const xLabel = createSvgEl('text', {
       x: SIZE - PAD + 12, y: CENTER + 18,
-      fill: '#1c2333', 'font-size': '15', 'font-weight': '800', 'font-style': 'italic', 'font-family': 'STIX Two Text, Georgia, serif'
+      fill: '#1c2333', 'font-size': '18', 'font-weight': '800', 'font-style': 'italic', 'font-family': 'STIX Two Text, Georgia, serif'
     });
     xLabel.textContent = 'x';
     axesLayer.appendChild(xLabel);
@@ -1262,7 +1293,7 @@
     }));
     const yLabel = createSvgEl('text', {
       x: CENTER - 18, y: PAD - 6,
-      fill: '#1c2333', 'font-size': '15', 'font-weight': '800', 'font-style': 'italic', 'font-family': 'STIX Two Text, Georgia, serif'
+      fill: '#1c2333', 'font-size': '18', 'font-weight': '800', 'font-style': 'italic', 'font-family': 'STIX Two Text, Georgia, serif'
     });
     yLabel.textContent = 'y';
     axesLayer.appendChild(yLabel);
@@ -1277,8 +1308,8 @@
         stroke: '#1c2333', 'stroke-width': '1.8'
       }));
       const tx = createSvgEl('text', {
-        x: px, y: CENTER + 17, 'text-anchor': 'middle',
-        fill: '#475569', 'font-size': '11.5', 'font-weight': '700'
+        x: px, y: CENTER + 19, 'text-anchor': 'middle',
+        fill: '#1c2333', 'font-size': '13.5', 'font-weight': '800'
       });
       tx.textContent = i < 0 ? `−${Math.abs(i)}` : `${i}`;
       axesLayer.appendChild(tx);
@@ -1288,16 +1319,16 @@
         stroke: '#1c2333', 'stroke-width': '1.8'
       }));
       const ty = createSvgEl('text', {
-        x: CENTER - 8, y: py + 4, 'text-anchor': 'end',
-        fill: '#475569', 'font-size': '11.5', 'font-weight': '700'
+        x: CENTER - 9, y: py + 5, 'text-anchor': 'end',
+        fill: '#1c2333', 'font-size': '13.5', 'font-weight': '800'
       });
       ty.textContent = i < 0 ? `−${Math.abs(i)}` : `${i}`;
       axesLayer.appendChild(ty);
     }
 
     const zeroLbl = createSvgEl('text', {
-      x: CENTER - 8, y: CENTER + 16, 'text-anchor': 'end',
-      fill: '#475569', 'font-size': '11.5', 'font-weight': '800'
+      x: CENTER - 9, y: CENTER + 18, 'text-anchor': 'end',
+      fill: '#1c2333', 'font-size': '13.5', 'font-weight': '800'
     });
     zeroLbl.textContent = '0';
     axesLayer.appendChild(zeroLbl);
@@ -1365,20 +1396,34 @@
         'text-anchor': x >= 5 ? 'end' : 'start',
         fill: color, 'font-size': '12.5', 'font-weight': '800'
       });
-      txt.textContent = label;
+      txt.textContent = label.replace(/-/g, '−');
       pointsLayer.appendChild(txt);
     }
   }
 
   // ==================== SCORE STATE ====================
-  let solvedCount = 0;
-  const solvedCountEl = document.getElementById('solvedCount');
-  function addScore(pts = 1) {
-    solvedCount += pts;
-    solvedCountEl.textContent = solvedCount;
+  let score = 0;
+  function addScore(points) {
+    score += points;
+    document.getElementById('solvedCount').textContent = score;
   }
 
-  // ==================== FULLSCREEN TOGGLE ====================
+  // ==================== FULLSCREEN & SMARTBOARD MODE TOGGLES ====================
+  const boardModeBtn = document.getElementById('boardModeBtn');
+  boardModeBtn.addEventListener('click', () => {
+    const isBoard = document.documentElement.classList.toggle('board-mode');
+    boardModeBtn.className = isBoard
+      ? 'h-9 px-2.5 flex items-center justify-center bg-[#0f766e] text-white border border-[#0f766e] rounded-xl transition cursor-pointer shrink-0 font-extrabold text-xs shadow-sm'
+      : 'h-9 px-2.5 flex items-center justify-center bg-[#f6f3eb] hover:bg-[#0f766e] text-[#1c2333] hover:text-white border border-[#dcd5c4] hover:border-[#0f766e] rounded-xl transition cursor-pointer shrink-0 font-extrabold text-xs';
+  });
+
+  boardModeBtn.classList.add('!bg-[#0f766e]', '!text-white');
+  boardModeBtn.addEventListener('click', () => {
+    const on = document.documentElement.classList.contains('board-mode');
+    boardModeBtn.classList.toggle('!bg-[#0f766e]', on);
+    boardModeBtn.classList.toggle('!text-white', on);
+  });
+
   const fullscreenBtn = document.getElementById('fullscreenBtn');
   const fsIcon = document.getElementById('fsIcon');
 
@@ -1790,6 +1835,9 @@
   let readSolvedStatus = [false, false, false, false, false];
   let readSolvedPts = [[], [], [], [], []];
 
+  let readDrafts = [[], [], [], [], []];
+  let readRevealed = [false, false, false, false, false];
+
   function renderReadMode() {
     const lines = READ_SETS[readSetIdx];
     const ln = lines[readLineIdx];
@@ -1847,11 +1895,19 @@
       const cellY = document.getElementById(`readCellY${colIdx}`);
       if (c.given === 'x') {
         cellX.innerHTML = `<span class="text-[#1c2333]">${formatNum(c.x)}</span>`;
-        cellY.innerHTML = `<input type="number" inputmode="numeric" id="readInp${colIdx}" placeholder="?" class="w-14 text-center font-extrabold text-sm py-1 rounded-lg border-2 border-[#dcd5c4] focus:border-[#0f766e] focus:outline-none" />`;
+        cellY.innerHTML = `<input type="number" id="readInp${colIdx}" placeholder="?" class="w-14 text-center font-extrabold text-sm py-1 rounded-lg border-2 border-[#dcd5c4] focus:border-[#0f766e] focus:outline-none" />`;
       } else {
-        cellX.innerHTML = `<input type="number" inputmode="numeric" id="readInp${colIdx}" placeholder="?" class="w-14 text-center font-extrabold text-sm py-1 rounded-lg border-2 border-[#dcd5c4] focus:border-[#0f766e] focus:outline-none" />`;
+        cellX.innerHTML = `<input type="number" id="readInp${colIdx}" placeholder="?" class="w-14 text-center font-extrabold text-sm py-1 rounded-lg border-2 border-[#dcd5c4] focus:border-[#0f766e] focus:outline-none" />`;
         cellY.innerHTML = `<span class="text-[#1c2333]">${formatNum(c.y)}</span>`;
       }
+    });
+
+    ln.cols.forEach((c, colIdx) => {
+      const inp = document.getElementById(`readInp${colIdx}`);
+      const lineIdx = readLineIdx;
+      inp.value = readDrafts[lineIdx][colIdx] ?? '';
+      if (readSolvedStatus[lineIdx]) inp.classList.add('border-[#16a34a]', 'bg-[#f0fdf4]');
+      inp.addEventListener('input', () => { readDrafts[lineIdx][colIdx] = inp.value; });
     });
 
     document.getElementById('readFeedback').classList.add('hidden');
@@ -1887,6 +1943,8 @@
     readLineIdx = 0;
     readSolvedStatus = [false, false, false, false, false];
     readSolvedPts = [[], [], [], [], []];
+    readDrafts = [[], [], [], [], []];
+    readRevealed = [false, false, false, false, false];
     renderReadMode();
   });
 
@@ -1894,7 +1952,11 @@
     const ln = READ_SETS[readSetIdx][readLineIdx];
     ln.cols.forEach((c, colIdx) => {
       const inp = document.getElementById(`readInp${colIdx}`);
-      if (inp) inp.value = c.given === 'x' ? c.y : c.x;
+      readRevealed[readLineIdx] = true;
+      if (inp) {
+        inp.value = c.given === 'x' ? c.y : c.x;
+        readDrafts[readLineIdx][colIdx] = inp.value;
+      }
     });
   });
 
@@ -1910,11 +1972,11 @@
       let ok = false;
       if (!isNaN(val)) {
         if (c.given === 'x') {
-          ok = Math.abs(val - c.y) < 0.01;
+          ok = c.freeY ? Math.abs(val) <= RANGE : Math.abs(val - c.y) < 0.01;
           if (ok) foundPts.push({ x: c.x, y: val });
         } else {
           if (c.freeX) {
-            ok = Number.isInteger(val) && val >= -RANGE && val <= RANGE;
+            ok = Math.abs(val) <= RANGE;
             if (ok) foundPts.push({ x: val, y: c.y });
           } else {
             ok = Math.abs(val - c.x) < 0.01;
@@ -1939,7 +2001,7 @@
       readSolvedPts[readLineIdx] = foundPts;
       if (!readSolvedStatus[readLineIdx]) {
         readSolvedStatus[readLineIdx] = true;
-        addScore(1);
+        if (!readRevealed[readLineIdx]) addScore(1);
       }
       document.getElementById('readProgressBadge').textContent = `${readSolvedStatus.filter(Boolean).length} / 5`;
       renderReadMode();
@@ -1963,8 +2025,11 @@
     document.getElementById('tblInput2')
   ];
   const tableFeedback = document.getElementById('tableFeedback');
+  const tablePairsBox = document.getElementById('tablePairsBox');
+  const tablePairsList = document.getElementById('tablePairsList');
   const tablePlottedStatus = document.getElementById('tablePlottedStatus');
   const tablePlottedCount = document.getElementById('tablePlottedCount');
+  const tableNextPointHint = document.getElementById('tableNextPointHint');
   const drawTableLineBtn = document.getElementById('drawTableLineBtn');
 
   let tableTask = {
@@ -2006,9 +2071,28 @@
       inp.classList.remove('border-[#16a34a]', 'bg-[#f0fdf4]', 'border-[#dc2626]', 'bg-[#fef2f2]');
     });
     tableFeedback.classList.add('hidden');
+    tablePairsBox.classList.add('hidden');
+    tablePairsList.innerHTML = '';
     tablePlottedStatus.classList.add('hidden');
     drawTableLineBtn.disabled = true;
     renderTableBoard();
+  }
+
+  function renderTablePairs() {
+    if (!tableTask.tableVerified) {
+      tablePairsBox.classList.add('hidden');
+      return;
+    }
+    const labels = ['A', 'B', 'C'];
+    tablePairsBox.classList.remove('hidden');
+    tablePairsList.innerHTML = tableTask.xs.map((x, idx) => {
+      const done = tableTask.plotted[idx];
+      return `<span class="px-2.5 py-1 rounded-lg border-2 ${
+        done
+          ? 'bg-[#f0fdf4] border-[#16a34a] text-[#14532d]'
+          : 'bg-white border-[#0f766e]/40 text-[#1c2333]'
+      }">${labels[idx]}(${formatNum(x)} ; ${formatNum(tableTask.ys[idx])})${done ? ' ✓' : ''}</span>`;
+    }).join('');
   }
 
   function renderTableBoard() {
@@ -2022,35 +2106,49 @@
         drawPoint(x, tableTask.ys[idx], '#0f766e', `${labels[idx]}(${x};${tableTask.ys[idx]})`, 6, false);
       }
     });
+
+    renderTablePairs();
+
+    if (tableTask.tableVerified && !tableTask.lineDrawn) {
+      const nextIdx = tableTask.plotted.findIndex(p => !p);
+      if (nextIdx !== -1) {
+        const nx = tableTask.xs[nextIdx];
+        const ny = tableTask.ys[nextIdx];
+        tableNextPointHint.textContent = `დააწკაპუნე სიბრტყეზე წერტილზე ${labels[nextIdx]}(${formatNum(nx)} ; ${formatNum(ny)})`;
+      } else {
+        tableNextPointHint.textContent = 'ყველა წერტილი მონიშნულია! ახლა დააჭირე „2. წრფის გავლება“.';
+      }
+    }
   }
 
   document.getElementById('newTableBtn').addEventListener('click', generateTableTask);
 
   document.getElementById('checkTableBtn').addEventListener('click', () => {
-    let okAll = true;
+    let allOk = true;
     tblInputs.forEach((inp, idx) => {
       const val = parseFloat(inp.value);
       if (!isNaN(val) && Math.abs(val - tableTask.ys[idx]) < 0.01) {
         inp.classList.remove('border-[#dc2626]', 'bg-[#fef2f2]');
         inp.classList.add('border-[#16a34a]', 'bg-[#f0fdf4]');
+        inp.disabled = true;
       } else {
         inp.classList.remove('border-[#16a34a]', 'bg-[#f0fdf4]');
         inp.classList.add('border-[#dc2626]', 'bg-[#fef2f2]');
-        okAll = false;
+        allOk = false;
       }
     });
 
     tableFeedback.classList.remove('hidden');
-    if (okAll) {
+    if (allOk) {
       tableTask.tableVerified = true;
-      tblInputs.forEach(inp => inp.disabled = true);
       tablePlottedStatus.classList.remove('hidden');
       tablePlottedCount.textContent = `${tableTask.plotted.filter(Boolean).length} / 3`;
       tableFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]';
-      tableFeedback.textContent = 'ცხრილი სწორადაა შევსებული! ახლა დააწკაპუნე სიბრტყეზე სამივე წერტილზე (A, B, C).';
+      tableFeedback.textContent = 'ცხრილი სწორად არის შევსებული! ახლა მონიშნე სამივე წერტილი საკოორდინატო სიბრტყეზე.';
+      renderTableBoard();
     } else {
       tableFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
-      tableFeedback.textContent = 'შეამოწმე გამოთვლები და შეასწორე წითლად მონიშნული მნიშვნელობები.';
+      tableFeedback.textContent = 'შეამოწმე წითლად მონიშნული უჯრები და ჩასვი x-ის მნიშვნელობები ფორმულაში.';
     }
   });
 
@@ -2061,719 +2159,469 @@
       renderTableBoard();
       tableFeedback.classList.remove('hidden');
       tableFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]';
-      tableFeedback.textContent = 'შესანიშნავია! სამივე წერტილი ერთ წრფეზე მდებარეობს და გრაფიკი აგებულია.';
+      tableFeedback.textContent = 'შესანიშნავია! წრფე აგებულია სამივე წერტილის გავლით.';
     }
   });
 
   // ==================== STAGE I.3: წერტილების დასმა ====================
-  const plotEquation = document.getElementById('plotEquation');
-  const plotSlot0 = document.getElementById('plotSlot0');
-  const plotSlot1 = document.getElementById('plotSlot1');
-  const plotFeedback = document.getElementById('plotFeedback');
-
   let plotTask = { k: 1, b: -2, points: [], solved: false };
 
   function generatePlotTask() {
-    const ks = [-2, -1, 1, 2, 3];
-    const k = ks[randInt(0, ks.length - 1)];
-    const b = randInt(-3, 3);
-    plotTask = { k, b, points: [], solved: false };
-    plotEquation.innerHTML = formatEquation(k, b);
+    const candidates = [
+      { k: 1, b: -2 }, { k: -1, b: 3 }, { k: 2, b: -1 },
+      { k: -2, b: 2 }, { k: 1, b: 2 }, { k: -1, b: -1 }, { k: 2, b: 1 }
+    ];
+    const chosen = candidates[randInt(0, candidates.length - 1)];
+    plotTask = { k: chosen.k, b: chosen.b, points: [], solved: false };
+    document.getElementById('plotEquation').innerHTML = formatEquation(chosen.k, chosen.b);
+    document.getElementById('plotFeedback').classList.add('hidden');
     updatePlotSlots();
-    plotFeedback.classList.add('hidden');
     renderPlotBoard();
   }
 
   function updatePlotSlots() {
-    plotSlot0.textContent = plotTask.points[0] ? `(${plotTask.points[0].x} ; ${plotTask.points[0].y})` : 'არ არის არჩეული';
-    plotSlot1.textContent = plotTask.points[1] ? `(${plotTask.points[1].x} ; ${plotTask.points[1].y})` : 'არ არის არჩეული';
+    const s0 = document.getElementById('plotSlot0');
+    const s1 = document.getElementById('plotSlot1');
+    s0.textContent = plotTask.points[0] ? `(${formatNum(plotTask.points[0].x)} ; ${formatNum(plotTask.points[0].y)})` : 'არ არის არჩეული';
+    s1.textContent = plotTask.points[1] ? `(${formatNum(plotTask.points[1].x)} ; ${formatNum(plotTask.points[1].y)})` : 'არ არის არჩეული';
   }
 
   function renderPlotBoard() {
     clearBoard();
-    if (plotTask.solved) {
-      drawClippedLine(plotTask.k, plotTask.b, '#0f766e', 3.5);
-    }
-    plotTask.points.forEach((p, idx) => {
-      drawPoint(p.x, p.y, '#0f766e', `P${idx + 1}(${p.x};${p.y})`, 6, false);
+    if (plotTask.solved) drawClippedLine(plotTask.k, plotTask.b, '#0f766e', 3.5);
+    plotTask.points.forEach((pt, idx) => {
+      drawPoint(pt.x, pt.y, '#0f766e', `P${idx + 1}(${pt.x};${pt.y})`, 6, !plotTask.solved);
     });
   }
 
   document.getElementById('newPlotBtn').addEventListener('click', generatePlotTask);
   document.getElementById('clearPlotBtn').addEventListener('click', () => {
+    if (plotTask.solved) return;
     plotTask.points = [];
-    plotTask.solved = false;
     updatePlotSlots();
-    plotFeedback.classList.add('hidden');
     renderPlotBoard();
   });
-
   document.getElementById('checkPlotBtn').addEventListener('click', () => {
-    plotFeedback.classList.remove('hidden');
+    const fb = document.getElementById('plotFeedback');
+    fb.classList.remove('hidden');
     if (plotTask.points.length < 2) {
-      plotFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fffbeb] border border-[#d97706] text-[#92400e]';
-      plotFeedback.textContent = 'გთხოვ მონიშნო ორი წერტილი საკოორდინატო სიბრტყეზე.';
+      fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
+      fb.textContent = 'გთხოვთ, მონიშნოთ ორი წერტილი საკოორდინატო სიბრტყეზე.';
       return;
     }
-    const [p1, p2] = plotTask.points;
-    const ok1 = Math.abs(p1.y - (plotTask.k * p1.x + plotTask.b)) < 0.01;
-    const ok2 = Math.abs(p2.y - (plotTask.k * p2.x + plotTask.b)) < 0.01;
-
-    if (ok1 && ok2) {
+    const ok = plotTask.points.every(p => Math.abs(p.y - (plotTask.k * p.x + plotTask.b)) < 0.01);
+    if (ok) {
       if (!plotTask.solved) {
         plotTask.solved = true;
         addScore(1);
       }
       renderPlotBoard();
-      plotFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]';
-      plotFeedback.textContent = 'სწორია! ორივე წერტილი აკმაყოფილებს მოცემულ განტოლებას და წრფე აგებულია.';
+      fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]';
+      fb.textContent = 'სწორია! ორივე წერტილი ეკუთვნის მოცემულ წრფეს.';
     } else {
-      plotFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
-      plotFeedback.textContent = 'მონიშნული წერტილებიდან ერთ-ერთი ან ორივე არ ეკუთვნის მოცემულ წრფეს. სცადე ხელახლა.';
+      fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
+      fb.textContent = 'ერთ-ერთი ან ორივე წერტილი არ ეკუთვნის მოცემულ წრფეს. შეამოწმე ჩასმით განტოლებაში.';
     }
   });
 
   // ==================== STAGE I.4: ჰორიზონტალური და ვერტიკალური ====================
-  const hvEquation = document.getElementById('hvEquation');
-  const hvSlot0 = document.getElementById('hvSlot0');
-  const hvSlot1 = document.getElementById('hvSlot1');
-  const hvFeedback = document.getElementById('hvFeedback');
-
-  let hvTask = { type: 'y', val: 3, points: [], solved: false };
+  let hvTask = { type: 'h', val: 3, points: [], solved: false };
 
   function generateHvTask() {
-    const type = Math.random() < 0.5 ? 'y' : 'x';
-    const val = randInt(-5, 5);
-    hvTask = { type, val, points: [], solved: false };
-    hvEquation.innerHTML = `<var>${type}</var> = ${formatNum(val)}`;
+    const isH = Math.random() < 0.5;
+    let val = randInt(-5, 5);
+    if (val === 0) val = isH ? 3 : -2;
+    hvTask = { type: isH ? 'h' : 'v', val, points: [], solved: false };
+    document.getElementById('hvEquation').innerHTML = isH
+      ? `<var>y</var> = ${formatNum(val)}`
+      : `<var>x</var> = ${formatNum(val)}`;
+    document.getElementById('hvFeedback').classList.add('hidden');
     updateHvSlots();
-    hvFeedback.classList.add('hidden');
     renderHvBoard();
   }
 
   function updateHvSlots() {
-    hvSlot0.textContent = hvTask.points[0] ? `(${hvTask.points[0].x} ; ${hvTask.points[0].y})` : 'არ არის არჩეული';
-    hvSlot1.textContent = hvTask.points[1] ? `(${hvTask.points[1].x} ; ${hvTask.points[1].y})` : 'არ არის არჩეული';
+    const s0 = document.getElementById('hvSlot0');
+    const s1 = document.getElementById('hvSlot1');
+    s0.textContent = hvTask.points[0] ? `(${formatNum(hvTask.points[0].x)} ; ${formatNum(hvTask.points[0].y)})` : 'არ არის არჩეული';
+    s1.textContent = hvTask.points[1] ? `(${formatNum(hvTask.points[1].x)} ; ${formatNum(hvTask.points[1].y)})` : 'არ არის არჩეული';
   }
 
   function renderHvBoard() {
     clearBoard();
     if (hvTask.solved) {
-      if (hvTask.type === 'y') drawClippedLine(0, hvTask.val, '#d97706', 3.5);
+      if (hvTask.type === 'h') drawClippedLine(0, hvTask.val, '#d97706', 3.5);
       else drawVerticalLine(hvTask.val, '#d97706', 3.5);
     }
-    hvTask.points.forEach((p, idx) => {
-      drawPoint(p.x, p.y, '#d97706', `M${idx + 1}(${p.x};${p.y})`, 6, false);
+    hvTask.points.forEach((pt, idx) => {
+      drawPoint(pt.x, pt.y, '#d97706', `P${idx + 1}`, 6, !hvTask.solved);
     });
   }
 
   document.getElementById('newHvBtn').addEventListener('click', generateHvTask);
   document.getElementById('clearHvBtn').addEventListener('click', () => {
+    if (hvTask.solved) return;
     hvTask.points = [];
-    hvTask.solved = false;
     updateHvSlots();
-    hvFeedback.classList.add('hidden');
     renderHvBoard();
   });
-
   document.getElementById('checkHvBtn').addEventListener('click', () => {
-    hvFeedback.classList.remove('hidden');
+    const fb = document.getElementById('hvFeedback');
+    fb.classList.remove('hidden');
     if (hvTask.points.length < 2) {
-      hvFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fffbeb] border border-[#d97706] text-[#92400e]';
-      hvFeedback.textContent = 'მონიშნე ორი წერტილი საკოორდინატო სიბრტყეზე.';
+      fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
+      fb.textContent = 'მონიშნე ორი წერტილი საკოორდინატო სიბრტყეზე.';
       return;
     }
-    const [p1, p2] = hvTask.points;
-    const ok = hvTask.type === 'y'
-      ? (p1.y === hvTask.val && p2.y === hvTask.val)
-      : (p1.x === hvTask.val && p2.x === hvTask.val);
-
+    const ok = hvTask.points.every(p => hvTask.type === 'h' ? p.y === hvTask.val : p.x === hvTask.val);
     if (ok) {
       if (!hvTask.solved) {
         hvTask.solved = true;
         addScore(1);
       }
       renderHvBoard();
-      hvFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]';
-      hvFeedback.textContent = hvTask.type === 'y'
-        ? `სწორია! წრფე y = ${formatNum(hvTask.val)} ჰორიზონტალურია (Ox ღერძის პარალელური).`
-        : `სწორია! წრფე x = ${formatNum(hvTask.val)} ვერტიკალურია (Oy ღერძის პარალელური).`;
+      fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]';
+      fb.textContent = `სწორია! აგებულია ${hvTask.type === 'h' ? 'ჰორიზონტალური' : 'ვერტიკალური'} წრფე.`;
     } else {
-      hvFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
-      hvFeedback.textContent = hvTask.type === 'y'
-        ? `ყველა წერტილის y-კოორდინატი უნდა უდრიდეს ${formatNum(hvTask.val)}-ს.`
-        : `ყველა წერტილის x-კოორდინატი უნდა უდრიდეს ${formatNum(hvTask.val)}-ს.`;
+      fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
+      fb.textContent = `არასწორია. ${hvTask.type === 'h' ? `ყველა წერტილის y უნდა იყოს ${formatNum(hvTask.val)}` : `ყველა წერტილის x უნდა იყოს ${formatNum(hvTask.val)}`}.`;
     }
   });
 
   // ==================== STAGE I.5: გრადიენტი (დახრის კოეფიციენტი) ====================
-  let currentSubMode = 'theory';
+  let currentSub = 'theory';
   let theoryCaseIdx = 0;
+  let gradAllowFrac = false;
+  let gradTask = { type: 'sloped', k: 2, p1: { x: 0, y: 1 }, p2: { x: 2, y: 5 }, solved: false };
+  let guessAllowFrac = false;
+  let guessTask = { k: 2, b: 1, solved: false };
 
   const THEORY_CASES = [
     {
-      title: '1. AB წრფე — დადებითი გრადიენტი (დახრის კოეფიციენტი)',
-      color: '#2563eb',
-      type: 'sloped', k: 2, b: 1,
-      p1: { x: -2, y: -3, lbl: 'A(-2;-3)' },
-      p2: { x: 1, y: 3, lbl: 'B(1;3)' },
-      oyPt: { x: 0, y: 1 },
-      html: `
-        <div class="font-extrabold text-[#2563eb]">AB წრფის გრადიენტი (დახრის კოეფიციენტი):</div>
-        <div>A(−2; −3) წერტილიდან B(1; 3) წერტილამდე გადაადგილებისას:</div>
-        <div class="bg-[#eff6ff] rounded-xl p-2 font-bold flex items-center justify-center gap-2">
-          <span><var class="math-var">k</var> =</span>
-          <span class="fraction-box">
-            <span class="fraction-num text-[#16a34a]">6-ით ზევით (+6)</span>
-            <span class="fraction-den text-[#2563eb]">3-ით მარჯვნივ (+3)</span>
-          </span>
-          <span>= <strong class="text-base">2</strong></span>
-        </div>
-        <div class="bg-[#fffbeb] border border-[#f59e0b]/40 rounded-xl p-2 text-xs">
-          <strong>Oy ღერძთან გადაკვეთა (<var class="math-var">b</var>):</strong> წრფე კვეთს <var class="math-var">Oy</var> ღერძს წერტილში <strong class="text-[#d97706]">(0; 1)</strong> ⇒ <var class="math-var">b</var> = 1. სრული ფორმულა: <strong class="math-font"><var>y</var> = 2<var>x</var> + 1</strong>.
-        </div>`
+      color: '#2563eb', type: 'sloped', k: 2, b: 1, p1: { x: -1, y: -1 }, p2: { x: 1, y: 3 },
+      title: '1. AB წრფე — დადებითი გრადიენტი (k > 0)',
+      calc: 'k = (3 − (−1)) / (1 − (−1)) = 4 / 2 = 2',
+      desc: 'მარცხნიდან მარჯვნივ 2-ით გადაადგილებისას წრფე 4-ით მაღლა ადის. Oy ღერძს კვეთს წერტილში (0; 1) ⇒ b = 1.'
     },
     {
-      title: '2. CD წრფე — ნულოვანი გრადიენტი (ჰორიზონტალური)',
-      color: '#16a34a',
-      type: 'horizontal', k: 0, b: 2,
-      p1: { x: -2, y: 2, lbl: 'C(-2;2)' },
-      p2: { x: 3, y: 2, lbl: 'D(3;2)' },
-      oyPt: { x: 0, y: 2 },
-      html: `
-        <div class="font-extrabold text-[#16a34a]">CD წრფის გრადიენტი (დახრის კოეფიციენტი):</div>
-        <div>ჰორიზონტალურ წრფეზე მოძრაობისას <var class="math-var">y</var>-კოორდინატი არ იცვლება:</div>
-        <div class="bg-[#f0fdf4] rounded-xl p-2 font-bold flex items-center justify-center gap-2">
-          <span><var class="math-var">k</var> =</span>
-          <span class="fraction-box">
-            <span class="fraction-num">0</span>
-            <span class="fraction-den">5-ით მარჯვნივ</span>
-          </span>
-          <span>= <strong class="text-base">0</strong></span>
-        </div>
-        <div class="bg-[#fffbeb] border border-[#f59e0b]/40 rounded-xl p-2 text-xs">
-          <strong>Oy ღერძთან გადაკვეთა (<var class="math-var">b</var>):</strong> წრფე კვეთს <var class="math-var">Oy</var> ღერძს წერტილში <strong class="text-[#d97706]">(0; 2)</strong> ⇒ <var class="math-var">b</var> = 2. ფორმულა: <strong class="math-font"><var>y</var> = 2</strong>.
-        </div>`
+      color: '#7c3aed', type: 'horizontal', k: 0, b: 2, p1: { x: -2, y: 2 }, p2: { x: 2, y: 2 },
+      title: '2. CD წრფე — ნულოვანი გრადიენტი (k = 0)',
+      calc: 'k = 0 / 4 = 0',
+      desc: 'ჰორიზონტალური წრფისთვის y-ის ცვლილება ნულია, ამიტომ გრადიენტი 0-ია. Oy ღერძს კვეთს წერტილში (0; 2).'
     },
     {
-      title: '3. EF წრფე — უარყოფითი გრადიენტი (დახრის კოეფიციენტი)',
-      color: '#dc2626',
-      type: 'sloped', k: -3, b: 1,
-      p1: { x: -1, y: 4, lbl: 'E(-1;4)' },
-      p2: { x: 1, y: -2, lbl: 'F(1;-2)' },
-      oyPt: { x: 0, y: 1 },
-      html: `
-        <div class="font-extrabold text-[#dc2626]">EF წრფის გრადიენტი (დახრის კოეფიციენტი):</div>
-        <div>E(−1; 4) წერტილიდან F(1; −2) წერტილამდე წრფე ქვევით ეშვება:</div>
-        <div class="bg-[#fef2f2] rounded-xl p-2 font-bold flex items-center justify-center gap-2">
-          <span><var class="math-var">k</var> =</span>
-          <span class="fraction-box">
-            <span class="fraction-num text-[#dc2626]">6-ით ქვევით (−6)</span>
-            <span class="fraction-den text-[#2563eb]">2-ით მარჯვნივ (+2)</span>
-          </span>
-          <span>= <strong class="text-base">−3</strong></span>
-        </div>
-        <div class="bg-[#fffbeb] border border-[#f59e0b]/40 rounded-xl p-2 text-xs">
-          <strong>Oy ღერძთან გადაკვეთა (<var class="math-var">b</var>):</strong> წრფე კვეთს <var class="math-var">Oy</var> ღერძს წერტილში <strong class="text-[#d97706]">(0; 1)</strong> ⇒ <var class="math-var">b</var> = 1. სრული ფორმულა: <strong class="math-font"><var>y</var> = −3<var>x</var> + 1</strong>.
-        </div>`
+      color: '#dc2626', type: 'sloped', k: -3, b: 2, p1: { x: 0, y: 2 }, p2: { x: 1, y: -1 },
+      title: '3. EF წრფე — უარყოფითი გრადიენტი (k < 0)',
+      calc: 'k = (−3) / 1 = −3',
+      desc: 'მარცხნიდან მარჯვნივ 1-ით გადაადგილებისას წრფე 3-ით ქვემოთ ეშვება. Oy ღერძს კვეთს წერტილში (0; 2).'
     },
     {
-      title: '4. GH წრფე — განუსაზღვრელი გრადიენტი (ვერტიკალური)',
-      color: '#7c3aed',
-      type: 'vertical', xVal: 2,
-      p1: { x: 2, y: 4, lbl: 'G(2;4)' },
-      p2: { x: 2, y: -1, lbl: 'H(2;-1)' },
-      html: `
-        <div class="font-extrabold text-[#7c3aed]">GH წრფის გრადიენტი (დახრის კოეფიციენტი):</div>
-        <div>ვერტიკალურ წრფეზე <var class="math-var">x</var>-ის ცვლილება ნულია, ნულზე გაყოფა კი შეუძლებელია:</div>
-        <div class="bg-[#f3e8ff] rounded-xl p-2 font-bold flex items-center justify-center gap-2">
-          <span><var class="math-var">k</var> =</span>
-          <span class="fraction-box">
-            <span class="fraction-num">5-ით ქვევით (−5)</span>
-            <span class="fraction-den">0</span>
-          </span>
-          <span>= <strong class="text-[#7c3aed]">განუსაზღვრელია</strong></span>
-        </div>
-        <div class="text-xs text-[#5a6578]">ვერტიკალური წრფის განტოლებაა <strong class="math-font"><var>x</var> = 2</strong> და ის არ კვეთს <var class="math-var">Oy</var> ღერძს.</div>`
+      color: '#d97706', type: 'vertical', xVal: 3, p1: { x: 3, y: 4 }, p2: { x: 3, y: 1 },
+      title: '4. GH წრფე — განუსაზღვრელი გრადიენტი',
+      calc: 'k = (−3) / 0 = განუსაზღვრელია',
+      desc: 'ვერტიკალური წრფისთვის x-ის ცვლილება 0-ია. ნულზე გაყოფა შეუძლებელია.'
     }
   ];
 
-  function renderTheoryCase(idx) {
-    theoryCaseIdx = idx;
-    const c = THEORY_CASES[idx];
-    document.querySelectorAll('.theory-case-btn').forEach((btn, i) => {
-      if (i === idx) {
-        btn.style.backgroundColor = c.color;
-        btn.style.borderColor = c.color;
-        btn.style.color = '#ffffff';
-      } else {
-        btn.style.backgroundColor = '#ffffff';
-        btn.style.borderColor = '#dcd5c4';
-        btn.style.color = '#1c2333';
+  function renderGuessSubMode() {
+    ['theory', 'grad', 'formula'].forEach(s => {
+      const el = document.getElementById(`sub-${s}`);
+      if (el) {
+        el.classList.toggle('hidden', s !== currentSub);
+        el.classList.toggle('flex', s === currentSub);
       }
     });
-
-    const card = document.getElementById('theoryExplanationCard');
-    card.style.borderColor = c.color;
-    card.innerHTML = c.html;
+    document.querySelectorAll('.sub-tab').forEach(btn => {
+      const active = btn.dataset.sub === currentSub;
+      btn.className = active
+        ? 'sub-tab py-2 px-2 rounded-lg text-xs font-extrabold transition cursor-pointer bg-[#0f766e] text-white shadow-sm'
+        : 'sub-tab py-2 px-2 rounded-lg text-xs font-extrabold transition cursor-pointer text-[#1c2333] hover:bg-white';
+    });
 
     clearBoard();
-    if (c.type === 'vertical') {
-      drawVerticalLine(c.xVal, c.color, 3.5);
-    } else {
-      drawClippedLine(c.k, c.b, c.color, 3.5);
-      if (c.type === 'sloped') {
-        const cornerX = c.p2.x;
-        const cornerY = c.p1.y;
-        linesLayer.appendChild(createSvgEl('line', {
-          x1: toPxX(c.p1.x), y1: toPxY(c.p1.y),
-          x2: toPxX(cornerX), y2: toPxY(cornerY),
-          stroke: '#2563eb', 'stroke-width': '2.4', 'stroke-dasharray': '5 4'
-        }));
-        linesLayer.appendChild(createSvgEl('line', {
-          x1: toPxX(cornerX), y1: toPxY(cornerY),
-          x2: toPxX(c.p2.x), y2: toPxY(c.p2.y),
-          stroke: '#16a34a', 'stroke-width': '2.4', 'stroke-dasharray': '5 4'
-        }));
+    if (currentSub === 'theory') {
+      const c = THEORY_CASES[theoryCaseIdx];
+      document.querySelectorAll('.theory-case-btn').forEach((b, i) => {
+        b.className = i === theoryCaseIdx
+          ? 'theory-case-btn p-2 rounded-xl border-2 text-left text-xs font-extrabold transition cursor-pointer bg-[#2563eb] text-white border-[#2563eb]'
+          : 'theory-case-btn p-2 rounded-xl border-2 text-left text-xs font-extrabold transition cursor-pointer bg-white text-[#1c2333] border-[#dcd5c4]';
+      });
+      if (c.type === 'vertical') drawVerticalLine(c.xVal, c.color, 3.5);
+      else drawClippedLine(c.k, c.b, c.color, 3.5);
+      drawPoint(c.p1.x, c.p1.y, c.color, '', 5.5);
+      drawPoint(c.p2.x, c.p2.y, c.color, '', 5.5);
+      if (c.type !== 'vertical') {
+        drawPoint(0, c.b, '#d97706', `Oy: (0;${c.b})`, 6, true);
       }
-      if (c.oyPt) {
-        drawPoint(c.oyPt.x, c.oyPt.y, '#d97706', `Oy (0;${c.oyPt.y})`, 6.5, true);
-      }
+      document.getElementById('theoryExplanationCard').innerHTML = `
+        <div class="font-extrabold" style="color:${c.color}">${c.title}</div>
+        <div class="bg-[#f6f3eb] border border-[#dcd5c4] rounded-xl p-2 text-center font-extrabold math-font">${c.calc}</div>
+        <div class="text-[#5a6578]">${c.desc}</div>
+      `;
+    } else if (currentSub === 'grad') {
+      if (gradTask.type === 'vertical') drawVerticalLine(gradTask.p1.x, '#d97706', 3.5);
+      else drawClippedLine(gradTask.k, gradTask.p1.y - gradTask.k * gradTask.p1.x, '#0f766e', 3.5);
+      drawPoint(gradTask.p1.x, gradTask.p1.y, '#2563eb', `A(${gradTask.p1.x};${gradTask.p1.y})`, 6);
+      drawPoint(gradTask.p2.x, gradTask.p2.y, '#2563eb', `B(${gradTask.p2.x};${gradTask.p2.y})`, 6);
+    } else if (currentSub === 'formula') {
+      drawClippedLine(guessTask.k, guessTask.b, '#0f766e', 3.5);
+      drawPoint(0, guessTask.b, '#d97706', `Oy: (0;${guessTask.b})`, 6, true);
     }
-    drawPoint(c.p1.x, c.p1.y, c.color, c.p1.lbl, 5.5, false);
-    drawPoint(c.p2.x, c.p2.y, c.color, c.p2.lbl, 5.5, false);
   }
+
+  document.querySelectorAll('.sub-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentSub = btn.dataset.sub;
+      renderGuessSubMode();
+    });
+  });
 
   document.querySelectorAll('.theory-case-btn').forEach(btn => {
-    btn.addEventListener('click', () => renderTheoryCase(parseInt(btn.dataset.case, 10)));
+    btn.addEventListener('click', () => {
+      theoryCaseIdx = parseInt(btn.dataset.case, 10);
+      renderGuessSubMode();
+    });
   });
-
-  // 5.2 გრადიენტის პოვნა
-  let gradAllowFractions = false;
-  let gradTask = { type: 'sloped', k: 2, b: 1, p1: { x: -1, y: -1 }, p2: { x: 2, y: 5 }, solved: false };
 
   function generateGradTask() {
-    const roll = Math.random();
-    if (roll < 0.14) {
-      const yVal = randInt(-4, 4);
-      const x1 = randInt(-5, -1);
-      const x2 = randInt(1, 5);
-      gradTask = { type: 'horizontal', k: 0, b: yVal, p1: { x: x1, y: yVal }, p2: { x: x2, y: yVal }, solved: false };
-    } else if (roll < 0.26) {
-      const xVal = randInt(-5, 5);
-      const y1 = randInt(-5, -1);
-      const y2 = randInt(1, 5);
-      gradTask = { type: 'vertical', xVal, p1: { x: xVal, y: y1 }, p2: { x: xVal, y: y2 }, solved: false };
-    } else {
-      const intPool = [
-        { k: 1, dx: 3 }, { k: 2, dx: 2 }, { k: 3, dx: 2 }, { k: 4, dx: 1 },
-        { k: -1, dx: 4 }, { k: -2, dx: 3 }, { k: -3, dx: 2 }, { k: -4, dx: 1 }
-      ];
-      const fracPool = [
-        { k: 0.5, dx: 4 }, { k: -0.5, dx: 4 }, { k: 1.5, dx: 2 }, { k: -1.5, dx: 2 },
-        { k: 1 / 3, dx: 3 }, { k: -2 / 3, dx: 3 }
-      ];
-      const pool = gradAllowFractions ? [...intPool, ...fracPool] : intPool;
-      let chosen = pool[randInt(0, pool.length - 1)];
-      if (gradTask.type === 'sloped' && Math.abs(chosen.k - gradTask.k) < 0.01) {
-        chosen = pool[(pool.indexOf(chosen) + 1) % pool.length];
-      }
-      const x1 = randInt(-4, 1);
-      const x2 = x1 + chosen.dx;
-      const b = randInt(-3, 3);
-      const y1 = Math.round((chosen.k * x1 + b) * 100) / 100;
-      const y2 = Math.round((chosen.k * x2 + b) * 100) / 100;
-      gradTask = { type: 'sloped', k: chosen.k, b, p1: { x: x1, y: y1 }, p2: { x: x2, y: y2 }, solved: false };
-    }
-
+    const intTasks = [
+      { type: 'sloped', k: 2, p1: { x: -1, y: -1 }, p2: { x: 1, y: 3 } },
+      { type: 'sloped', k: -2, p1: { x: -1, y: 4 }, p2: { x: 2, y: -2 } },
+      { type: 'sloped', k: 1, p1: { x: -2, y: -1 }, p2: { x: 3, y: 4 } },
+      { type: 'sloped', k: 3, p1: { x: -1, y: -2 }, p2: { x: 1, y: 4 } },
+      { type: 'sloped', k: -1, p1: { x: -2, y: 3 }, p2: { x: 3, y: -2 } },
+      { type: 'horizontal', k: 0, p1: { x: -2, y: 3 }, p2: { x: 3, y: 3 } },
+      { type: 'vertical', k: null, p1: { x: 2, y: -2 }, p2: { x: 2, y: 3 } }
+    ];
+    const fracTasks = [
+      { type: 'sloped', k: 0.5, p1: { x: -2, y: 0 }, p2: { x: 2, y: 2 } },
+      { type: 'sloped', k: -0.5, p1: { x: -2, y: 3 }, p2: { x: 4, y: 0 } },
+      { type: 'sloped', k: 1.5, p1: { x: -2, y: -1 }, p2: { x: 0, y: 2 } }
+    ];
+    const pool = gradAllowFrac ? intTasks.concat(fracTasks) : intTasks;
+    gradTask = { ...pool[randInt(0, pool.length - 1)], solved: false };
     document.getElementById('gradInput').value = '';
     document.getElementById('gradFeedback').classList.add('hidden');
-    renderGradBoard();
+    if (currentMode === 'guess' && currentSub === 'grad') renderGuessSubMode();
   }
 
-  function renderGradBoard() {
-    clearBoard();
-    if (gradTask.type === 'vertical') {
-      drawVerticalLine(gradTask.xVal, '#7c3aed', 3.5);
-    } else {
-      drawClippedLine(gradTask.k, gradTask.b, '#0f766e', 3.5);
-    }
-    drawPoint(gradTask.p1.x, gradTask.p1.y, '#2563eb', `A(${formatNum(gradTask.p1.x)};${formatNum(gradTask.p1.y)})`, 5.5, false);
-    drawPoint(gradTask.p2.x, gradTask.p2.y, '#2563eb', `B(${formatNum(gradTask.p2.x)};${formatNum(gradTask.p2.y)})`, 5.5, false);
-  }
-
-  document.getElementById('toggleGradFracBtn').addEventListener('click', () => {
-    gradAllowFractions = !gradAllowFractions;
-    document.getElementById('toggleGradFracBtn').innerHTML = gradAllowFractions
-      ? 'რეჟიმი: მთელი და წილადი <var class="math-var">k</var>'
-      : 'რეჟიმი: მთელი <var class="math-var">k</var>';
+  document.getElementById('toggleGradFracBtn').addEventListener('click', (e) => {
+    gradAllowFrac = !gradAllowFrac;
+    e.currentTarget.innerHTML = gradAllowFrac ? 'რეჟიმი: მთელი და წილადი <var class="math-var">k</var>' : 'რეჟიმი: მთელი <var class="math-var">k</var>';
     generateGradTask();
   });
-
   document.getElementById('newGradBtn').addEventListener('click', generateGradTask);
-
   document.getElementById('gradUndefBtn').addEventListener('click', () => {
     const fb = document.getElementById('gradFeedback');
     fb.classList.remove('hidden');
     if (gradTask.type === 'vertical') {
-      if (!gradTask.solved) {
-        gradTask.solved = true;
-        addScore(1);
-      }
+      if (!gradTask.solved) { gradTask.solved = true; addScore(1); }
       fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]';
-      fb.textContent = 'სწორია! ვერტიკალური წრფის გრადიენტი (დახრის კოეფიციენტი) განუსაზღვრელია.';
+      fb.textContent = 'სწორია! ვერტიკალური წრფის გრადიენტი განუსაზღვრელია.';
     } else {
       fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
-      fb.textContent = 'ეს წრფე არ არის ვერტიკალური — მას აქვს კონკრეტული რიცხვითი გრადიენტი.';
+      fb.textContent = 'ეს წრფე არ არის ვერტიკალური — მას აქვს რიცხვითი გრადიენტი.';
     }
   });
-
   document.getElementById('checkGradBtn').addEventListener('click', () => {
     const fb = document.getElementById('gradFeedback');
     fb.classList.remove('hidden');
     if (gradTask.type === 'vertical') {
       fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
-      fb.textContent = 'ეს წრფე ვერტიკალურია — მისი გრადიენტი განუსაზღვრელია.';
+      fb.textContent = 'ვერტიკალური წრფისთვის აირჩიე ღილაკი „განუსაზღვრელია“.';
       return;
     }
     const val = parseFractionOrNumber(document.getElementById('gradInput').value);
     if (!isNaN(val) && Math.abs(val - gradTask.k) < 0.02) {
-      if (!gradTask.solved) {
-        gradTask.solved = true;
-        addScore(1);
-      }
+      if (!gradTask.solved) { gradTask.solved = true; addScore(1); }
       fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]';
-      fb.textContent = `სწორია! წრფის გრადიენტი (დახრის კოეფიციენტი) k = ${formatNum(Math.round(gradTask.k * 100) / 100)}.`;
+      fb.textContent = `სწორია! გრადიენტი k = ${formatNum(gradTask.k)}.`;
     } else {
       fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
-      fb.textContent = 'არასწორია. გამოთვალე y-ის ცვლილების შეფარდება x-ის ცვლილებასთან.';
+      fb.textContent = 'არასწორია. გამოთვალე (y₂ − y₁) / (x₂ − x₁).';
     }
   });
 
-  // 5.3 ფორმულა y = kx + b
-  let guessAllowFractions = false;
-  let guessTask = { k: 2, b: -1, solved: false };
-
   function generateGuessTask() {
-    const intKs = [-3, -2, -1, 1, 2, 3];
-    const fracKs = [-1.5, -0.5, 0.5, 1.5];
-    const pool = guessAllowFractions ? [...intKs, ...fracKs] : intKs;
-    const k = pool[randInt(0, pool.length - 1)];
-    const b = randInt(-4, 4);
+    const ks = guessAllowFrac ? [-2, -1, -0.5, 0.5, 1, 2, 3] : [-2, -1, 1, 2, 3];
+    const k = ks[randInt(0, ks.length - 1)];
+    const b = randInt(-3, 3);
     guessTask = { k, b, solved: false };
     document.getElementById('guessK').value = '';
     document.getElementById('guessB').value = '';
     document.getElementById('guessFeedback').classList.add('hidden');
-    renderGuessFormulaBoard();
+    if (currentMode === 'guess' && currentSub === 'formula') renderGuessSubMode();
   }
 
-  function renderGuessFormulaBoard() {
-    clearBoard();
-    drawClippedLine(guessTask.k, guessTask.b, '#0f766e', 3.5);
-    drawPoint(0, guessTask.b, '#d97706', `Oy (0;${guessTask.b})`, 6, true);
-    const stepX = Number.isInteger(guessTask.k) ? 1 : 2;
-    const stepY = guessTask.k * stepX;
-    if (Math.abs(guessTask.b + stepY) <= RANGE) {
-      drawPoint(stepX, guessTask.b + stepY, '#2563eb', `(${stepX};${guessTask.b + stepY})`, 5, false);
-    }
-  }
-
-  document.getElementById('toggleGuessFracBtn').addEventListener('click', () => {
-    guessAllowFractions = !guessAllowFractions;
-    document.getElementById('toggleGuessFracBtn').innerHTML = guessAllowFractions
-      ? 'რეჟიმი: მთელი და წილადი <var class="math-var">k</var>'
-      : 'რეჟიმი: მთელი <var class="math-var">k</var>';
+  document.getElementById('toggleGuessFracBtn').addEventListener('click', (e) => {
+    guessAllowFrac = !guessAllowFrac;
+    e.currentTarget.innerHTML = guessAllowFrac ? 'რეჟიმი: მთელი და წილადი <var class="math-var">k</var>' : 'რეჟიმი: მთელი <var class="math-var">k</var>';
     generateGuessTask();
   });
-
   document.getElementById('newGuessBtn').addEventListener('click', generateGuessTask);
-
   document.getElementById('checkGuessBtn').addEventListener('click', () => {
     const kVal = parseFractionOrNumber(document.getElementById('guessK').value);
     const bVal = parseFloat(document.getElementById('guessB').value);
     const fb = document.getElementById('guessFeedback');
     fb.classList.remove('hidden');
-
     if (!isNaN(kVal) && !isNaN(bVal) && Math.abs(kVal - guessTask.k) < 0.02 && Math.abs(bVal - guessTask.b) < 0.02) {
-      if (!guessTask.solved) {
-        guessTask.solved = true;
-        addScore(1);
-      }
+      if (!guessTask.solved) { guessTask.solved = true; addScore(1); }
       fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]';
-      fb.innerHTML = `სწორია! წრფის განტოლებაა <strong class="math-font">${formatEquation(guessTask.k, guessTask.b)}</strong>.`;
+      fb.innerHTML = `სწორია! განტოლებაა <strong class="math-font">${formatEquation(guessTask.k, guessTask.b)}</strong>.`;
     } else {
       fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
-      fb.textContent = 'შეამოწმე k (გრადიენტი) და b (Oy ღერძთან გადაკვეთის ორდინატა).';
+      fb.textContent = 'არასწორია. შეამოწმე Oy გადაკვეთა b და გრადიენტი k.';
     }
   });
 
-  function renderGuessSubMode() {
-    ['theory', 'grad', 'formula'].forEach(s => {
-      const box = document.getElementById(`sub-${s}`);
-      if (s === currentSubMode) {
-        box.classList.remove('hidden');
-        box.classList.add('flex');
-      } else {
-        box.classList.add('hidden');
-        box.classList.remove('flex');
-      }
-    });
-    document.querySelectorAll('.sub-tab').forEach(btn => {
-      if (btn.dataset.sub === currentSubMode) {
-        btn.className = 'sub-tab py-2 px-2 rounded-lg text-xs font-extrabold transition cursor-pointer bg-[#0f766e] text-white shadow-sm';
-      } else {
-        btn.className = 'sub-tab py-2 px-2 rounded-lg text-xs font-extrabold transition cursor-pointer text-[#1c2333] hover:bg-white';
-      }
-    });
-    if (currentSubMode === 'theory') renderTheoryCase(theoryCaseIdx);
-    else if (currentSubMode === 'grad') renderGradBoard();
-    else if (currentSubMode === 'formula') renderGuessFormulaBoard();
-  }
-
-  document.querySelectorAll('.sub-tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      currentSubMode = btn.dataset.sub;
-      renderGuessSubMode();
-    });
-  });
-
   // ==================== STAGE I.6: ღერძებთან კვეთით აგება ====================
-  const axesEquation = document.getElementById('axesEquation');
-  const axesOyInput = document.getElementById('axesOyInput');
-  const axesOxInput = document.getElementById('axesOxInput');
-  const drawAxesLineBtn = document.getElementById('drawAxesLineBtn');
-  const axesFeedback = document.getElementById('axesFeedback');
-
-  let axesTask = { k: 2, b: -4, ox: 2, oy: -4, ptsVerified: false, lineDrawn: false };
+  let axesTask = { k: 2, b: -4, ox: 2, verified: false, lineDrawn: false };
 
   function generateAxesTask() {
-    const presets = [
-      { k: 2, b: -4, ox: 2, oy: -4 },
-      { k: -2, b: 6, ox: 3, oy: 6 },
-      { k: 1, b: -3, ox: 3, oy: -3 },
-      { k: -1, b: 4, ox: 4, oy: 4 },
-      { k: 3, b: -6, ox: 2, oy: -6 },
-      { k: -3, b: 3, ox: 1, oy: 3 },
-      { k: 2, b: 4, ox: -2, oy: 4 }
+    const cands = [
+      { k: 2, b: -4, ox: 2 }, { k: -2, b: 4, ox: 2 },
+      { k: 1, b: -3, ox: 3 }, { k: -1, b: 4, ox: 4 },
+      { k: 2, b: 4, ox: -2 }, { k: -1, b: -2, ox: -2 }
     ];
-    const chosen = presets[randInt(0, presets.length - 1)];
-    axesTask = { ...chosen, ptsVerified: false, lineDrawn: false };
-    axesEquation.innerHTML = formatEquation(chosen.k, chosen.b);
-    axesOyInput.value = '';
-    axesOxInput.value = '';
-    drawAxesLineBtn.disabled = true;
-    axesFeedback.classList.add('hidden');
-    renderAxesBoard();
+    axesTask = { ...cands[randInt(0, cands.length - 1)], verified: false, lineDrawn: false };
+    document.getElementById('axesEquation').innerHTML = formatEquation(axesTask.k, axesTask.b);
+    document.getElementById('axesOyInput').value = '';
+    document.getElementById('axesOxInput').value = '';
+    document.getElementById('drawAxesLineBtn').disabled = true;
+    document.getElementById('axesFeedback').classList.add('hidden');
+    if (currentMode === 'axes') renderAxesBoard();
   }
 
   function renderAxesBoard() {
     clearBoard();
-    if (axesTask.lineDrawn) {
-      drawClippedLine(axesTask.k, axesTask.b, '#0f766e', 3.5);
-    }
-    if (axesTask.ptsVerified) {
-      drawPoint(0, axesTask.oy, '#d97706', `A(0;${axesTask.oy})`, 6, true);
-      drawPoint(axesTask.ox, 0, '#2563eb', `B(${axesTask.ox};0)`, 6, true);
+    if (axesTask.lineDrawn) drawClippedLine(axesTask.k, axesTask.b, '#0f766e', 3.5);
+    if (axesTask.verified) {
+      drawPoint(0, axesTask.b, '#d97706', `A(0;${axesTask.b})`, 6, !axesTask.lineDrawn);
+      drawPoint(axesTask.ox, 0, '#2563eb', `B(${axesTask.ox};0)`, 6, !axesTask.lineDrawn);
     }
   }
 
   document.getElementById('newAxesBtn').addEventListener('click', generateAxesTask);
-
   document.getElementById('checkAxesBtn').addEventListener('click', () => {
-    const oyVal = parseFloat(axesOyInput.value);
-    const oxVal = parseFloat(axesOxInput.value);
-    axesFeedback.classList.remove('hidden');
-
-    if (!isNaN(oyVal) && !isNaN(oxVal) && oyVal === axesTask.oy && oxVal === axesTask.ox) {
-      axesTask.ptsVerified = true;
-      drawAxesLineBtn.disabled = false;
+    const oyVal = parseFloat(document.getElementById('axesOyInput').value);
+    const oxVal = parseFloat(document.getElementById('axesOxInput').value);
+    const fb = document.getElementById('axesFeedback');
+    fb.classList.remove('hidden');
+    if (oyVal === axesTask.b && oxVal === axesTask.ox) {
+      axesTask.verified = true;
+      document.getElementById('drawAxesLineBtn').disabled = false;
       renderAxesBoard();
-      axesFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]';
-      axesFeedback.textContent = `სწორია! ორივე გადაკვეთის წერტილი A(0; ${axesTask.oy}) და B(${axesTask.ox}; 0) მონიშნულია ღერძებზე. ახლა დააჭირე „2. წრფის გავლება“.`;
+      fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]';
+      fb.textContent = 'სწორია! ორივე გადაკვეთის წერტილი მოინიშნა სიბრტყეზე. ახლა დააჭირე „2. წრფის გავლება“.';
     } else {
-      axesFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
-      axesFeedback.textContent = 'შეამოწმე კოორდინატები: Oy ღერძისთვის ჩასვი x = 0, ხოლო Ox ღერძისთვის ამოხსენი განტოლება y = 0.';
+      fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
+      fb.textContent = 'შეამოწმე: Oy გადაკვეთისთვის x = 0, ხოლო Ox გადაკვეთისთვის y = 0.';
     }
   });
-
-  drawAxesLineBtn.addEventListener('click', () => {
+  document.getElementById('drawAxesLineBtn').addEventListener('click', () => {
     if (!axesTask.lineDrawn) {
       axesTask.lineDrawn = true;
       addScore(1);
       renderAxesBoard();
-      axesFeedback.classList.remove('hidden');
-      axesFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]';
-      axesFeedback.textContent = 'შესანიშნავია! წრფე აგებულია მხოლოდ საკოორდინატო ღერძებთან გადაკვეთის ორი წერტილით.';
     }
   });
 
   // ==================== STAGE I.7: წერტილის კუთვნილება ====================
-  const belongEquation = document.getElementById('belongEquation');
-  const belongList = document.getElementById('belongList');
-  const belongFeedback = document.getElementById('belongFeedback');
-
-  let belongTask = { k: 2, b: -1, candidates: [], userChoices: [null, null, null], checked: false, solved: false };
+  let belongTask = { k: 2, b: -1, pts: [], checked: false };
 
   function generateBelongTask() {
-    const ks = [-2, -1, 1, 2, 3];
+    const ks = [-2, -1, 1, 2];
     const k = ks[randInt(0, ks.length - 1)];
-    const b = randInt(-3, 3);
-    const names = ['A', 'B', 'C'];
-    const xs = [-2, 1, 3];
-    const candidates = xs.map((x, idx) => {
-      const trueY = k * x + b;
-      const isOn = idx === 1 ? true : Math.random() < 0.5;
-      const y = isOn ? trueY : trueY + (Math.random() < 0.5 ? 2 : -2);
-      return { name: names[idx], x, y, isOn };
+    const b = randInt(-2, 2);
+    const xs = [-1, 1, 2];
+    const labels = ['A', 'B', 'C'];
+    // სულ მცირე ერთი წერტილი ეკუთვნის და ერთი არა, შემთხვევითი რიგით
+    const flags = [true, false, Math.random() < 0.5].sort(() => Math.random() - 0.5);
+    const pts = xs.map((x, idx) => {
+      const isOn = flags[idx];
+      let shift = isOn ? 0 : (Math.random() < 0.5 ? 2 : -2);
+      if (Math.abs(k * x + b + shift) > RANGE) shift = -shift;
+      return { label: labels[idx], x, y: k * x + b + shift, isOn, choice: null };
     });
-
-    belongTask = { k, b, candidates, userChoices: [null, null, null], checked: false, solved: false };
-    belongEquation.innerHTML = formatEquation(k, b);
-    belongFeedback.classList.add('hidden');
-    renderBelongList();
-    renderBelongBoard();
-  }
-
-  function renderBelongList() {
-    belongList.innerHTML = '';
-    belongTask.candidates.forEach((c, idx) => {
+    belongTask = { k, b, pts, checked: false };
+    document.getElementById('belongEquation').innerHTML = formatEquation(k, b);
+    document.getElementById('belongFeedback').classList.add('hidden');
+    const list = document.getElementById('belongList');
+    list.innerHTML = '';
+    pts.forEach((p, idx) => {
       const row = document.createElement('div');
       row.className = 'bg-white border border-[#dcd5c4] rounded-xl p-2.5 flex items-center justify-between gap-2';
-      const choice = belongTask.userChoices[idx];
       row.innerHTML = `
-        <span class="font-extrabold text-sm text-[#1c2333] math-font">${c.name}(${formatNum(c.x)}; ${formatNum(c.y)})</span>
+        <span class="font-extrabold text-sm math-font">${p.label}(${formatNum(p.x)}; ${formatNum(p.y)})</span>
         <div class="flex gap-1.5">
-          <button type="button" data-idx="${idx}" data-val="true" class="belong-choice px-3 py-1.5 rounded-lg text-xs font-extrabold border-2 transition cursor-pointer ${choice === true ? 'bg-[#16a34a] text-white border-[#16a34a]' : 'bg-[#f6f3eb] text-[#1c2333] border-[#dcd5c4]'}">ეკუთვნის</button>
-          <button type="button" data-idx="${idx}" data-val="false" class="belong-choice px-3 py-1.5 rounded-lg text-xs font-extrabold border-2 transition cursor-pointer ${choice === false ? 'bg-[#dc2626] text-white border-[#dc2626]' : 'bg-[#f6f3eb] text-[#1c2333] border-[#dcd5c4]'}">არ ეკუთვნის</button>
+          <button type="button" data-idx="${idx}" data-val="yes" class="bel-btn py-1 px-2.5 rounded-lg border border-[#dcd5c4] text-xs font-bold cursor-pointer">ეკუთვნის</button>
+          <button type="button" data-idx="${idx}" data-val="no" class="bel-btn py-1 px-2.5 rounded-lg border border-[#dcd5c4] text-xs font-bold cursor-pointer">არ ეკუთვნის</button>
         </div>
       `;
-      belongList.appendChild(row);
+      list.appendChild(row);
     });
-
-    document.querySelectorAll('.belong-choice').forEach(btn => {
+    list.querySelectorAll('.bel-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const idx = parseInt(btn.dataset.idx, 10);
-        belongTask.userChoices[idx] = btn.dataset.val === 'true';
-        renderBelongList();
+        const i = parseInt(btn.dataset.idx, 10);
+        const val = btn.dataset.val === 'yes';
+        belongTask.pts[i].choice = val;
+        const siblings = btn.parentElement.querySelectorAll('.bel-btn');
+        siblings.forEach(s => s.className = 'bel-btn py-1 px-2.5 rounded-lg border border-[#dcd5c4] text-xs font-bold cursor-pointer bg-white text-[#1c2333]');
+        btn.className = 'bel-btn py-1 px-2.5 rounded-lg border-2 border-[#0f766e] text-xs font-bold cursor-pointer bg-[#0f766e] text-white';
       });
     });
+    if (currentMode === 'belong') renderBelongBoard();
   }
 
   function renderBelongBoard() {
     clearBoard();
     if (belongTask.checked) {
       drawClippedLine(belongTask.k, belongTask.b, '#0f766e', 3.2);
-      belongTask.candidates.forEach(c => {
-        const col = c.isOn ? '#16a34a' : '#dc2626';
-        drawPoint(c.x, c.y, col, `${c.name}(${c.x};${c.y})`, 6, false);
+      belongTask.pts.forEach(p => {
+        drawPoint(p.x, p.y, p.isOn ? '#16a34a' : '#dc2626', p.label, 6);
       });
     }
   }
 
   document.getElementById('newBelongBtn').addEventListener('click', generateBelongTask);
-
   document.getElementById('checkBelongBtn').addEventListener('click', () => {
-    belongFeedback.classList.remove('hidden');
-    if (belongTask.userChoices.some(v => v === null)) {
-      belongFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fffbeb] border border-[#d97706] text-[#92400e]';
-      belongFeedback.textContent = 'აირჩიე პასუხი სამივე წერტილისთვის.';
+    const fb = document.getElementById('belongFeedback');
+    fb.classList.remove('hidden');
+    if (belongTask.pts.some(p => p.choice === null)) {
+      fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
+      fb.textContent = 'გთხოვთ, უპასუხოთ სამივე წერტილისთვის.';
       return;
     }
-
+    const allOk = belongTask.pts.every(p => p.choice === p.isOn);
+    if (!belongTask.checked && allOk) addScore(1);
     belongTask.checked = true;
     renderBelongBoard();
-
-    const allOk = belongTask.candidates.every((c, idx) => belongTask.userChoices[idx] === c.isOn);
-    if (allOk) {
-      if (!belongTask.solved) {
-        belongTask.solved = true;
-        addScore(1);
-      }
-      belongFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]';
-      belongFeedback.textContent = 'სწორია! მწვანე წერტილები მდებარეობს წრფეზე, ხოლო წითელი წერტილები წრფის გარეთაა.';
-    } else {
-      belongFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
-      belongFeedback.textContent = 'დააკვირდი ნახაზს მარჯვნივ — მწვანე წერტილები წრფეზე მდებარეობს, წითლები კი არა.';
-    }
+    fb.className = allOk
+      ? 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]'
+      : 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
+    fb.textContent = allOk
+      ? 'სწორია! ნახაზზე მწვანედ აღნიშნულია წრფეზე მდებარე წერტილები.'
+      : 'შეამოწმე ნახაზი: მწვანე წერტილები წრფეზე ძევს, წითლები — არა.';
   });
 
-  // ==================== STAGE I.8: შემაჯამებელი ტესტი (ნაწილი I - 10 კითხვა) ====================
+  // ==================== STAGE I.8: შემაჯამებელი ტესტი (10 კითხვა) ====================
   const QUIZ_I = [
-    {
-      q: 'რომელ წერტილში კვეთს <span class="math-font"><var>y</var> = 3<var>x</var> − 4</span> წრფე <var class="math-var">Oy</var> ღერძს?',
-      opts: ['(0 ; −4)', '(−4 ; 0)', '(0 ; 3)', '(3 ; −4)'],
-      ans: 0,
-      draw: () => { drawClippedLine(3, -4, '#0f766e', 3); drawPoint(0, -4, '#d97706', '(0;-4)', 6, true); },
-      exp: 'Oy ღერძთან გადაკვეთისას x = 0, ამიტომ y = 3·0 − 4 = −4.'
-    },
-    {
-      q: 'რას უდრის <span class="math-font"><var>y</var> = −2<var>x</var> + 5</span> წრფის გრადიენტი (დახრის კოეფიციენტი)?',
-      opts: ['5', '−2', '2', '−5'],
-      ans: 1,
-      draw: () => { drawClippedLine(-2, 5, '#0f766e', 3); },
-      exp: 'ფორმულაში y = kx + b კოეფიციენტი k = −2 არის წრფის გრადიენტი (დახრის კოეფიციენტი).'
-    },
-    {
-      q: 'როგორი წრფეა <span class="math-font"><var>y</var> = 4</span> საკოორდინატო სიბრტყეზე?',
-      opts: ['ვერტიკალური', 'ჰორიზონტალური', 'აღმავალი', 'დაღმავალი'],
-      ans: 1,
-      draw: () => { drawClippedLine(0, 4, '#d97706', 3.2); },
-      exp: 'y = 4 არის Ox ღერძის პარალელური ჰორიზონტალური წრფე (k = 0).'
-    },
-    {
-      q: 'რას უდრის ვერტიკალური წრფის (<span class="math-font"><var>x</var> = 3</span>) გრადიენტი (დახრის კოეფიციენტი)?',
-      opts: ['0', '3', '1', 'განუსაზღვრელია'],
-      ans: 3,
-      draw: () => { drawVerticalLine(3, '#7c3aed', 3.2); },
-      exp: 'ვერტიკალურ წრფეზე x-ის ცვლილება 0-ია, ნულზე გაყოფა კი შეუძლებელია.'
-    },
-    {
-      q: 'რომელ წერტილში კვეთს <span class="math-font"><var>y</var> = 2<var>x</var> − 6</span> წრფე <var class="math-var">Ox</var> ღერძს?',
-      opts: ['(0 ; −6)', '(3 ; 0)', '(−3 ; 0)', '(0 ; 2)'],
-      ans: 1,
-      draw: () => { drawClippedLine(2, -6, '#0f766e', 3); drawPoint(3, 0, '#2563eb', '(3;0)', 6, true); },
-      exp: 'Ox ღერძთან გადაკვეთისას y = 0 ⇒ 2x − 6 = 0 ⇒ x = 3.'
-    },
-    {
-      q: 'ეკუთვნის თუ არა <span class="math-font">A(2 ; 5)</span> წერტილი <span class="math-font"><var>y</var> = 3<var>x</var> − 1</span> წრფეს?',
-      opts: ['დიახ, ეკუთვნის', 'არა, არ ეკუთვნის'],
-      ans: 0,
-      draw: () => { drawClippedLine(3, -1, '#0f766e', 3); drawPoint(2, 5, '#16a34a', 'A(2;5)', 6, true); },
-      exp: 'ჩავსვათ: 3 · 2 − 1 = 5, რაც ემთხვევა y-კოორდინატს.'
-    },
-    {
-      q: 'იპოვე წრფის გრადიენტი, თუ იგი გადის <span class="math-font">(0 ; 1)</span> და <span class="math-font">(2 ; 5)</span> წერტილებზე:',
-      opts: ['1', '2', '4', '0,5'],
-      ans: 1,
-      draw: () => { drawClippedLine(2, 1, '#2563eb', 3); drawPoint(0, 1, '#2563eb', '(0;1)', 5.5); drawPoint(2, 5, '#2563eb', '(2;5)', 5.5); },
-      exp: 'k = (5 − 1) / (2 − 0) = 4 / 2 = 2.'
-    },
-    {
-      q: 'თუ წრფის გრადიენტი უარყოფითია (<var class="math-var">k</var> &lt; 0), როგორია წრფე მარცხნიდან მარჯვნივ?',
-      opts: ['აღმავალია', 'დაღმავალია', 'ჰორიზონტალურია', 'ვერტიკალურია'],
-      ans: 1,
-      draw: () => { drawClippedLine(-1.5, 2, '#dc2626', 3); },
-      exp: 'უარყოფითი k-ს დროს x-ის ზრდასთან ერთად y მცირდება, ანუ წრფე დაღმავალია.'
-    },
-    {
-      q: 'დაწერე წრფის განტოლება, თუ <span class="math-font"><var>k</var> = 4</span> და <span class="math-font"><var>b</var> = −3</span>:',
-      opts: ['y = −3x + 4', 'y = 4x − 3', 'y = 4x + 3', 'y = 3x − 4'],
-      ans: 1,
-      draw: () => { drawClippedLine(4, -3, '#0f766e', 3); },
-      exp: 'y = kx + b ფორმულაში ჩავსვათ k = 4 და b = −3: y = 4x − 3.'
-    },
-    {
-      q: 'მინიმუმ რამდენი წერტილია საკმარისი წრფის ასაგებად საკოორდინატო სიბრტყეზე?',
-      opts: ['1 წერტილი', '2 წერტილი', '3 წერტილი', '4 წერტილი'],
-      ans: 1,
-      draw: () => { drawClippedLine(1, 1, '#0f766e', 3); drawPoint(-1, 0, '#0f766e', 'A', 5.5); drawPoint(2, 3, '#0f766e', 'B', 5.5); },
-      exp: 'ორ წერტილზე გაივლება ერთადერთი წრფე.'
-    }
+    { q: 'რა არის <span class="math-font"><var>y</var> = 3<var>x</var> − 2</span> წრფის გრადიენტი?', opts: ['−2', '3', '−3', '2'], ans: 1, exp: 'y = kx + b ფორმულაში k = 3.' },
+    { q: 'რომელ წერტილში კვეთს <span class="math-font"><var>y</var> = −<var>x</var> + 5</span> წრფე <var class="math-var">Oy</var> ღერძს?', opts: ['(5; 0)', '(0; 5)', '(0; −1)', '(−1; 5)'], ans: 1, exp: 'x = 0-ისას y = 5.' },
+    { q: 'რომელ წერტილში კვეთს <span class="math-font"><var>y</var> = 2<var>x</var> − 6</span> წრფე <var class="math-var">Ox</var> ღერძს?', opts: ['(3; 0)', '(−3; 0)', '(0; −6)', '(6; 0)'], ans: 0, exp: '2x − 6 = 0 ⇒ x = 3.' },
+    { q: 'როგორი წრფეა <span class="math-font"><var>y</var> = 4</span>?', opts: ['დახრილი', 'ვერტიკალური', 'ჰორიზონტალური'], ans: 2, exp: 'y = b ყოველთვის ჰორიზონტალურია.' },
+    { q: 'როგორია ვერტიკალური წრფის გრადიენტი?', opts: ['0', '1', 'განუსაზღვრელია', '−1'], ans: 2, exp: 'x-ის ცვლილება 0-ია, ნულზე გაყოფა შეუძლებელია.' },
+    { q: 'ეკუთვნის თუ არა <span class="math-font">A(2; 7)</span> წერტილი <span class="math-font"><var>y</var> = 2<var>x</var> + 3</span> წრფეს?', opts: ['დიახ, ეკუთვნის', 'არა, არ ეკუთვნის'], ans: 0, exp: '2·2 + 3 = 7.' },
+    { q: 'იპოვე <span class="math-font">A(1; 2)</span> და <span class="math-font">B(3; 6)</span> წერტილებზე გამავალი წრფის გრადიენტი:', opts: ['1', '2', '3', '4'], ans: 1, exp: '(6 − 2) / (3 − 1) = 4 / 2 = 2.' },
+    { q: 'რა არის <span class="math-font"><var>y</var> = −5</span> წრფის გრადიენტი?', opts: ['−5', '5', '0', 'განუსაზღვრელია'], ans: 2, exp: 'ჰორიზონტალური წრფის გრადიენტი 0-ია.' },
+    { q: 'თუ <var class="math-var">k</var> &lt; 0, მარცხნიდან მარჯვნივ წრფე:', opts: ['აღმავალია', 'დაღმავალია', 'ჰორიზონტალურია'], ans: 1, exp: 'უარყოფითი გრადიენტი ნიშნავს კლებად ფუნქციას.' },
+    { q: 'წრფის ასაგებად მინიმუმ რამდენი წერტილია საკმარისი?', opts: ['1', '2', '3', '4'], ans: 1, exp: 'ნებისმიერ ორ განსხვავებულ წერტილზე გადის ერთადერთი წრფე.' }
   ];
 
   let quizIdx = 0;
   let quizScore = 0;
   let quizAnswered = false;
+  let quizChoices = [];
 
   function renderQuizQuestion() {
     const progressText = document.getElementById('quizProgressText');
@@ -2802,9 +2650,7 @@
     fb.classList.add('hidden');
     nextBtn.classList.add('hidden');
     nextBtn.textContent = quizIdx === QUIZ_I.length - 1 ? 'შედეგის ნახვა' : 'შემდეგი კითხვა →';
-
     clearBoard();
-    if (item.draw) item.draw();
 
     optBox.innerHTML = '';
     item.opts.forEach((optText, i) => {
@@ -2812,36 +2658,40 @@
       btn.type = 'button';
       btn.className = 'p-2.5 px-3.5 rounded-xl border-2 border-[#dcd5c4] bg-white hover:border-[#0f766e] text-left font-bold text-xs sm:text-sm transition cursor-pointer math-font';
       btn.innerHTML = optText;
-      btn.addEventListener('click', () => {
+      const choose = (restoring) => {
         if (quizAnswered) return;
         quizAnswered = true;
-        const isCorrect = i === item.ans;
-        if (isCorrect) {
-          quizScore++;
-          addScore(1);
+        quizChoices[quizIdx] = i;
+        const ok = i === item.ans;
+        if (ok) {
+          if (!restoring) {
+            quizScore++;
+            addScore(1);
+          }
           btn.className = 'p-2.5 px-3.5 rounded-xl border-2 border-[#16a34a] bg-[#f0fdf4] text-left font-extrabold text-xs sm:text-sm text-[#14532d] math-font';
         } else {
           btn.className = 'p-2.5 px-3.5 rounded-xl border-2 border-[#dc2626] bg-[#fef2f2] text-left font-extrabold text-xs sm:text-sm text-[#7f1d1d] math-font';
           optBox.children[item.ans].className = 'p-2.5 px-3.5 rounded-xl border-2 border-[#16a34a] bg-[#f0fdf4] text-left font-extrabold text-xs sm:text-sm text-[#14532d] math-font';
         }
         fb.classList.remove('hidden');
-        fb.className = isCorrect
+        fb.className = ok
           ? 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]'
           : 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
-        fb.textContent = `${isCorrect ? 'სწორია! ' : 'არასწორია. '}${item.exp}`;
+        fb.textContent = `${ok ? 'სწორია! ' : 'არასწორია. '}${item.exp}`;
         nextBtn.classList.remove('hidden');
-      });
+      };
+      btn.addEventListener('click', () => choose(false));
+      btn.choose = choose;
       optBox.appendChild(btn);
     });
+
+    const previous = quizChoices[quizIdx];
+    if (previous !== undefined) optBox.children[previous].choose(true);
   }
 
   document.getElementById('nextQuizBtn').addEventListener('click', () => {
-    if (quizIdx >= QUIZ_I.length) {
-      quizIdx = 0;
-      quizScore = 0;
-    } else {
-      quizIdx++;
-    }
+    if (quizIdx >= QUIZ_I.length) { quizIdx = 0; quizScore = 0; quizChoices = []; }
+    else quizIdx++;
     renderQuizQuestion();
   });
 
@@ -2849,260 +2699,197 @@
   let sysRelIndex = 0;
   const SYS_REL_CASES = [
     {
-      color: '#2563eb',
-      k1: 1, b1: 1, k2: -1, b2: 5,
-      pt: { x: 2, y: 3 },
-      html: `
-        <div class="font-extrabold text-[#2563eb]">1. გადამკვეთი წრფეები (<span class="math-font"><var>k</var><sub>1</sub> ≠ <var>k</var><sub>2</sub></span>)</div>
-        <div>მაგალითი: <span class="font-bold text-[#2563eb] math-font"><var>y</var> = <var>x</var> + 1</span> და <span class="font-bold text-[#d97706] math-font"><var>y</var> = −<var>x</var> + 5</span>.</div>
-        <div>აქ <span class="math-font"><var>k</var><sub>1</sub> = 1</span> და <span class="math-font"><var>k</var><sub>2</sub> = −1</span> (<span class="math-font"><var>k</var><sub>1</sub> ≠ <var>k</var><sub>2</sub></span>). წრფეები იკვეთება ერთადერთ წერტილში <strong class="text-[#0f766e]">P(2; 3)</strong>.</div>
-        <div class="bg-[#eff6ff] rounded-xl p-2 font-bold text-[#1e3a8a]">დასკვნა: სისტემას აქვს ერთი ამონახსნი (2; 3).</div>`
+      title: '1. გადამკვეთი წრფეები (k₁ ≠ k₂)',
+      eq1: { k: 1, b: 1 }, eq2: { k: -1, b: 5 },
+      desc: 'რადგან გრადიენტები განსხვავებულია, წრფეები იკვეთება ერთადერთ წერტილში (2; 3).'
     },
     {
-      color: '#d97706',
-      k1: 2, b1: 2, k2: 2, b2: -2,
-      pt: null,
-      html: `
-        <div class="font-extrabold text-[#d97706]">2. პარალელური წრფეები (<span class="math-font"><var>k</var><sub>1</sub> = <var>k</var><sub>2</sub>, <var>b</var><sub>1</sub> ≠ <var>b</var><sub>2</sub></span>)</div>
-        <div>მაგალითი: <span class="font-bold text-[#2563eb] math-font"><var>y</var> = 2<var>x</var> + 2</span> და <span class="font-bold text-[#d97706] math-font"><var>y</var> = 2<var>x</var> − 2</span>.</div>
-        <div>ორივე წრფეს ერთნაირი გრადიენტი აქვს (<span class="math-font"><var>k</var> = 2</span>), მაგრამ <var class="math-var">Oy</var> ღერძს სხვადასხვა წერტილში კვეთს. ისინი არასდროს გადაიკვეთება!</div>
-        <div class="bg-[#fffbeb] rounded-xl p-2 font-bold text-[#92400e]">დასკვნა: სისტემას ამონახსნი არ აქვს.</div>`
+      title: '2. პარალელური წრფეები (k₁ = k₂, b₁ ≠ b₂)',
+      eq1: { k: 2, b: 1 }, eq2: { k: 2, b: -3 },
+      desc: 'ტოლი გრადიენტები და განსხვავებული b: წრფეები არასდროს იკვეთება — ამონახსნი არ აქვს.'
     },
     {
-      color: '#16a34a',
-      k1: 1, b1: -1, k2: 1, b2: -1,
-      pt: null,
-      html: `
-        <div class="font-extrabold text-[#16a34a]">3. თანმხვედრი წრფეები (<span class="math-font"><var>k</var><sub>1</sub> = <var>k</var><sub>2</sub>, <var>b</var><sub>1</sub> = <var>b</var><sub>2</sub></span>)</div>
-        <div>მაგალითი: <span class="font-bold text-[#2563eb] math-font"><var>y</var> = <var>x</var> − 1</span> და <span class="font-bold text-[#16a34a] math-font">2<var>y</var> = 2<var>x</var> − 2</span>.</div>
-        <div>გამარტივების შემდეგ ორივე განტოლება ერთსა და იმავე წრფეს აღწერს — მათი გრაფიკები მთლიანად ემთხვევა ერთმანეთს.</div>
-        <div class="bg-[#f0fdf4] rounded-xl p-2 font-bold text-[#14532d]">დასკვნა: სისტემას აქვს უსასრულოდ ბევრი ამონახსნი.</div>`
+      title: '3. თანმხვედრი წრფეები (k₁ = k₂, b₁ = b₂)',
+      eq1: { k: 1, b: -1 }, eq2: { k: 1, b: -1 },
+      desc: 'ორივე განტოლება ერთსა და იმავე წრფეს განსაზღვრავს — უსასრულოდ ბევრი ამონახსნი.'
     }
   ];
 
   function renderSysRelCase(idx) {
     sysRelIndex = idx;
     const c = SYS_REL_CASES[idx];
-    document.querySelectorAll('.sys-rel-btn').forEach((btn, i) => {
-      if (i === idx) {
-        btn.style.backgroundColor = c.color;
-        btn.style.borderColor = c.color;
-        btn.style.color = '#ffffff';
-      } else {
-        btn.style.backgroundColor = '#ffffff';
-        btn.style.borderColor = '#dcd5c4';
-        btn.style.color = '#1c2333';
-      }
+    document.querySelectorAll('.sys-rel-btn').forEach((b, i) => {
+      b.className = i === idx
+        ? 'sys-rel-btn p-2.5 rounded-xl border-2 text-left text-xs sm:text-sm font-extrabold transition cursor-pointer bg-[#2563eb] text-white border-[#2563eb]'
+        : 'sys-rel-btn p-2.5 rounded-xl border-2 text-left text-xs sm:text-sm font-extrabold transition cursor-pointer bg-white text-[#1c2333] border-[#dcd5c4]';
     });
-
-    const card = document.getElementById('sysRelCard');
-    card.style.borderColor = c.color;
-    card.innerHTML = c.html;
-
     clearBoard();
-    drawClippedLine(c.k1, c.b1, '#2563eb', 3.5);
-    if (idx === 2) {
-      drawClippedLine(c.k2, c.b2, '#16a34a', 2.5, true);
-    } else {
-      drawClippedLine(c.k2, c.b2, '#d97706', 3.5);
-    }
-    if (c.pt) {
-      drawPoint(c.pt.x, c.pt.y, '#0f766e', `P(${c.pt.x};${c.pt.y})`, 6.5, true);
-    }
+    drawClippedLine(c.eq1.k, c.eq1.b, '#2563eb', 3.5);
+    drawClippedLine(c.eq2.k, c.eq2.b, '#d97706', 3, idx === 2);
+    if (idx === 0) drawPoint(2, 3, '#0f766e', '(2;3)', 6, true);
+    document.getElementById('sysRelCard').innerHTML = `
+      <div class="font-extrabold text-[#2563eb]">${c.title}</div>
+      <div class="text-[#1c2333] font-bold math-font">${formatEquation(c.eq1.k, c.eq1.b)} &nbsp;|&nbsp; ${formatEquation(c.eq2.k, c.eq2.b)}</div>
+      <div class="text-[#5a6578]">${c.desc}</div>
+    `;
   }
 
   document.querySelectorAll('.sys-rel-btn').forEach(btn => {
     btn.addEventListener('click', () => renderSysRelCase(parseInt(btn.dataset.rel, 10)));
   });
 
-  // ==================== PART II: STAGE II.2 — გადაკვეთის წერტილის პოვნა ====================
+  // ==================== PART II: STAGE II.2 — გადაკვეთის პოვნა ====================
   let sysReadTask = { k1: 1, b1: 1, k2: -1, b2: 5, ix: 2, iy: 3, solved: false };
 
   function generateSysReadTask() {
-    const presets = [
+    const cands = [
       { k1: 1, b1: 1, k2: -1, b2: 5, ix: 2, iy: 3 },
       { k1: 2, b1: -1, k2: -1, b2: 5, ix: 2, iy: 3 },
-      { k1: 1, b1: -2, k2: -2, b2: 4, ix: 2, iy: 0 },
-      { k1: 2, b1: 1, k2: 1, b2: -1, ix: -2, iy: -3 },
-      { k1: -1, b1: 2, k2: 1, b2: -4, ix: 3, iy: -1 },
-      { k1: 3, b1: -2, k2: 1, b2: 2, ix: 2, iy: 4 }
+      { k1: 1, b1: 2, k2: -1, b2: 4, ix: 1, iy: 3 },
+      { k1: 2, b1: 1, k2: 0, b2: 3, ix: 1, iy: 3 },
+      { k1: 1, b1: -2, k2: -1, b2: 2, ix: 2, iy: 0 }
     ];
-    const t = presets[randInt(0, presets.length - 1)];
-    sysReadTask = { ...t, solved: false };
-    document.getElementById('sysReadEq1').innerHTML = formatEquation(t.k1, t.b1);
-    document.getElementById('sysReadEq2').innerHTML = formatEquation(t.k2, t.b2);
+    sysReadTask = { ...cands[randInt(0, cands.length - 1)], solved: false };
+    document.getElementById('sysReadEq1').innerHTML = formatEquation(sysReadTask.k1, sysReadTask.b1);
+    document.getElementById('sysReadEq2').innerHTML = formatEquation(sysReadTask.k2, sysReadTask.b2);
     document.getElementById('sysReadX').value = '';
     document.getElementById('sysReadY').value = '';
     document.getElementById('sysReadFeedback').classList.add('hidden');
-    renderSysReadBoard();
+    if (currentMode === 'sys-read') renderSysReadBoard();
   }
 
   function renderSysReadBoard() {
     clearBoard();
-    drawClippedLine(sysReadTask.k1, sysReadTask.b1, '#2563eb', 3.5);
-    drawClippedLine(sysReadTask.k2, sysReadTask.b2, '#d97706', 3.5);
-    if (sysReadTask.solved) {
-      drawPoint(sysReadTask.ix, sysReadTask.iy, '#0f766e', `P(${sysReadTask.ix};${sysReadTask.iy})`, 6.5, true);
-    }
+    drawClippedLine(sysReadTask.k1, sysReadTask.b1, '#2563eb', 3.2);
+    drawClippedLine(sysReadTask.k2, sysReadTask.b2, '#d97706', 3.2);
+    if (sysReadTask.solved) drawPoint(sysReadTask.ix, sysReadTask.iy, '#0f766e', `P(${sysReadTask.ix};${sysReadTask.iy})`, 6, true);
   }
 
   document.getElementById('newSysReadBtn').addEventListener('click', generateSysReadTask);
-
   document.getElementById('checkSysReadBtn').addEventListener('click', () => {
-    const xVal = parseFloat(document.getElementById('sysReadX').value);
-    const yVal = parseFloat(document.getElementById('sysReadY').value);
+    const xv = parseFloat(document.getElementById('sysReadX').value);
+    const yv = parseFloat(document.getElementById('sysReadY').value);
     const fb = document.getElementById('sysReadFeedback');
     fb.classList.remove('hidden');
-
-    if (!isNaN(xVal) && !isNaN(yVal) && xVal === sysReadTask.ix && yVal === sysReadTask.iy) {
-      if (!sysReadTask.solved) {
-        sysReadTask.solved = true;
-        addScore(1);
-      }
+    if (xv === sysReadTask.ix && yv === sysReadTask.iy) {
+      if (!sysReadTask.solved) { sysReadTask.solved = true; addScore(1); }
       renderSysReadBoard();
       fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]';
-      fb.textContent = `სწორია! წრფეები იკვეთება წერტილში P(${sysReadTask.ix}; ${sysReadTask.iy}), რაც სისტემის ამონახსნია.`;
+      fb.textContent = `სწორია! გადაკვეთის წერტილია P(${sysReadTask.ix}; ${sysReadTask.iy}).`;
     } else {
       fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
-      fb.textContent = 'არასწორია. დააკვირდი წერტილს, სადაც ლურჯი და ნარინჯისფერი წრფეები კვეთენ ერთმანეთს.';
+      fb.textContent = 'არასწორია. დააკვირდი წრფეების საერთო წერტილს საკოორდინატო სიბრტყეზე.';
     }
   });
 
-  // ==================== PART II: STAGE II.3 — სისტემის გრაფიკული ამოხსნა ====================
-  let sysSolveTask = {
-    k1: 1, b1: 2, k2: -1, b2: 4, ix: 1, iy: 3,
-    pts1: [], pts2: [],
-    line1Done: false, line2Done: false, solved: false
-  };
+  // ==================== PART II: STAGE II.3 — სისტემის აგება ====================
+  let sysSolveTask = { k1: 1, b1: 2, k2: -1, b2: 4, ix: 1, iy: 3, pts1: [], pts2: [], line1Done: false, line2Done: false, solved: false };
 
   function generateSysSolveTask() {
-    const presets = [
+    const cands = [
       { k1: 1, b1: 2, k2: -1, b2: 4, ix: 1, iy: 3 },
-      { k1: 2, b1: -2, k2: -1, b2: 4, ix: 2, iy: 2 },
       { k1: 1, b1: -1, k2: -1, b2: 3, ix: 2, iy: 1 },
-      { k1: -2, b1: 3, k2: 1, b2: 0, ix: 1, iy: 1 },
-      { k1: 2, b1: 1, k2: -1, b2: -2, ix: -1, iy: -1 }
+      { k1: 2, b1: 0, k2: -1, b2: 3, ix: 1, iy: 2 }
     ];
-    const t = presets[randInt(0, presets.length - 1)];
-    sysSolveTask = {
-      ...t,
-      pts1: [], pts2: [],
-      line1Done: false, line2Done: false, solved: false
-    };
-    document.getElementById('sysSolveEq1').innerHTML = formatEquation(t.k1, t.b1);
-    document.getElementById('sysSolveEq2').innerHTML = formatEquation(t.k2, t.b2);
+    const c = cands[randInt(0, cands.length - 1)];
+    sysSolveTask = { ...c, pts1: [], pts2: [], line1Done: false, line2Done: false, solved: false };
+    document.getElementById('sysSolveEq1').innerHTML = formatEquation(c.k1, c.b1);
+    document.getElementById('sysSolveEq2').innerHTML = formatEquation(c.k2, c.b2);
     document.getElementById('sysSolveAnsX').value = '';
     document.getElementById('sysSolveAnsY').value = '';
-    document.getElementById('sysSolveIntersectBox').classList.add('hidden');
     document.getElementById('sysSolveFeedback').classList.add('hidden');
     updateSysSolveUI();
-    renderSysSolveBoard();
+    if (currentMode === 'sys-solve') renderSysSolveBoard();
+  }
+
+  function showSysSolveClick(ok, x, y) {
+    const fb = document.getElementById('sysSolveFeedback');
+    fb.classList.toggle('hidden', ok);
+    if (ok) return;
+    fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
+    fb.textContent = `წერტილი (${formatNum(x)} ; ${formatNum(y)}) ამ წრფეს არ ეკუთვნის. ჩასვი x განტოლებაში და გამოთვალე y.`;
   }
 
   function updateSysSolveUI() {
-    document.getElementById('sysSolvePts1').textContent = sysSolveTask.line1Done ? 'აგებულია ✓' : `${sysSolveTask.pts1.length} / 2 წერტილი`;
-    document.getElementById('sysSolvePts2').textContent = sysSolveTask.line2Done ? 'აგებულია ✓' : `${sysSolveTask.pts2.length} / 2 წერტილი`;
+    document.getElementById('sysSolvePts1').textContent = `${sysSolveTask.pts1.length} / 2 წერტილი`;
+    document.getElementById('sysSolvePts2').textContent = `${sysSolveTask.pts2.length} / 2 წერტილი`;
     const banner = document.getElementById('sysSolveStepBanner');
+    const box = document.getElementById('sysSolveIntersectBox');
     if (!sysSolveTask.line1Done) {
       banner.textContent = 'ნაბიჯი 1: მონიშნე 2 წერტილი პირველი (ლურჯი) წრფის ასაგებად.';
+      box.classList.add('hidden');
     } else if (!sysSolveTask.line2Done) {
       banner.textContent = 'ნაბიჯი 2: მონიშნე 2 წერტილი მეორე (ნარინჯისფერი) წრფის ასაგებად.';
+      box.classList.add('hidden');
     } else {
-      banner.textContent = 'ნაბიჯი 3: ორივე წრფე აგებულია! ჩაწერე გადაკვეთის წერტილის კოორდინატები.';
-      document.getElementById('sysSolveIntersectBox').classList.remove('hidden');
+      banner.textContent = 'ნაბიჯი 3: ორივე წრფე აგებულია! იპოვე მათი გადაკვეთის წერტილი.';
+      box.classList.remove('hidden');
     }
   }
 
   function renderSysSolveBoard() {
     clearBoard();
-    if (sysSolveTask.line1Done) drawClippedLine(sysSolveTask.k1, sysSolveTask.b1, '#2563eb', 3.5);
-    if (sysSolveTask.line2Done) drawClippedLine(sysSolveTask.k2, sysSolveTask.b2, '#d97706', 3.5);
+    if (sysSolveTask.line1Done) drawClippedLine(sysSolveTask.k1, sysSolveTask.b1, '#2563eb', 3.2);
+    if (sysSolveTask.line2Done) drawClippedLine(sysSolveTask.k2, sysSolveTask.b2, '#d97706', 3.2);
     sysSolveTask.pts1.forEach(p => drawPoint(p.x, p.y, '#2563eb', '', 5.5));
     sysSolveTask.pts2.forEach(p => drawPoint(p.x, p.y, '#d97706', '', 5.5));
-    if (sysSolveTask.solved) {
-      drawPoint(sysSolveTask.ix, sysSolveTask.iy, '#0f766e', `(${sysSolveTask.ix};${sysSolveTask.iy})`, 6.5, true);
-    }
+    if (sysSolveTask.solved) drawPoint(sysSolveTask.ix, sysSolveTask.iy, '#0f766e', `(${sysSolveTask.ix};${sysSolveTask.iy})`, 6, true);
   }
 
   document.getElementById('newSysSolveBtn').addEventListener('click', generateSysSolveTask);
   document.getElementById('resetSysSolveBtn').addEventListener('click', () => {
-    sysSolveTask.pts1 = [];
-    sysSolveTask.pts2 = [];
-    sysSolveTask.line1Done = false;
-    sysSolveTask.line2Done = false;
-    sysSolveTask.solved = false;
-    document.getElementById('sysSolveIntersectBox').classList.add('hidden');
+    sysSolveTask.pts1 = []; sysSolveTask.pts2 = [];
+    sysSolveTask.line1Done = false; sysSolveTask.line2Done = false; sysSolveTask.solved = false;
+    document.getElementById('sysSolveAnsX').value = '';
+    document.getElementById('sysSolveAnsY').value = '';
     document.getElementById('sysSolveFeedback').classList.add('hidden');
     updateSysSolveUI();
     renderSysSolveBoard();
   });
-
   document.getElementById('checkSysSolveBtn').addEventListener('click', () => {
-    const xVal = parseFloat(document.getElementById('sysSolveAnsX').value);
-    const yVal = parseFloat(document.getElementById('sysSolveAnsY').value);
+    const xv = parseFloat(document.getElementById('sysSolveAnsX').value);
+    const yv = parseFloat(document.getElementById('sysSolveAnsY').value);
     const fb = document.getElementById('sysSolveFeedback');
     fb.classList.remove('hidden');
-
-    if (!isNaN(xVal) && !isNaN(yVal) && xVal === sysSolveTask.ix && yVal === sysSolveTask.iy) {
-      if (!sysSolveTask.solved) {
-        sysSolveTask.solved = true;
-        addScore(2);
-      }
+    if (xv === sysSolveTask.ix && yv === sysSolveTask.iy) {
+      if (!sysSolveTask.scored) { sysSolveTask.scored = true; addScore(1); }
+      sysSolveTask.solved = true;
       renderSysSolveBoard();
       fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]';
-      fb.textContent = `შესანიშნავია! სისტემის ამონახსნია (${sysSolveTask.ix}; ${sysSolveTask.iy}).`;
+      fb.textContent = `სწორია! სისტემის ამონახსნია (${sysSolveTask.ix}; ${sysSolveTask.iy}).`;
     } else {
       fb.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
-      fb.textContent = 'გადაამოწმე გადაკვეთის წერტილის კოორდინატები ნახაზზე.';
+      fb.textContent = 'არასწორია. შეამოწმე წრფეების გადაკვეთის წერტილი.';
     }
   });
 
   // ==================== PART II: STAGE II.4 — ამონახსნთა რაოდენობა ====================
-  let sysCountTask = { type: 'zero', k1: 2, b1: 1, k2: 2, b2: -3, eq2HTML: '', answered: false };
+  let sysCountTask = { k1: 2, b1: 1, k2: 2, b2: -3, type: 'zero', answered: false };
 
   function generateSysCountTask() {
-    const types = ['one', 'zero', 'inf'];
-    const type = types[randInt(0, types.length - 1)];
-    const k1 = [-2, -1, 1, 2, 3][randInt(0, 4)];
-    const b1 = randInt(-3, 3);
-    let k2 = k1;
-    let b2 = b1;
-    let eq2HTML = '';
-
-    if (type === 'one') {
-      k2 = k1 === 2 ? -1 : 2;
-      b2 = randInt(-3, 3);
-      eq2HTML = formatEquation(k2, b2);
-    } else if (type === 'zero') {
-      k2 = k1;
-      b2 = b1 === 2 ? -2 : 2;
-      eq2HTML = formatEquation(k2, b2);
-    } else {
-      k2 = k1;
-      b2 = b1;
-      const bPart = b1 === 0 ? '' : (b1 > 0 ? ` + ${2 * b1}` : ` − ${Math.abs(2 * b1)}`);
-      eq2HTML = `2<var>y</var> = ${2 * k1}<var>x</var>${bPart}`;
-    }
-
-    sysCountTask = { type, k1, b1, k2, b2, eq2HTML, answered: false };
-    document.getElementById('sysCountEq1').innerHTML = formatEquation(k1, b1);
-    document.getElementById('sysCountEq2').innerHTML = eq2HTML;
+    const cands = [
+      { k1: 2, b1: 1, k2: 2, b2: -3, type: 'zero' },
+      { k1: 1, b1: 2, k2: -1, b2: 4, type: 'one' },
+      { k1: 1, b1: -2, k2: 1, b2: -2, type: 'inf' },
+      { k1: -1, b1: 3, k2: -1, b2: -1, type: 'zero' },
+      { k1: 3, b1: -1, k2: 2, b2: 1, type: 'one' },
+      { k1: -2, b1: 1, k2: -2, b2: 1, type: 'inf' }
+    ];
+    sysCountTask = { ...cands[randInt(0, cands.length - 1)], answered: false };
+    document.getElementById('sysCountEq1').innerHTML = formatEquation(sysCountTask.k1, sysCountTask.b1);
+    document.getElementById('sysCountEq2').innerHTML = formatEquation(sysCountTask.k2, sysCountTask.b2);
     document.getElementById('sysCountFeedback').classList.add('hidden');
-    document.querySelectorAll('.sys-count-opt').forEach(btn => {
-      btn.className = 'sys-count-opt py-2.5 px-3 rounded-xl border-2 border-[#dcd5c4] bg-white hover:border-[#2563eb] text-left font-bold text-xs sm:text-sm transition cursor-pointer';
+    document.querySelectorAll('.sys-count-opt').forEach(b => {
+      b.className = 'sys-count-opt py-2.5 px-3 rounded-xl border-2 border-[#dcd5c4] bg-white hover:border-[#2563eb] text-left font-bold text-xs sm:text-sm transition cursor-pointer';
     });
-    renderSysCountBoard();
+    if (currentMode === 'sys-count') renderSysCountBoard();
   }
 
   function renderSysCountBoard() {
     clearBoard();
     if (sysCountTask.answered) {
       drawClippedLine(sysCountTask.k1, sysCountTask.b1, '#2563eb', 3.5);
-      if (sysCountTask.type === 'inf') {
-        drawClippedLine(sysCountTask.k2, sysCountTask.b2, '#16a34a', 2.5, true);
-      } else {
-        drawClippedLine(sysCountTask.k2, sysCountTask.b2, '#d97706', 3.5);
-      }
+      drawClippedLine(sysCountTask.k2, sysCountTask.b2, '#d97706', 3, sysCountTask.type === 'inf');
     }
   }
 
@@ -3110,6 +2897,7 @@
 
   document.querySelectorAll('.sys-count-opt').forEach(btn => {
     btn.addEventListener('click', () => {
+      if (sysCountTask.answered) return;
       const choice = btn.dataset.ans;
       const ok = choice === sysCountTask.type;
       if (!sysCountTask.answered && ok) addScore(1);
@@ -3142,10 +2930,12 @@
     const ks = [-2, -1, 1, 2, 3];
     const k = ks[randInt(0, ks.length - 1)];
     const b1 = randInt(-3, 3);
-    const px = randInt(-2, 3);
-    let ansB = randInt(-4, 4);
-    if (ansB === b1) ansB = b1 + 2;
-    const py = k * px + ansB;
+    let px, ansB, py;
+    do {
+      px = randInt(-2, 3);
+      ansB = randInt(-4, 4);
+      py = k * px + ansB;
+    } while (ansB === b1 || Math.abs(py) > 6);
 
     sysParTask = { k, b1, px, py, ansB, solved: false };
     document.getElementById('sysParPrompt').innerHTML = `
@@ -3253,6 +3043,7 @@
   let sysQuizIdx = 0;
   let sysQuizScore = 0;
   let sysQuizAnswered = false;
+  let sysQuizChoices = [];
 
   function renderSysQuizQuestion() {
     const progressText = document.getElementById('sysQuizProgressText');
@@ -3283,7 +3074,6 @@
     nextBtn.textContent = sysQuizIdx === QUIZ_II.length - 1 ? 'შედეგის ნახვა' : 'შემდეგი კითხვა →';
 
     clearBoard();
-    if (item.draw) item.draw();
 
     optBox.innerHTML = '';
     item.opts.forEach((optText, i) => {
@@ -3291,13 +3081,16 @@
       btn.type = 'button';
       btn.className = 'p-2.5 px-3.5 rounded-xl border-2 border-[#dcd5c4] bg-white hover:border-[#2563eb] text-left font-bold text-xs sm:text-sm transition cursor-pointer math-font';
       btn.innerHTML = optText;
-      btn.addEventListener('click', () => {
+      const choose = (restoring) => {
         if (sysQuizAnswered) return;
         sysQuizAnswered = true;
+        sysQuizChoices[sysQuizIdx] = i;
         const isCorrect = i === item.ans;
         if (isCorrect) {
-          sysQuizScore++;
-          addScore(1);
+          if (!restoring) {
+            sysQuizScore++;
+            addScore(1);
+          }
           btn.className = 'p-2.5 px-3.5 rounded-xl border-2 border-[#16a34a] bg-[#f0fdf4] text-left font-extrabold text-xs sm:text-sm text-[#14532d] math-font';
         } else {
           btn.className = 'p-2.5 px-3.5 rounded-xl border-2 border-[#dc2626] bg-[#fef2f2] text-left font-extrabold text-xs sm:text-sm text-[#7f1d1d] math-font';
@@ -3309,15 +3102,23 @@
           : 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
         fb.textContent = `${isCorrect ? 'სწორია! ' : 'არასწორია. '}${item.exp}`;
         nextBtn.classList.remove('hidden');
-      });
+        clearBoard();
+        if (item.draw) item.draw();
+      };
+      btn.addEventListener('click', () => choose(false));
+      btn.choose = choose;
       optBox.appendChild(btn);
     });
+
+    const previous = sysQuizChoices[sysQuizIdx];
+    if (previous !== undefined) optBox.children[previous].choose(true);
   }
 
   document.getElementById('nextSysQuizBtn').addEventListener('click', () => {
     if (sysQuizIdx >= QUIZ_II.length) {
       sysQuizIdx = 0;
       sysQuizScore = 0;
+      sysQuizChoices = [];
     } else {
       sysQuizIdx++;
     }
@@ -3369,8 +3170,17 @@
         tableTask.plotted[idx] = true;
         const count = tableTask.plotted.filter(Boolean).length;
         tablePlottedCount.textContent = `${count} / 3`;
-        if (count === 3) drawTableLineBtn.disabled = false;
+        if (count === 3) {
+          drawTableLineBtn.disabled = false;
+          tableFeedback.classList.remove('hidden');
+          tableFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#f0fdf4] border border-[#16a34a] text-[#14532d]';
+          tableFeedback.textContent = 'სამივე წერტილი სწორადაა მონიშნული! ახლა დააჭირე ღილაკს „2. წრფის გავლება“.';
+        }
         renderTableBoard();
+      } else if (idx === -1 && !tableTask.lineDrawn) {
+        tableFeedback.classList.remove('hidden');
+        tableFeedback.className = 'rounded-xl p-3 text-xs sm:text-sm font-semibold leading-relaxed bg-[#fef2f2] border border-[#dc2626] text-[#7f1d1d]';
+        tableFeedback.textContent = `წერტილი (${formatNum(mx)} ; ${formatNum(my)}) არ არის ცხრილში. სცადე ცხრილის წერტილების მონიშვნა.`;
       }
     } else if (currentMode === 'plot') {
       if (plotTask.solved) return;
@@ -3396,6 +3206,7 @@
     } else if (currentMode === 'sys-solve') {
       if (!sysSolveTask.line1Done) {
         const ok = Math.abs(my - (sysSolveTask.k1 * mx + sysSolveTask.b1)) < 0.01;
+        showSysSolveClick(ok, mx, my);
         if (ok && !sysSolveTask.pts1.some(p => p.x === mx && p.y === my)) {
           sysSolveTask.pts1.push({ x: mx, y: my });
           if (sysSolveTask.pts1.length === 2) sysSolveTask.line1Done = true;
@@ -3404,6 +3215,7 @@
         }
       } else if (!sysSolveTask.line2Done) {
         const ok = Math.abs(my - (sysSolveTask.k2 * mx + sysSolveTask.b2)) < 0.01;
+        showSysSolveClick(ok, mx, my);
         if (ok && !sysSolveTask.pts2.some(p => p.x === mx && p.y === my)) {
           sysSolveTask.pts2.push({ x: mx, y: my });
           if (sysSolveTask.pts2.length === 2) sysSolveTask.line2Done = true;
